@@ -25,6 +25,7 @@ import {
   TrattamentoInclusoInput,
 } from '../services/pacchetti';
 import { clientiService } from '../services/clienti';
+import { toast as notify } from '../stores/toastStore';
 import type { Cliente } from '../types/cliente';
 import type { Trattamento } from '../types/trattamento';
 
@@ -887,7 +888,7 @@ const ClientePacchettiPanel: React.FC<{
       const p = await pacchettiService.getPagamentiPacchetto(pcId);
       setPagamentiMap(prev => { const m = new Map(prev); m.set(pcId, p); return m; });
       onReloadData();
-    } catch (e) { console.error('Errore registrazione pagamento:', e); }
+    } catch (e) { notify.fromError('Pagamento non registrato', e); }
   };
   const [quickPayPkgId, setQuickPayPkgId] = useState<string | null>(null);
   const [quickPayAmount, setQuickPayAmount] = useState('');

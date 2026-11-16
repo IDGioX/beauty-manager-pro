@@ -8,6 +8,8 @@ mod backup;
 mod config;
 mod scheduler;
 mod licensing;
+#[cfg(test)]
+mod tests;
 
 use db::Database;
 use error::AppResult;
@@ -238,7 +240,6 @@ pub fn run() {
                 commands::pacchetti::get_pacchetti_cliente,
                 commands::pacchetti::assegna_pacchetto_cliente,
                 commands::pacchetti::registra_seduta,
-                commands::pacchetti::registra_pagamento,
                 commands::pacchetti::get_dashboard_pacchetti,
                 commands::pacchetti::get_sedute_pacchetto,
                 commands::pacchetti::annulla_pacchetto_cliente,

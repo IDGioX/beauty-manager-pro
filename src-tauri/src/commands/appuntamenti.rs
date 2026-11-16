@@ -220,13 +220,21 @@ pub async fn update_appuntamento(
     input: UpdateAppuntamentoInput,
 ) -> AppResult<Appuntamento> {
     let state = db.lock().await;
+    update_appuntamento_db(&state.db.pool, id, input).await
+}
+
+pub(crate) async fn update_appuntamento_db(
+    pool: &sqlx::SqlitePool,
+    id: String,
+    input: UpdateAppuntamentoInput,
+) -> AppResult<Appuntamento> {
 
     // Valida lo stato se fornito
     if let Some(ref stato) = input.stato {
-        let stati_validi = ["prenotato", "programmato", "confermato", "in_corso", "completato", "annullato", "no_show"];
+        let stati_validi = ["prenotato", "confermato", "in_corso", "completato", "annullato", "no_show"];
         if !stati_validi.contains(&stato.as_str()) {
             return Err(crate::error::AppError::InvalidInput(
-                format!("Stato non valido: '{}'. Stati ammessi: programmato, confermato, in_corso, completato, annullato, no_show", stato)
+                format!("Stato non valido: '{}'. Stati ammessi: prenotato, confermato, in_corso, completato, annullato, no_show", stato)
             ));
         }
     }
@@ -236,7 +244,7 @@ pub async fn update_appuntamento(
         "SELECT * FROM appuntamenti WHERE id = ?1"
     )
     .bind(&id)
-    .fetch_optional(&state.db.pool)
+    .fetch_optional(pool)
     .await?
     .ok_or_else(|| crate::error::AppError::NotFound(
         format!("Appuntamento non trovato: {}", id)
@@ -268,7 +276,7 @@ pub async fn update_appuntamento(
     .bind(&id)
     .bind(&data_ora_inizio)
     .bind(&data_ora_fine)
-    .fetch_one(&state.db.pool)
+    .fetch_one(pool)
     .await?;
 
     if sovrapposizioni > 0 {
@@ -283,7 +291,7 @@ pub async fn update_appuntamento(
             // Elimina vecchi record dalla junction table
             sqlx::query("DELETE FROM appuntamento_trattamenti WHERE appuntamento_id = ?1")
                 .bind(&id)
-                .execute(&state.db.pool)
+                .execute(pool)
                 .await?;
 
             // Inserisci nuovi record
@@ -297,7 +305,7 @@ pub async fn update_appuntamento(
                 .bind(&id)
                 .bind(trattamento_id)
                 .bind(ordine as i32)
-                .execute(&state.db.pool)
+                .execute(pool)
                 .await?;
             }
             Some(ids[0].clone())
@@ -316,9 +324,9 @@ pub async fn update_appuntamento(
            data_ora_inizio = COALESCE(?4, data_ora_inizio),
            data_ora_fine = COALESCE(?5, data_ora_fine),
            stato = COALESCE(?6, stato),
-           note_prenotazione = COALESCE(?7, note_prenotazione),
-           note_trattamento = COALESCE(?8, note_trattamento),
-           prezzo_applicato = ?9,
+           note_prenotazione = CASE WHEN ?7 IS NULL THEN note_prenotazione ELSE NULLIF(?7, '') END,
+           note_trattamento = CASE WHEN ?8 IS NULL THEN note_trattamento ELSE NULLIF(?8, '') END,
+           prezzo_applicato = COALESCE(?9, prezzo_applicato),
            omaggio = COALESCE(?10, omaggio),
            updated_at = datetime('now')
            WHERE id = ?11"#
@@ -334,14 +342,14 @@ pub async fn update_appuntamento(
     .bind(&input.prezzo_applicato)
     .bind(&input.omaggio)
     .bind(&id)
-    .execute(&state.db.pool)
+    .execute(pool)
     .await?;
 
     let appuntamento = sqlx::query_as::<_, Appuntamento>(
         "SELECT * FROM appuntamenti WHERE id = ?1"
     )
     .bind(&id)
-    .fetch_one(&state.db.pool)
+    .fetch_one(pool)
     .await?;
 
     Ok(appuntamento)
@@ -353,16 +361,27 @@ pub async fn delete_appuntamento(
     id: String,
 ) -> AppResult<()> {
     let state = db.lock().await;
+    delete_appuntamento_db(&state.db.pool, id).await
+}
 
-    // Scollega eventuali sedute pacchetto prima di eliminare
-    sqlx::query("UPDATE pacchetto_sedute SET appuntamento_id = NULL WHERE appuntamento_id = ?1")
-        .bind(&id)
-        .execute(&state.db.pool)
-        .await?;
+pub(crate) async fn delete_appuntamento_db(pool: &sqlx::SqlitePool, id: String) -> AppResult<()> {
+    let mut tx = pool.begin().await?;
+
+    // Le tabelle che puntano all'appuntamento non hanno ON DELETE: senza scollegarle
+    // l'eliminazione fallisce con "FOREIGN KEY constraint failed". Lo storico resta.
+    for sql in [
+        "UPDATE pacchetto_sedute SET appuntamento_id = NULL WHERE appuntamento_id = ?1",
+        "UPDATE movimenti_magazzino SET appuntamento_id = NULL WHERE appuntamento_id = ?1",
+        "UPDATE comunicazioni SET appuntamento_id = NULL WHERE appuntamento_id = ?1",
+        "UPDATE schede_trattamento SET appuntamento_id = NULL WHERE appuntamento_id = ?1",
+        "UPDATE appuntamenti SET ricorrenza_parent_id = NULL WHERE ricorrenza_parent_id = ?1",
+    ] {
+        sqlx::query(sql).bind(&id).execute(&mut *tx).await?;
+    }
 
     let result = sqlx::query("DELETE FROM appuntamenti WHERE id = ?1")
         .bind(&id)
-        .execute(&state.db.pool)
+        .execute(&mut *tx)
         .await?;
 
     if result.rows_affected() == 0 {
@@ -371,6 +390,7 @@ pub async fn delete_appuntamento(
         ));
     }
 
+    tx.commit().await?;
     Ok(())
 }
 
@@ -380,14 +400,15 @@ pub async fn aggiorna_stati_automatici(
     db: tauri::State<'_, Arc<Mutex<crate::AppState>>>,
 ) -> AppResult<(i64, i64)> {
     let state = db.lock().await;
-    let now = chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string();
+    // Gli orari sono salvati in UTC: confrontarli con l'ora locale anticipava gli stati di 1-2 ore
+    let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
 
-    // Aggiorna "prenotato" → "in_corso" se l'ora di inizio è passata
+    // Aggiorna "prenotato"/"confermato" → "in_corso" se l'ora di inizio è passata
     let iniziati = sqlx::query(
         r#"
         UPDATE appuntamenti
         SET stato = 'in_corso', updated_at = datetime('now')
-        WHERE stato = 'prenotato'
+        WHERE stato IN ('prenotato', 'confermato')
           AND datetime(data_ora_inizio) <= datetime(?1)
           AND datetime(data_ora_fine) > datetime(?1)
         "#

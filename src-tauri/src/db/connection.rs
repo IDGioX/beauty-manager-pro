@@ -95,6 +95,42 @@ pub async fn ensure_backup_compatibility(pool: &SqlitePool) {
         let _ = sqlx::query("CREATE INDEX IF NOT EXISTS idx_pacchetto_pagamenti_pacchetto ON pacchetto_pagamenti(pacchetto_cliente_id)")
             .execute(pool).await;
     }
+
+    if table_names.contains(&"pacchetto_sedute") && table_names.contains(&"pacchetti_cliente") {
+        recupera_storico_pagamenti(pool).await;
+    }
+}
+
+/// Fino alla v0.7 i pagamenti per seduta restavano sulla seduta e non entravano nel fatturato,
+/// che legge solo pacchetto_pagamenti. Li porta nello storico; gli id sono derivati, quindi
+/// rieseguirla non duplica nulla (gira a ogni avvio e su ogni backup ripristinato).
+async fn recupera_storico_pagamenti(pool: &SqlitePool) {
+    let _ = sqlx::query(
+        r#"INSERT OR IGNORE INTO pacchetto_pagamenti (id, pacchetto_cliente_id, importo, tipo, note, created_at)
+           SELECT 'sed-' || ps.id, ps.pacchetto_cliente_id, ps.importo_pagato, 'pagamento',
+                  'Seduta ' || ps.numero_seduta,
+                  COALESCE(datetime(a.data_ora_inizio), ps.created_at)
+           FROM pacchetto_sedute ps
+           LEFT JOIN appuntamenti a ON a.id = ps.appuntamento_id
+           WHERE ps.importo_pagato > 0"#
+    ).execute(pool).await;
+
+    // Un pagato più alto dello storico (vecchio comando senza storico) diventa una riga sola,
+    // così ricalcolare il pagato dallo storico non toglie soldi già incassati.
+    let _ = sqlx::query(
+        r#"INSERT OR IGNORE INTO pacchetto_pagamenti (id, pacchetto_cliente_id, importo, tipo, note, created_at)
+           SELECT 'rec-' || pc.id, pc.id,
+                  pc.importo_pagato - COALESCE((SELECT SUM(importo) FROM pacchetto_pagamenti WHERE pacchetto_cliente_id = pc.id), 0.0),
+                  'pagamento', 'Pagamenti precedenti senza storico', pc.created_at
+           FROM pacchetti_cliente pc
+           WHERE pc.importo_pagato - COALESCE((SELECT SUM(importo) FROM pacchetto_pagamenti WHERE pacchetto_cliente_id = pc.id), 0.0) > 0.005"#
+    ).execute(pool).await;
+
+    let _ = sqlx::query(
+        r#"UPDATE pacchetti_cliente
+           SET importo_pagato = (SELECT COALESCE(SUM(importo), 0.0) FROM pacchetto_pagamenti WHERE pacchetto_cliente_id = pacchetti_cliente.id)
+           WHERE ABS(importo_pagato - (SELECT COALESCE(SUM(importo), 0.0) FROM pacchetto_pagamenti WHERE pacchetto_cliente_id = pacchetti_cliente.id)) > 0.005"#
+    ).execute(pool).await;
 }
 
 // Implementa Clone per Database così può essere usato in AppState

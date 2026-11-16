@@ -192,7 +192,24 @@ pub async fn update_cliente(
         return Err(crate::error::AppError::NotFound("Cliente non trovato".to_string()));
     }
 
-    // Aggiorna solo i campi forniti
+    // Una stringa vuota svuota il campo, ma deve restare almeno un contatto
+    if cellulare.is_some() || email.is_some() {
+        let (cel_attuale, email_attuale): (Option<String>, Option<String>) =
+            sqlx::query_as("SELECT cellulare, email FROM clienti WHERE id = ?1")
+                .bind(&id)
+                .fetch_one(&state.db.pool)
+                .await?;
+        let pieno = |nuovo: &Option<String>, attuale: Option<String>| {
+            nuovo.clone().or(attuale).map_or(false, |v| !v.trim().is_empty())
+        };
+        if !pieno(&cellulare, cel_attuale) && !pieno(&email, email_attuale) {
+            return Err(crate::error::AppError::InvalidInput(
+                "Almeno un contatto (cellulare o email) è obbligatorio".to_string(),
+            ));
+        }
+    }
+
+    // Aggiorna solo i campi forniti (None = invariato, "" = svuotato)
     if let Some(ref n) = nome {
         sqlx::query("UPDATE clienti SET nome = ?1 WHERE id = ?2")
             .bind(n)
@@ -210,7 +227,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref dn) = data_nascita {
-        sqlx::query("UPDATE clienti SET data_nascita = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET data_nascita = NULLIF(?1, '') WHERE id = ?2")
             .bind(dn)
             .bind(&id)
             .execute(&state.db.pool)
@@ -218,7 +235,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref cel) = cellulare {
-        sqlx::query("UPDATE clienti SET cellulare = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET cellulare = NULLIF(?1, '') WHERE id = ?2")
             .bind(cel)
             .bind(&id)
             .execute(&state.db.pool)
@@ -226,7 +243,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref em) = email {
-        sqlx::query("UPDATE clienti SET email = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET email = NULLIF(?1, '') WHERE id = ?2")
             .bind(em)
             .bind(&id)
             .execute(&state.db.pool)
@@ -234,7 +251,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref ind) = indirizzo {
-        sqlx::query("UPDATE clienti SET indirizzo = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET indirizzo = NULLIF(?1, '') WHERE id = ?2")
             .bind(ind)
             .bind(&id)
             .execute(&state.db.pool)
@@ -242,7 +259,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref ct) = citta {
-        sqlx::query("UPDATE clienti SET citta = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET citta = NULLIF(?1, '') WHERE id = ?2")
             .bind(ct)
             .bind(&id)
             .execute(&state.db.pool)
@@ -250,7 +267,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref nt) = note {
-        sqlx::query("UPDATE clienti SET note = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET note = NULLIF(?1, '') WHERE id = ?2")
             .bind(nt)
             .bind(&id)
             .execute(&state.db.pool)
@@ -290,7 +307,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref tp) = tipo_pelle {
-        sqlx::query("UPDATE clienti SET tipo_pelle = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET tipo_pelle = NULLIF(?1, '') WHERE id = ?2")
             .bind(tp)
             .bind(&id)
             .execute(&state.db.pool)
@@ -298,7 +315,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref al) = allergie {
-        sqlx::query("UPDATE clienti SET allergie = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET allergie = NULLIF(?1, '') WHERE id = ?2")
             .bind(al)
             .bind(&id)
             .execute(&state.db.pool)
@@ -306,7 +323,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref pa) = patologie {
-        sqlx::query("UPDATE clienti SET patologie = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET patologie = NULLIF(?1, '') WHERE id = ?2")
             .bind(pa)
             .bind(&id)
             .execute(&state.db.pool)
@@ -314,7 +331,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref ne) = note_estetiche {
-        sqlx::query("UPDATE clienti SET note_estetiche = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET note_estetiche = NULLIF(?1, '') WHERE id = ?2")
             .bind(ne)
             .bind(&id)
             .execute(&state.db.pool)
@@ -322,7 +339,7 @@ pub async fn update_cliente(
     }
 
     if let Some(ref fa) = fonte_acquisizione {
-        sqlx::query("UPDATE clienti SET fonte_acquisizione = ?1 WHERE id = ?2")
+        sqlx::query("UPDATE clienti SET fonte_acquisizione = NULLIF(?1, '') WHERE id = ?2")
             .bind(fa)
             .bind(&id)
             .execute(&state.db.pool)

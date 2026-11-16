@@ -12,6 +12,7 @@ import { WeekViewCalendar } from '../components/agenda/WeekViewCalendar';
 import { Button } from '../components/ui/Button';
 import { pacchettiService, type SedutaConPacchetto } from '../services/pacchetti';
 import { aziendaService, type OrarioCentro } from '../services/azienda';
+import { toast } from '../stores/toastStore';
 import type { AppuntamentoWithDetails } from '../types/agenda';
 import type { EventClickArg, DateSelectArg, EventDropArg } from '@fullcalendar/core';
 
@@ -148,15 +149,6 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
     }
   }, [openAppuntamentoId, openEditModalById, onAppuntamentoOpened]);
 
-  // Polling automatico ogni minuto per aggiornare stati
-  useEffect(() => {
-    const interval = setInterval(() => {
-      aggiornaStatiAutomatici();
-    }, 60000);
-
-    return () => clearInterval(interval);
-  }, []);
-
   // Listener per quick actions dalla ricerca globale
   useEffect(() => {
     const handler = (e: Event) => {
@@ -290,7 +282,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
         return remaining;
       });
     } catch (err) {
-      console.error('Errore aggiornamento stato:', err);
+      toast.fromError('Stato non aggiornato', err);
     } finally {
       setUpdatingAppId(null);
     }
@@ -311,7 +303,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
       setPendingAppuntamenti([]);
       setShowPendingPopup(false);
     } catch (err) {
-      console.error('Errore bulk completamento:', err);
+      toast.fromError('Non tutti gli appuntamenti sono stati chiusi', err);
     } finally {
       setUpdatingAppId(null);
     }
@@ -426,8 +418,8 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
         operatrice_id: newResourceId || appuntamento.operatrice_id,
       });
     } catch (err) {
-      console.error('Errore spostamento appuntamento:', err);
       info.revert();
+      toast.fromError('Appuntamento non spostato', err);
     }
   };
 
@@ -442,8 +434,8 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
         data_ora_fine: info.event.end?.toISOString(),
       });
     } catch (err) {
-      console.error('Errore ridimensionamento appuntamento:', err);
       info.revert();
+      toast.fromError('Durata non modificata', err);
     }
   };
 

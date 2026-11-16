@@ -120,7 +120,6 @@ export const useAgendaStore = create<AgendaState>((set, get) => ({
     try {
       const [iniziati, completati] = await invoke<[number, number]>('aggiorna_stati_automatici');
       if (iniziati > 0 || completati > 0) {
-        console.log(`Stati aggiornati: ${iniziati} iniziati, ${completati} completati`);
         // Ricarica appuntamenti per mostrare i cambiamenti, rispettando la vista corrente
         const { selectedDate, viewMode, loadAppuntamenti } = get();
 

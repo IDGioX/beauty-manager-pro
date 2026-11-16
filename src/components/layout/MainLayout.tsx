@@ -1,4 +1,5 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect } from 'react';
+import { useAgendaStore } from '../../stores/agendaStore';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { ArrowLeft } from 'lucide-react';
@@ -20,6 +21,14 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   onNavigate,
   onGoBack,
 }) => {
+  // Gli stati automatici (in corso, completato) devono avanzare con qualunque pagina aperta
+  useEffect(() => {
+    const aggiorna = () => useAgendaStore.getState().aggiornaStatiAutomatici();
+    aggiorna();
+    const id = setInterval(aggiorna, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <div
       className="flex h-screen overflow-hidden"

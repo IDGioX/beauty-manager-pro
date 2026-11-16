@@ -641,10 +641,10 @@ pub async fn registra_carico(
     }
 
     // Recupera movimento
+    // created_at è al secondo: due movimenti nello stesso secondo renderebbero quello sbagliato
     let movimento = sqlx::query_as::<_, MovimentoMagazzino>(
-        "SELECT * FROM movimenti_magazzino WHERE prodotto_id = ? ORDER BY created_at DESC LIMIT 1"
+        "SELECT * FROM movimenti_magazzino WHERE rowid = last_insert_rowid()"
     )
-    .bind(&input.prodotto_id)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -659,7 +659,13 @@ pub async fn registra_scarico(
     input: CreateScaricoInput,
 ) -> AppResult<MovimentoMagazzino> {
     let state = db.lock().await;
+    registra_scarico_db(&state.db.pool, input).await
+}
 
+pub(crate) async fn registra_scarico_db(
+    pool: &sqlx::SqlitePool,
+    input: CreateScaricoInput,
+) -> AppResult<MovimentoMagazzino> {
     // Verifica tipo valido
     if !["scarico_uso", "scarico_vendita", "scarto"].contains(&input.tipo.as_str()) {
         return Err(AppError::InvalidInput(
@@ -667,15 +673,22 @@ pub async fn registra_scarico(
         ));
     }
 
-    let mut tx = state.db.pool.begin().await?;
+    let mut tx = pool.begin().await?;
 
-    // Ottieni giacenza attuale
-    let giacenza_attuale: f64 = sqlx::query_scalar(
-        "SELECT giacenza FROM prodotti WHERE id = ?"
+    // Ottieni giacenza attuale e prezzo di vendita
+    let (giacenza_attuale, prezzo_vendita): (f64, Option<f64>) = sqlx::query_as(
+        "SELECT giacenza, prezzo_vendita FROM prodotti WHERE id = ?"
     )
     .bind(&input.prodotto_id)
     .fetch_one(&mut *tx)
     .await?;
+
+    // Senza prezzo una vendita vale 0 € nel fatturato
+    let prezzo_unitario = if input.tipo == "scarico_vendita" {
+        input.prezzo_unitario.or(prezzo_vendita)
+    } else {
+        None
+    };
 
     if input.quantita > giacenza_attuale {
         return Err(AppError::InvalidInput(
@@ -690,9 +703,9 @@ pub async fn registra_scarico(
         r#"
         INSERT INTO movimenti_magazzino (
             prodotto_id, tipo, quantita, giacenza_risultante,
-            operatrice_id, cliente_id, appuntamento_id, note
+            operatrice_id, cliente_id, appuntamento_id, note, prezzo_unitario
         )
-        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
         "#,
     )
     .bind(&input.prodotto_id)
@@ -703,6 +716,7 @@ pub async fn registra_scarico(
     .bind(&input.cliente_id)
     .bind(&input.appuntamento_id)
     .bind(&input.note)
+    .bind(prezzo_unitario)
     .execute(&mut *tx)
     .await?;
 
@@ -713,10 +727,10 @@ pub async fn registra_scarico(
         .execute(&mut *tx)
         .await?;
 
+    // created_at è al secondo: due movimenti nello stesso secondo renderebbero quello sbagliato
     let movimento = sqlx::query_as::<_, MovimentoMagazzino>(
-        "SELECT * FROM movimenti_magazzino WHERE prodotto_id = ? ORDER BY created_at DESC LIMIT 1"
+        "SELECT * FROM movimenti_magazzino WHERE rowid = last_insert_rowid()"
     )
-    .bind(&input.prodotto_id)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -771,10 +785,10 @@ pub async fn registra_reso(
         .execute(&mut *tx)
         .await?;
 
+    // created_at è al secondo: due movimenti nello stesso secondo renderebbero quello sbagliato
     let movimento = sqlx::query_as::<_, MovimentoMagazzino>(
-        "SELECT * FROM movimenti_magazzino WHERE prodotto_id = ? ORDER BY created_at DESC LIMIT 1"
+        "SELECT * FROM movimenti_magazzino WHERE rowid = last_insert_rowid()"
     )
-    .bind(&input.prodotto_id)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -824,10 +838,10 @@ pub async fn registra_inventario(
         .execute(&mut *tx)
         .await?;
 
+    // created_at è al secondo: due movimenti nello stesso secondo renderebbero quello sbagliato
     let movimento = sqlx::query_as::<_, MovimentoMagazzino>(
-        "SELECT * FROM movimenti_magazzino WHERE prodotto_id = ? ORDER BY created_at DESC LIMIT 1"
+        "SELECT * FROM movimenti_magazzino WHERE rowid = last_insert_rowid()"
     )
-    .bind(&input.prodotto_id)
     .fetch_one(&mut *tx)
     .await?;
 

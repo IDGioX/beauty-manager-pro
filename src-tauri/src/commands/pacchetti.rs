@@ -196,12 +196,6 @@ pub struct RegistraSedutaInput {
     pub note: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
-pub struct RegistraPagamentoInput {
-    pub pacchetto_cliente_id: String,
-    pub importo: f64,
-}
-
 // ============================================
 // COMANDI - Pacchetti template
 // ============================================
@@ -896,94 +890,6 @@ struct SeduteInfo {
     pub sedute_completate: i64,
 }
 
-/// 9. Registra un pagamento su un pacchetto cliente (incrementa importo_pagato)
-#[tauri::command]
-pub async fn registra_pagamento(
-    db: tauri::State<'_, Arc<Mutex<crate::AppState>>>,
-    input: RegistraPagamentoInput,
-) -> AppResult<PacchettoCliente> {
-    let state = db.lock().await;
-    let pool = &state.db.pool;
-
-    if input.importo <= 0.0 {
-        return Err(AppError::InvalidInput("L'importo deve essere maggiore di zero".to_string()));
-    }
-
-    // Verifica che il pacchetto cliente esista
-    let row = sqlx::query_as::<_, PacchettoClienteRow>(
-        r#"
-        SELECT pc.*, pt.nome AS pacchetto_nome
-        FROM pacchetti_cliente pc
-        JOIN pacchetti_trattamenti pt ON pt.id = pc.pacchetto_id
-        WHERE pc.id = ?
-        "#,
-    )
-    .bind(&input.pacchetto_cliente_id)
-    .fetch_optional(pool)
-    .await?
-    .ok_or_else(|| AppError::NotFound("Pacchetto cliente non trovato".to_string()))?;
-
-    let nuovo_importo_pagato = row.importo_pagato + input.importo;
-
-    if nuovo_importo_pagato > row.importo_totale {
-        return Err(AppError::InvalidInput(
-            format!(
-                "L'importo supera il totale dovuto. Rimanente: {:.2}",
-                row.importo_totale - row.importo_pagato
-            )
-        ));
-    }
-
-    // Aggiorna importo_pagato
-    sqlx::query(
-        "UPDATE pacchetti_cliente SET importo_pagato = ?, updated_at = datetime('now') WHERE id = ?"
-    )
-    .bind(nuovo_importo_pagato)
-    .bind(&input.pacchetto_cliente_id)
-    .execute(pool)
-    .await?;
-
-    // Recupera il record aggiornato
-    let updated_row = sqlx::query_as::<_, PacchettoClienteRow>(
-        r#"
-        SELECT pc.*, pt.nome AS pacchetto_nome
-        FROM pacchetti_cliente pc
-        JOIN pacchetti_trattamenti pt ON pt.id = pc.pacchetto_id
-        WHERE pc.id = ?
-        "#,
-    )
-    .bind(&input.pacchetto_cliente_id)
-    .fetch_one(pool)
-    .await?;
-
-    let percentuale = if updated_row.sedute_totali > 0 {
-        (updated_row.sedute_completate as f64 / updated_row.sedute_totali as f64) * 100.0
-    } else {
-        0.0
-    };
-    let rimanente = updated_row.importo_totale - updated_row.importo_pagato;
-
-    Ok(PacchettoCliente {
-        id: updated_row.id,
-        pacchetto_id: updated_row.pacchetto_id,
-        cliente_id: updated_row.cliente_id,
-        data_inizio: updated_row.data_inizio,
-        data_fine: updated_row.data_fine,
-        sedute_totali: updated_row.sedute_totali,
-        sedute_completate: updated_row.sedute_completate,
-        importo_totale: updated_row.importo_totale,
-        importo_pagato: updated_row.importo_pagato,
-        stato: updated_row.stato,
-        note: updated_row.note,
-        created_at: updated_row.created_at,
-        updated_at: updated_row.updated_at,
-        pacchetto_nome: updated_row.pacchetto_nome,
-        tipo_pagamento: updated_row.tipo_pagamento,
-        percentuale_completamento: percentuale,
-        importo_rimanente: if rimanente > 0.0 { rimanente } else { 0.0 },
-    })
-}
-
 /// 10. Annulla un'assegnazione pacchetto cliente (cambia stato a 'annullato')
 #[tauri::command]
 pub async fn annulla_pacchetto_cliente(
@@ -1249,6 +1155,21 @@ pub async fn completa_seduta_by_id(
     Ok(())
 }
 
+/// Il pagato del pacchetto è sempre la somma di pacchetto_pagamenti: è la stessa tabella
+/// che leggono le query di fatturato, così i due numeri non possono divergere.
+async fn ricalcola_pagato(conn: &mut sqlx::SqliteConnection, pacchetto_cliente_id: &str) -> AppResult<()> {
+    sqlx::query(
+        r#"UPDATE pacchetti_cliente
+           SET importo_pagato = (SELECT COALESCE(SUM(importo), 0.0) FROM pacchetto_pagamenti WHERE pacchetto_cliente_id = ?1),
+               updated_at = datetime('now')
+           WHERE id = ?1"#
+    )
+    .bind(pacchetto_cliente_id)
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
 /// 17. Registra pagamento su una specifica seduta
 #[tauri::command]
 pub async fn registra_pagamento_seduta(
@@ -1257,46 +1178,58 @@ pub async fn registra_pagamento_seduta(
     importo: f64,
 ) -> AppResult<()> {
     let state = db.lock().await;
-    let pool = &state.db.pool;
+    registra_pagamento_seduta_db(&state.db.pool, seduta_id, importo).await
+}
 
+pub(crate) async fn registra_pagamento_seduta_db(
+    pool: &sqlx::SqlitePool,
+    seduta_id: String,
+    importo: f64,
+) -> AppResult<()> {
     if importo < 0.0 {
         return Err(AppError::InvalidInput("L'importo non può essere negativo".to_string()));
     }
 
-    // Trova la seduta e il pacchetto_cliente_id
-    let (pacchetto_cliente_id, old_importo): (String, f64) = sqlx::query_as(
-        "SELECT pacchetto_cliente_id, importo_pagato FROM pacchetto_sedute WHERE id = ?"
+    let mut tx = pool.begin().await?;
+
+    let (pacchetto_cliente_id, numero_seduta): (String, i64) = sqlx::query_as(
+        "SELECT pacchetto_cliente_id, numero_seduta FROM pacchetto_sedute WHERE id = ?"
     )
     .bind(&seduta_id)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
     .await?
     .ok_or_else(|| AppError::NotFound("Seduta non trovata".to_string()))?;
 
-    // Aggiorna importo sulla seduta
-    sqlx::query(
-        "UPDATE pacchetto_sedute SET importo_pagato = ? WHERE id = ?"
-    )
-    .bind(importo)
-    .bind(&seduta_id)
-    .execute(pool)
-    .await?;
+    sqlx::query("UPDATE pacchetto_sedute SET importo_pagato = ? WHERE id = ?")
+        .bind(importo)
+        .bind(&seduta_id)
+        .execute(&mut *tx)
+        .await?;
 
-    // Ricalcola il totale pagato sul pacchetto cliente (somma di tutte le sedute)
-    let totale_pagato: f64 = sqlx::query_scalar(
-        "SELECT COALESCE(SUM(importo_pagato), 0.0) FROM pacchetto_sedute WHERE pacchetto_cliente_id = ?"
-    )
-    .bind(&pacchetto_cliente_id)
-    .fetch_one(pool)
-    .await?;
+    // Una riga di storico per seduta, con id derivato dalla seduta: correggere l'importo
+    // aggiorna la stessa riga (e ne conserva la data) invece di crearne un'altra.
+    let pagamento_id = format!("sed-{}", seduta_id);
+    if importo > 0.0 {
+        sqlx::query(
+            r#"INSERT INTO pacchetto_pagamenti (id, pacchetto_cliente_id, importo, tipo, note, created_at)
+               VALUES (?1, ?2, ?3, 'pagamento', ?4, datetime('now'))
+               ON CONFLICT(id) DO UPDATE SET importo = excluded.importo"#
+        )
+        .bind(&pagamento_id)
+        .bind(&pacchetto_cliente_id)
+        .bind(importo)
+        .bind(format!("Seduta {}", numero_seduta))
+        .execute(&mut *tx)
+        .await?;
+    } else {
+        sqlx::query("DELETE FROM pacchetto_pagamenti WHERE id = ?")
+            .bind(&pagamento_id)
+            .execute(&mut *tx)
+            .await?;
+    }
 
-    sqlx::query(
-        "UPDATE pacchetti_cliente SET importo_pagato = ?, updated_at = datetime('now') WHERE id = ?"
-    )
-    .bind(totale_pagato)
-    .bind(&pacchetto_cliente_id)
-    .execute(pool)
-    .await?;
-
+    ricalcola_pagato(&mut tx, &pacchetto_cliente_id).await?;
+    tx.commit().await?;
     Ok(())
 }
 
@@ -1329,6 +1262,8 @@ pub async fn aggiungi_pagamento_pacchetto(
     let pag_id = generate_uuid();
     let tipo_val = tipo.unwrap_or_else(|| "pagamento".to_string());
 
+    let mut tx = pool.begin().await?;
+
     sqlx::query(
         "INSERT INTO pacchetto_pagamenti (id, pacchetto_cliente_id, importo, tipo, note, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))"
     )
@@ -1337,32 +1272,11 @@ pub async fn aggiungi_pagamento_pacchetto(
     .bind(importo)
     .bind(&tipo_val)
     .bind(&note)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
 
-    // Ricalcola totale pagato
-    let totale: f64 = sqlx::query_scalar(
-        "SELECT COALESCE(SUM(importo), 0.0) FROM pacchetto_pagamenti WHERE pacchetto_cliente_id = ?"
-    )
-    .bind(&pacchetto_cliente_id)
-    .fetch_one(pool)
-    .await?;
-
-    // Aggiungi anche i pagamenti per seduta
-    let totale_sedute: f64 = sqlx::query_scalar(
-        "SELECT COALESCE(SUM(importo_pagato), 0.0) FROM pacchetto_sedute WHERE pacchetto_cliente_id = ?"
-    )
-    .bind(&pacchetto_cliente_id)
-    .fetch_one(pool)
-    .await?;
-
-    sqlx::query(
-        "UPDATE pacchetti_cliente SET importo_pagato = ?, updated_at = datetime('now') WHERE id = ?"
-    )
-    .bind(totale + totale_sedute)
-    .bind(&pacchetto_cliente_id)
-    .execute(pool)
-    .await?;
+    ricalcola_pagato(&mut tx, &pacchetto_cliente_id).await?;
+    tx.commit().await?;
 
     Ok(())
 }

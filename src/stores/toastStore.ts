@@ -69,4 +69,8 @@ export const toast = {
 
   custom: (toast: Omit<Toast, 'id'>) =>
     useToastStore.getState().addToast(toast),
+
+  // Gli errori di Tauri arrivano come { error, message } oppure come stringa
+  fromError: (title: string, e: unknown) =>
+    toast.error(title, typeof e === 'string' ? e : (e as { message?: string })?.message),
 };

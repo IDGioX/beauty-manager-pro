@@ -161,10 +161,6 @@ export const pacchettiService = {
     return invoke('completa_seduta_by_id', { sedutaId, appuntamentoId: appuntamentoId ?? null });
   },
 
-  async registraPagamento(pacchettoClienteId: string, importo: number): Promise<void> {
-    return invoke('registra_pagamento', { pacchettoClienteId, importo });
-  },
-
   async updatePacchettoCliente(pacchettoClienteId: string, importoTotale?: number, note?: string, stato?: string): Promise<void> {
     return invoke('update_pacchetto_cliente', { input: { pacchetto_cliente_id: pacchettoClienteId, importo_totale: importoTotale ?? null, note: note ?? null, stato: stato ?? null } });
   },

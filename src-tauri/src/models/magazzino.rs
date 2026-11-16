@@ -161,6 +161,7 @@ pub struct CreateScaricoInput {
     pub operatrice_id: Option<String>,
     pub cliente_id: Option<String>,
     pub appuntamento_id: Option<String>,
+    pub prezzo_unitario: Option<f64>, // solo vendita: se assente si usa il prezzo di vendita del prodotto
     pub note: Option<String>,
 }
 

@@ -205,9 +205,9 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
     try {
       if (editingCliente) {
         const updated = await clientiService.updateCliente(editingCliente.id, {
-          nome: formData.nome, cognome: formData.cognome, data_nascita: formData.data_nascita || undefined,
-          cellulare: formData.cellulare || undefined, email: formData.email || undefined,
-          indirizzo: formData.indirizzo || undefined, note: formData.note || undefined,
+          nome: formData.nome, cognome: formData.cognome, data_nascita: formData.data_nascita,
+          cellulare: formData.cellulare, email: formData.email,
+          indirizzo: formData.indirizzo, note: formData.note,
           consenso_marketing: formData.consenso_marketing, consenso_whatsapp: formData.consenso_whatsapp, consenso_email: formData.consenso_email,
           consenso_sms: formData.consenso_sms,
         });
@@ -1118,11 +1118,11 @@ const SchedaEsteticaTab: React.FC<{
     setSaving(true);
     try {
       const updated = await clientiService.updateCliente(cliente.id, {
-        tipo_pelle: form.tipo_pelle || undefined,
-        allergie: form.allergie || undefined,
-        patologie: form.patologie || undefined,
-        note_estetiche: form.note_estetiche || undefined,
-        fonte_acquisizione: form.fonte_acquisizione || undefined,
+        tipo_pelle: form.tipo_pelle,
+        allergie: form.allergie,
+        patologie: form.patologie,
+        note_estetiche: form.note_estetiche,
+        fonte_acquisizione: form.fonte_acquisizione,
       });
       onClienteUpdated(updated);
       setIsEditing(false);

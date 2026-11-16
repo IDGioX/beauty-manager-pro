@@ -132,6 +132,7 @@ export interface CreateScaricoInput {
   operatrice_id?: string;
   cliente_id?: string;
   appuntamento_id?: string;
+  prezzo_unitario?: number;
   note?: string;
 }
 

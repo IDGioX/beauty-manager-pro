@@ -14,6 +14,7 @@ import { ReminderButton } from './ReminderButton';
 import { magazzinoService } from '../../services/magazzino';
 import { pacchettiService, type PacchettoCliente, type PacchettoSeduta, type SedutaConPacchetto } from '../../services/pacchetti';
 import { aziendaService, type OrarioCentro } from '../../services/azienda';
+import { toast } from '../../stores/toastStore';
 import type { Cliente, CreateClienteInput } from '../../types/cliente';
 import type { Trattamento } from '../../types/trattamento';
 import type { CreateAppuntamentoInput, UpdateAppuntamentoInput } from '../../types/agenda';
@@ -730,7 +731,7 @@ export const AppuntamentoModal: React.FC = () => {
             if (createStato === 'completato' && linkSedutaId) {
               await pacchettiService.completaSedutaById(linkSedutaId, newAppId);
             }
-          } catch (e) { console.error('Errore collegamento pacchetto:', e); }
+          } catch (e) { toast.fromError('Appuntamento salvato, ma non collegato al pacchetto', e); }
         }
       } else if (modalMode === 'edit' && selectedAppuntamento) {
         const editAppId = selectedAppuntamento.id;
@@ -743,7 +744,7 @@ export const AppuntamentoModal: React.FC = () => {
           data_ora_inizio: startDate.toISOString(),
           data_ora_fine: endDate.toISOString(),
           stato: stato,
-          note_prenotazione: note || undefined,
+          note_prenotazione: note,
           prezzo_applicato: prezzoApplicato ? parseFloat(prezzoApplicato) : undefined,
           omaggio,
         };
@@ -764,7 +765,7 @@ export const AppuntamentoModal: React.FC = () => {
           if ((createStato === 'annullato' || createStato === 'no_show') && hadLinkedSeduta) {
             await pacchettiService.scollegaSedutaAppuntamento(editAppId);
           }
-        } catch (e) { console.error('Errore gestione pacchetto:', e); }
+        } catch (e) { toast.fromError('Appuntamento salvato, ma il pacchetto non è stato aggiornato', e); }
       }
 
       // Reso automatico prodotti se si torna da completato a un altro stato
@@ -784,7 +785,7 @@ export const AppuntamentoModal: React.FC = () => {
                 note: `Reso automatico - stato cambiato da completato a ${stato} - ${trattamentoNome}`,
               });
             } catch (movErr) {
-              console.error('Errore reso prodotto:', movErr);
+              toast.fromError('Reso del prodotto non registrato', movErr);
             }
           }
         } catch (err) {
@@ -842,7 +843,7 @@ export const AppuntamentoModal: React.FC = () => {
               });
             }
           } catch (movimentoError) {
-            console.error('Errore registrazione movimento prodotto:', movimentoError);
+            toast.fromError(`Prodotto non scaricato: ${prodotto.prodotto_nome}`, movimentoError);
           }
         }
 
@@ -892,7 +893,7 @@ export const AppuntamentoModal: React.FC = () => {
               });
             }
           } catch (movimentoError) {
-            console.error('Errore registrazione vendita prodotto:', movimentoError);
+            toast.fromError(`Vendita non registrata: ${prodotto.prodotto_nome}`, movimentoError);
           }
         }
       }
