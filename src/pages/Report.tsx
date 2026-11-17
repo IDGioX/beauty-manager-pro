@@ -444,7 +444,7 @@ const InterrogazioneTab: React.FC = () => {
   const loadFilterOptions = async () => {
     try {
       const [clienti, trattamenti] = await Promise.all([
-        clientiService.getClienti(undefined, 500),
+        clientiService.getClienti(),
         trattamentiService.getTrattamenti(undefined, true),
       ]);
       setClientiOptions(clienti.map((c: any) => ({ id: c.id, label: `${c.cognome} ${c.nome}` })));

@@ -32,9 +32,10 @@ pub struct BackupConfig {
 
 impl Default for BackupConfig {
     fn default() -> Self {
+        // Attivo di serie: un centro senza backup perde tutto con il PC
         Self {
-            enabled: false,
-            frequency: BackupFrequency::Weekly,
+            enabled: true,
+            frequency: BackupFrequency::Daily,
             max_backups: 10,
             last_backup: None,
         }

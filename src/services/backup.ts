@@ -26,7 +26,22 @@ export interface RestoreResult {
   requires_relaunch: boolean;
 }
 
+export interface BackupConfig {
+  enabled: boolean;
+  frequency: 'daily' | 'weekly' | 'monthly';
+  max_backups: number;
+  last_backup: string | null;
+}
+
 export const backupService = {
+  async getBackupConfig(): Promise<BackupConfig> {
+    return invoke('get_backup_config');
+  },
+
+  async updateBackupConfig(backupConfig: BackupConfig): Promise<BackupConfig> {
+    return invoke('update_backup_config', { backupConfig });
+  },
+
   async createBackup(description?: string): Promise<string> {
     return await invoke('create_backup', { description });
   },

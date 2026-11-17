@@ -592,7 +592,7 @@ pub async fn delete_pacchetto(
 #[tauri::command]
 pub async fn get_pacchetti_cliente(
     db: tauri::State<'_, Arc<Mutex<crate::AppState>>>,
-    cliente_id: String,
+    cliente_id: Option<String>, // assente = tutti i clienti, in una sola query
     stato: Option<String>,
 ) -> AppResult<Vec<PacchettoCliente>> {
     let state = db.lock().await;
@@ -603,14 +603,14 @@ pub async fn get_pacchetti_cliente(
         SELECT pc.*, pt.nome AS pacchetto_nome
         FROM pacchetti_cliente pc
         JOIN pacchetti_trattamenti pt ON pt.id = pc.pacchetto_id
-        WHERE pc.cliente_id = ?
+        WHERE (?1 IS NULL OR pc.cliente_id = ?1)
         "#
     );
 
     let mut bind_stato: Option<String> = None;
 
     if let Some(ref s) = stato {
-        query.push_str(" AND pc.stato = ?");
+        query.push_str(" AND pc.stato = ?2");
         bind_stato = Some(s.clone());
     }
 

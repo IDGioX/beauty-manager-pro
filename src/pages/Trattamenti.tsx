@@ -11,6 +11,7 @@ import { useConfirm } from '../hooks/useConfirm';
 import { CategorieTrattamentiModal } from '../components/trattamenti/CategorieTrattamentiModal';
 import { trattamentiService } from '../services/trattamenti';
 import { Trattamento, CategoriaTrattamento, CreateTrattamentoInput } from '../types/trattamento';
+import { usePageAction } from '../utils/pageAction';
 
 interface ToastState { message: string; type: 'success' | 'error'; }
 interface TrattamentiProps { onGoBack?: () => void; }
@@ -92,6 +93,14 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
     setSelectedTrattamento(t);
     setIsEditing(false);
   };
+
+  // Dalla ricerca ⌘K: si apre appena l'elenco è caricato
+  const [daAprire, setDaAprire] = useState<string | null>(null);
+  usePageAction<{ trattamentoId: string }>('navigateToTrattamento', ({ trattamentoId }) => setDaAprire(trattamentoId));
+  useEffect(() => {
+    const t = daAprire && trattamenti.find(x => x.id === daAprire);
+    if (t) { selectTrattamento(t); setDaAprire(null); }
+  }, [daAprire, trattamenti]);
 
   // Detail panel: start editing
   const startEdit = () => {

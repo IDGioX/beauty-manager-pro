@@ -60,7 +60,7 @@ export function CampagnaSendModal({ isOpen, onClose, campagna, onCompleted, auto
 
         // Carica info clienti
         const clientMap = new Map<string, Cliente>();
-        const allClients = await clientiService.getClienti(undefined, 500, 0, true);
+        const allClients = await clientiService.getClienti(undefined, undefined, 0, true);
         for (const c of allClients) clientMap.set(c.id, c);
         setClients(clientMap);
 

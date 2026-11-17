@@ -28,6 +28,7 @@ import { clientiService } from '../services/clienti';
 import { toast as notify } from '../stores/toastStore';
 import type { Cliente } from '../types/cliente';
 import type { Trattamento } from '../types/trattamento';
+import { usePageAction } from '../utils/pageAction';
 
 // ============================================
 // HELPERS
@@ -56,6 +57,15 @@ const todayISO = () => new Date().toISOString().split('T')[0];
 // ============================================
 // MAIN COMPONENT
 // ============================================
+
+// Tutti i pacchetti assegnati in una sola chiamata, raggruppati per cliente
+async function caricaPacchettiPerCliente(): Promise<Map<string, PacchettoCliente[]>> {
+  const map = new Map<string, PacchettoCliente[]>();
+  for (const pc of await pacchettiService.getPacchettiCliente(null)) {
+    map.set(pc.cliente_id, [...(map.get(pc.cliente_id) ?? []), pc]);
+  }
+  return map;
+}
 
 export const Pacchetti: React.FC<{
   openClienteId?: string | null;
@@ -113,11 +123,8 @@ export const Pacchetti: React.FC<{
     setViewMode('per_cliente');
     // Carica clienti e poi seleziona quello giusto
     const openTarget = async () => {
-      const cls = await clientiService.getClienti(undefined, 100);
+      const [cls, map] = await Promise.all([clientiService.getClienti(), caricaPacchettiPerCliente()]);
       setClienti(cls);
-      const map = new Map<string, PacchettoCliente[]>();
-      const results = await Promise.all(cls.map(c => pacchettiService.getPacchettiCliente(c.id).then(p => ({ id: c.id, p }))));
-      results.forEach(r => { if (r.p.length > 0) map.set(r.id, r.p); });
       setClientiPacchetti(map);
       const target = cls.find(c => c.id === openClienteId);
       if (target) {
@@ -150,11 +157,8 @@ export const Pacchetti: React.FC<{
 
   const loadClientiPacchetti = async (search: string) => {
     try {
-      const cls = await clientiService.getClienti(search || undefined, 100);
+      const [cls, map] = await Promise.all([clientiService.getClienti(search || undefined), caricaPacchettiPerCliente()]);
       setClienti(cls);
-      const map = new Map<string, PacchettoCliente[]>();
-      const results = await Promise.all(cls.map(c => pacchettiService.getPacchettiCliente(c.id).then(p => ({ id: c.id, p }))));
-      results.forEach(r => { if (r.p.length > 0) map.set(r.id, r.p); });
       setClientiPacchetti(map);
     } catch { showToast('Errore nel caricamento', 'error'); }
   };
@@ -209,6 +213,14 @@ export const Pacchetti: React.FC<{
     setIsEditing(false);
     setShowOverflow(false);
   };
+
+  // Dalla ricerca ⌘K: si apre appena il catalogo è caricato
+  const [daAprire, setDaAprire] = useState<string | null>(null);
+  usePageAction<{ pacchettoId: string }>('navigateToPacchetto', ({ pacchettoId }) => setDaAprire(pacchettoId));
+  useEffect(() => {
+    const p = daAprire && pacchetti.find(x => x.id === daAprire);
+    if (p) { switchView('catalogo'); selectPacchetto(p); setDaAprire(null); }
+  }, [daAprire, pacchetti]);
 
   const startEdit = () => {
     if (!selectedPacchetto) return;
@@ -1464,7 +1476,7 @@ function ClienteSearchSelect({ value, onChange }: { value: string; onChange: (id
   // Pre-carica il cliente se value è già settato
   useEffect(() => {
     if (value && !selected) {
-      clientiService.getClienti(undefined, 100).then(cls => {
+      clientiService.getClienti().then(cls => {
         const c = cls.find(cl => cl.id === value);
         if (c) setSelected(c);
       }).catch(() => {});

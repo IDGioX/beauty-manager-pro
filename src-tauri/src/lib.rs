@@ -77,6 +77,9 @@ pub fn run() {
             });
 
             app.manage(app_state);
+
+            // Backup automatico: esisteva ma non veniva mai avviato
+            scheduler::BackupScheduler::new(app.handle().clone()).start();
             Ok(())
         })
             .invoke_handler(tauri::generate_handler![
@@ -152,6 +155,8 @@ pub fn run() {
                 commands::backup::import_backup_from_file,
                 commands::backup::open_backup_folder,
                 commands::backup::read_restore_log,
+                commands::config::get_backup_config,
+                commands::config::update_backup_config,
                 commands::azienda::get_azienda,
                 commands::azienda::update_azienda,
                 commands::azienda::get_orari_centro,

@@ -3,9 +3,10 @@ import {
   Search, Phone, Mail, Settings,
   LayoutDashboard, Calendar, Users, Scissors, Package, MessageSquare,
   BarChart3, TrendingUp, TrendingDown, History, UserPlus,
-  CalendarPlus, FileText, Database, Palette, Bell, ChevronLeft
+  CalendarPlus, FileText, Database, Palette, ChevronLeft
 } from 'lucide-react';
 import { clientiService } from '../../services/clienti';
+import { sendToPage } from '../../utils/pageAction';
 import { trattamentiService } from '../../services/trattamenti';
 import { operatriciService } from '../../services/operatrici';
 import { pacchettiService } from '../../services/pacchetti';
@@ -111,6 +112,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       page: 'trattamenti'
     },
     {
+      id: 'nav-pacchetti',
+      label: 'Pacchetti',
+      description: 'Abbonamenti a sedute e pacchetti venduti',
+      keywords: ['pacchetti', 'abbonamenti', 'sedute', 'pacchetto'],
+      icon: <Package size={18} />,
+      type: 'page',
+      page: 'pacchetti'
+    },
+    {
       id: 'nav-magazzino',
       label: 'Magazzino',
       description: 'Gestione prodotti e scorte',
@@ -138,6 +148,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       page: 'report'
     },
     {
+      id: 'nav-insights',
+      label: 'Insights',
+      description: 'Segmenti di clienti, occupazione e margini',
+      keywords: ['insights', 'analisi', 'segmenti', 'vip', 'margini', 'occupazione', 'previsioni'],
+      icon: <TrendingUp size={18} />,
+      type: 'page',
+      page: 'insights'
+    },
+    {
       id: 'nav-settings',
       label: 'Impostazioni',
       description: 'Configurazione sistema',
@@ -156,8 +175,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'magazzino',
       action: () => {
-        sessionStorage.setItem('magazzinoTab', 'carico');
-        window.dispatchEvent(new CustomEvent('magazzinoTabChange', { detail: 'carico' }));
+        sendToPage('magazzinoTabChange', 'carico');
       }
     },
     {
@@ -169,8 +187,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'magazzino',
       action: () => {
-        sessionStorage.setItem('magazzinoTab', 'scarichi');
-        window.dispatchEvent(new CustomEvent('magazzinoTabChange', { detail: 'scarichi' }));
+        sendToPage('magazzinoTabChange', 'scarichi');
       }
     },
     {
@@ -182,8 +199,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'magazzino',
       action: () => {
-        sessionStorage.setItem('magazzinoTab', 'movimenti');
-        window.dispatchEvent(new CustomEvent('magazzinoTabChange', { detail: 'movimenti' }));
+        sendToPage('magazzinoTabChange', 'movimenti');
       }
     },
     // Azioni rapide - Clienti
@@ -196,8 +212,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'clienti',
       action: () => {
-        sessionStorage.setItem('clientiAction', 'nuovo');
-        window.dispatchEvent(new CustomEvent('clientiAction', { detail: 'nuovo' }));
+        sendToPage('clientiAction', 'nuovo');
       }
     },
     {
@@ -219,8 +234,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'agenda',
       action: () => {
-        sessionStorage.setItem('agendaAction', 'nuovo');
-        window.dispatchEvent(new CustomEvent('agendaAction', { detail: 'nuovo' }));
+        sendToPage('agendaAction', 'nuovo');
       }
     },
     // Azioni rapide - Settings
@@ -233,8 +247,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'settings',
       action: () => {
-        sessionStorage.setItem('settingsTab', 'backup');
-        window.dispatchEvent(new CustomEvent('settingsTabChange', { detail: 'backup' }));
+        sendToPage('settingsTabChange', 'backup');
       }
     },
     {
@@ -246,8 +259,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'settings',
       action: () => {
-        sessionStorage.setItem('settingsTab', 'aspetto');
-        window.dispatchEvent(new CustomEvent('settingsTabChange', { detail: 'aspetto' }));
+        sendToPage('settingsTabChange', 'aspetto');
       }
     },
     // Comunicazioni
@@ -260,21 +272,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       type: 'action',
       page: 'comunicazioni',
       action: () => {
-        sessionStorage.setItem('comunicazioniTab', 'templates');
-        window.dispatchEvent(new CustomEvent('comunicazioniTabChange', { detail: 'templates' }));
-      }
-    },
-    {
-      id: 'action-promemoria',
-      label: 'Promemoria Appuntamenti',
-      description: 'Configura reminder automatici',
-      keywords: ['promemoria', 'reminder', 'notifiche', 'avvisi', 'automatici'],
-      icon: <Bell size={18} />,
-      type: 'action',
-      page: 'comunicazioni',
-      action: () => {
-        sessionStorage.setItem('comunicazioniTab', 'automazioni');
-        window.dispatchEvent(new CustomEvent('comunicazioniTabChange', { detail: 'automazioni' }));
+        sendToPage('comunicazioniTabChange', 'templates');
       }
     },
   ], []);
@@ -441,45 +439,36 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
       onNavigate(command.page);
     }
     if (command.action) {
-      setTimeout(() => command.action!(), 100);
+      command.action();
     }
     setShowResults(false);
     setSearchTerm('');
   };
 
   const handleClienteClick = (cliente: Cliente) => {
-    sessionStorage.setItem('selectedClienteId', cliente.id);
+    sendToPage('navigateToCliente', { clienteId: cliente.id });
     onNavigate('clienti');
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('navigateToCliente', { detail: { clienteId: cliente.id } }));
-    }, 100);
     setShowResults(false);
     setSearchTerm('');
   };
 
   const handleTrattamentoClick = (t: Trattamento) => {
+    sendToPage('navigateToTrattamento', { trattamentoId: t.id });
     onNavigate('trattamenti');
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('navigateToTrattamento', { detail: { trattamentoId: t.id } }));
-    }, 100);
     setShowResults(false);
     setSearchTerm('');
   };
 
   const handleOperatriceClick = (o: Operatrice) => {
+    sendToPage('navigateToOperatrice', { operatriceId: o.id });
     onNavigate('operatrici');
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('navigateToOperatrice', { detail: { operatriceId: o.id } }));
-    }, 100);
     setShowResults(false);
     setSearchTerm('');
   };
 
   const handlePacchettoClick = (p: PacchettoConTrattamenti) => {
+    sendToPage('navigateToPacchetto', { pacchettoId: p.id });
     onNavigate('pacchetti');
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('navigateToPacchetto', { detail: { pacchettoId: p.id } }));
-    }, 100);
     setShowResults(false);
     setSearchTerm('');
   };

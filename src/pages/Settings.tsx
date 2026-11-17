@@ -3,7 +3,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Toast } from '../components/ui/Toast';
-import { backupService, BackupInfo } from '../services/backup';
+import { backupService, BackupInfo, type BackupConfig } from '../services/backup';
+import { Segmented } from '../components/ui/Segmented';
 import { aziendaService, Azienda, UpdateAziendaInput, OrarioCentro, UpdateOrarioCentroInput, GIORNI_SETTIMANA } from '../services/azienda';
 import * as comunicazioniService from '../services/comunicazioni';
 import { updaterService, UpdateInfo, UpdateProgress, UpdateStatus } from '../services/updater';
@@ -13,6 +14,7 @@ import { useThemeStore } from '../stores/themeStore';
 import { Database, Download, Upload, Trash2, Calendar, HardDrive, FolderOpen, Info, Building2, Key, UserCircle, Save, Mail, CheckCircle, AlertCircle, Loader2, Palette, Check, RefreshCw, Rocket, Users } from 'lucide-react';
 import { LicenseInfo } from '../components/license/LicenseInfo';
 import { UserManagement } from '../components/settings/UserManagement';
+import { usePageAction } from '../utils/pageAction';
 
 interface ToastState {
   message: string;
@@ -79,6 +81,16 @@ export function Settings() {
   const [orariForm, setOrariForm] = useState<UpdateOrarioCentroInput[]>([]);
   const [savingOrari, setSavingOrari] = useState(false);
 
+  // Backup automatico
+  const [backupConfig, setBackupConfig] = useState<BackupConfig | null>(null);
+  const saveBackupConfig = async (patch: Partial<BackupConfig>) => {
+    if (!backupConfig) return;
+    const next = { ...backupConfig, ...patch };
+    setBackupConfig(next);
+    try { setBackupConfig(await backupService.updateBackupConfig(next)); }
+    catch { showToast('Impostazione del backup automatico non salvata', 'error'); setBackupConfig(backupConfig); }
+  };
+
   // Updates state
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>('idle');
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
@@ -110,6 +122,7 @@ export function Settings() {
 
   useEffect(() => {
     loadBackups();
+    backupService.getBackupConfig().then(setBackupConfig).catch(() => {});
     loadAzienda();
     loadSmtpConfig();
     loadOrariCentro();
@@ -117,14 +130,9 @@ export function Settings() {
       setUpdateInfo({ available: false, currentVersion: version });
     });
 
-    // Listener per quick actions dalla ricerca globale
-    const handler = (e: Event) => {
-      const tab = (e as CustomEvent).detail as SettingsTab;
-      if (tab) setActiveTab(tab);
-    };
-    window.addEventListener('settingsTabChange', handler);
-    return () => window.removeEventListener('settingsTabChange', handler);
   }, []);
+
+  usePageAction<SettingsTab>('settingsTabChange', (tab) => tab && setActiveTab(tab));
 
   const loadSmtpConfig = async () => {
     try {
@@ -1212,6 +1220,63 @@ export function Settings() {
 
           {activeTab === 'backup' && (
             <div className="space-y-6">
+              {backupConfig && (
+                <section aria-labelledby="backup-auto" className="max-w-3xl">
+                  <h2 id="backup-auto" className="text-[15px] font-semibold mb-2 px-1">Backup automatico</h2>
+                  <div className="surface divide-y" style={{ borderColor: 'var(--glass-border)' }}>
+                    <label className="flex items-center justify-between gap-4 px-5 py-3.5 cursor-pointer">
+                      <span>
+                        <span className="block text-sm font-medium">Fai il backup da solo</span>
+                        <span className="block text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+                          {backupConfig.last_backup
+                            ? `Ultimo: ${new Date(backupConfig.last_backup).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`
+                            : 'Nessun backup automatico ancora: il primo parte entro un’ora'}
+                        </span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        className="w-5 h-5"
+                        checked={backupConfig.enabled}
+                        onChange={(e) => saveBackupConfig({ enabled: e.target.checked })}
+                      />
+                    </label>
+                    {backupConfig.enabled && (
+                      <>
+                        <div className="flex items-center justify-between gap-4 px-5 py-3.5" style={{ borderColor: 'var(--glass-border)' }}>
+                          <span className="text-sm">Ogni quanto</span>
+                          <Segmented
+                            size="sm"
+                            label="Frequenza del backup automatico"
+                            value={backupConfig.frequency}
+                            onChange={(frequency) => saveBackupConfig({ frequency })}
+                            options={[
+                              { value: 'daily', label: 'Ogni giorno' },
+                              { value: 'weekly', label: 'Ogni settimana' },
+                              { value: 'monthly', label: 'Ogni mese' },
+                            ]}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-4 px-5 py-3.5" style={{ borderColor: 'var(--glass-border)' }}>
+                          <span>
+                            <span className="block text-sm">Quanti tenerne</span>
+                            <span className="block text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>I più vecchi si cancellano da soli; quelli fatti a mano restano.</span>
+                          </span>
+                          <select
+                            aria-label="Quanti backup automatici tenere"
+                            className="field w-auto"
+                            value={backupConfig.max_backups}
+                            onChange={(e) => saveBackupConfig({ max_backups: Number(e.target.value) })}
+                          >
+                            {[5, 10, 20, 30].map(n => <option key={n} value={n}>Gli ultimi {n}</option>)}
+                          </select>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* Sezione Backup & Ripristino */}
               <div
                 className="rounded-2xl p-6"

@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { useConfirm } from '../hooks/useConfirm';
 import type { Operatrice } from '../types/agenda';
 import { operatriciService, CreateOperatriceInput, UpdateOperatriceInput } from '../services/operatrici';
+import { usePageAction } from '../utils/pageAction';
 
 const SPEC_COLORS = [
   { bg: 'rgba(139, 92, 246, 0.1)', text: '#8b5cf6' },
@@ -68,6 +69,14 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
   // Detail panel
   const [selectedOperatrice, setSelectedOperatrice] = useState<Operatrice | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+
+  // Dalla ricerca ⌘K: si apre appena l'elenco è caricato
+  const [daAprire, setDaAprire] = useState<string | null>(null);
+  usePageAction<{ operatriceId: string }>('navigateToOperatrice', ({ operatriceId }) => setDaAprire(operatriceId));
+  useEffect(() => {
+    const op = daAprire && allOperatrici.find(x => x.id === daAprire);
+    if (op) { setSelectedOperatrice(op); setIsEditing(false); setDaAprire(null); }
+  }, [daAprire, allOperatrici]);
 
   // Form data for both create modal and edit panel
   const [formData, setFormData] = useState<CreateOperatriceInput & { note?: string }>({

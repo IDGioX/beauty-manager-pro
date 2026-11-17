@@ -85,6 +85,9 @@ pub struct AppuntamentoWithDetails {
     pub note_trattamento: Option<String>,
     pub prezzo_applicato: Option<f64>,
     pub omaggio: bool,
+    // Letto solo dalle query dell'agenda; le altre lasciano il valore predefinito
+    #[sqlx(default)]
+    pub reminder_inviato: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }

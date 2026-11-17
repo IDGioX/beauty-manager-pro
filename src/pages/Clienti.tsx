@@ -15,6 +15,7 @@ import type { MovimentoMagazzino } from '../types/magazzino';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { BarChart, Bar, XAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
+import { usePageAction } from '../utils/pageAction';
 
 interface ToastState { message: string; type: 'success' | 'error'; }
 interface ClientiProps { openClienteId?: string | null; onClienteOpened?: () => void; onGoBack?: () => void; }
@@ -98,24 +99,13 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
   // Load all clients
   useEffect(() => {
     loadClienti();
-    const selectedClienteId = sessionStorage.getItem('selectedClienteId');
-    if (selectedClienteId) { selectClienteById(selectedClienteId); sessionStorage.removeItem('selectedClienteId'); }
-    const handleNavigateToCliente = (event: Event) => { selectClienteById((event as CustomEvent).detail.clienteId); };
-    window.addEventListener('navigateToCliente', handleNavigateToCliente);
-    return () => window.removeEventListener('navigateToCliente', handleNavigateToCliente);
   }, []);
+
+  usePageAction<{ clienteId: string }>('navigateToCliente', ({ clienteId }) => selectClienteById(clienteId));
+  usePageAction<string>('clientiAction', (action) => action === 'nuovo' && openCreateModal());
 
   useEffect(() => { if (openClienteId) { selectClienteById(openClienteId).then(() => onClienteOpened?.()); } }, [openClienteId]);
 
-  // Listener per quick actions dalla ricerca globale
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const action = (e as CustomEvent).detail;
-      if (action === 'nuovo') openCreateModal();
-    };
-    window.addEventListener('clientiAction', handler);
-    return () => window.removeEventListener('clientiAction', handler);
-  }, []);
 
   // Load profile when selecting a client
   useEffect(() => {
@@ -150,7 +140,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
 
   const loadClienti = async () => {
     setLoading(true);
-    try { setAllClienti(await clientiService.getClienti(undefined, 500, 0, true)); }
+    try { setAllClienti(await clientiService.getClienti(undefined, undefined, 0, true)); }
     catch { showToast('Errore caricamento clienti', 'error'); }
     finally { setLoading(false); }
   };

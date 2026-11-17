@@ -548,7 +548,6 @@ export const AppuntamentoModal: React.FC = () => {
     try {
       const clientiData = await invoke<Cliente[]>('get_clienti', {
         search: null,
-        limit: 1000,
         offset: 0,
       });
 

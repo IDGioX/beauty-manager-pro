@@ -149,7 +149,7 @@ export const pacchettiService = {
     return invoke('delete_pacchetto', { id });
   },
 
-  async getPacchettiCliente(clienteId: string, stato?: string): Promise<PacchettoCliente[]> {
+  async getPacchettiCliente(clienteId: string | null, stato?: string): Promise<PacchettoCliente[]> {
     return invoke('get_pacchetti_cliente', { clienteId, stato: stato ?? null });
   },
 

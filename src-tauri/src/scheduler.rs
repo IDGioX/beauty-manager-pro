@@ -112,7 +112,11 @@ impl BackupScheduler {
         backup_dir: &PathBuf,
         max_backups: usize,
     ) -> AppResult<()> {
-        let mut backups = backup::list_backups(backup_dir)?;
+        // Solo i backup automatici: quelli fatti a mano non si cancellano mai da soli
+        let mut backups: Vec<_> = backup::list_backups(backup_dir)?
+            .into_iter()
+            .filter(|b| b.metadata.description.as_deref().is_some_and(|d| d.starts_with("Backup automatico")))
+            .collect();
 
         if backups.len() <= max_backups {
             return Ok(());

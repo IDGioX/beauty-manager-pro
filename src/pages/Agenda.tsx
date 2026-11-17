@@ -16,6 +16,7 @@ import { aziendaService, type OrarioCentro } from '../services/azienda';
 import { toast } from '../stores/toastStore';
 import type { AppuntamentoWithDetails } from '../types/agenda';
 import type { EventClickArg, DateSelectArg, EventDropArg } from '@fullcalendar/core';
+import { usePageAction } from '../utils/pageAction';
 
 interface AgendaProps {
   openAppuntamentoId?: string | null;
@@ -69,8 +70,11 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
 
   // Orari centro
   const [orariCentro, setOrariCentro] = useState<OrarioCentro[]>([]);
+  // Durata dello slot dalle Impostazioni › Azienda (prima era fissa a 15 minuti)
+  const [slotMinuti, setSlotMinuti] = useState(15);
   useEffect(() => {
     aziendaService.getOrariCentro().then(setOrariCentro).catch(e => console.error('Errore orari centro:', e));
+    aziendaService.getAzienda().then(a => setSlotMinuti(a.slot_durata_minuti)).catch(() => {});
   }, []);
 
   // Calcola orari per il giorno selezionato
@@ -150,15 +154,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
     }
   }, [openAppuntamentoId, openEditModalById, onAppuntamentoOpened]);
 
-  // Listener per quick actions dalla ricerca globale
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const action = (e as CustomEvent).detail;
-      if (action === 'nuovo') openCreateModal(new Date(), '');
-    };
-    window.addEventListener('agendaAction', handler);
-    return () => window.removeEventListener('agendaAction', handler);
-  }, []);
+  usePageAction<string>('agendaAction', (action) => action === 'nuovo' && openNuovo());
 
   // Carica appuntamenti quando cambia la data o la vista
   useEffect(() => {
@@ -936,7 +932,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
               headerToolbar={false}
               slotMinTime={slotMinTime}
               slotMaxTime={slotMaxTime}
-              slotDuration="00:15:00"
+              slotDuration={{ minutes: Math.max(5, slotMinuti || 15) }}
               snapDuration="00:05:00"
               slotLabelInterval="01:00"
               slotLabelFormat={{

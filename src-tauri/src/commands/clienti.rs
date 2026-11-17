@@ -14,7 +14,8 @@ pub async fn get_clienti(
     include_inactive: Option<bool>,
 ) -> AppResult<Vec<Cliente>> {
     let state = db.lock().await;
-    let limit = limit.unwrap_or(50);
+    // Senza limite esplicito tutti i clienti: i 50 di prima tagliavano elenchi e ricerche
+    let limit = limit.unwrap_or(-1);
     let offset = offset.unwrap_or(0);
     let include_all = include_inactive.unwrap_or(false);
 

@@ -32,6 +32,7 @@ import type {
   UpdateTemplateInput,
 } from '../types/comunicazione';
 import type { Cliente } from '../types/cliente';
+import { usePageAction } from '../utils/pageAction';
 
 interface ToastState {
   message: string;
@@ -95,16 +96,11 @@ export function Comunicazioni() {
     loadData();
     aziendaService.getAzienda().then(a => setNomeCentro(a.nome_centro || '')).catch(() => {});
 
-    // Listener per quick actions dalla ricerca globale
-    const handler = (e: Event) => {
-      const tab = (e as CustomEvent).detail;
-      if (tab === 'templates') setActiveTab('templates');
-      else if (tab === 'campagne') setActiveTab('campagne');
-      else if (tab === 'compleanni') setActiveTab('compleanni');
-    };
-    window.addEventListener('comunicazioniTabChange', handler);
-    return () => window.removeEventListener('comunicazioniTabChange', handler);
   }, []);
+
+  usePageAction<string>('comunicazioniTabChange', (tab) => {
+    if (tab === 'templates' || tab === 'campagne' || tab === 'compleanni') setActiveTab(tab);
+  });
 
   const loadData = async () => {
     setLoading(true);

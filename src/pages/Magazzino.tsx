@@ -22,6 +22,7 @@ import { CategorieModal } from '../components/magazzino/CategorieModal';
 import { CaricoTab } from '../components/magazzino/CaricoTab';
 import { ScaricoTab } from '../components/magazzino/ScaricoTab';
 import { MovimentiTab } from '../components/magazzino/MovimentiTab';
+import { usePageAction } from '../utils/pageAction';
 
 type TabType = 'articoli' | 'carico' | 'scarico' | 'movimenti';
 interface ToastState { message: string; type: 'success' | 'error'; }
@@ -372,15 +373,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
   const [alertCount, setAlertCount] = useState<AlertCount | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Listener per quick actions dalla ricerca globale
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const tab = (e as CustomEvent).detail as TabType;
-      if (tab) setActiveTab(tab);
-    };
-    window.addEventListener('magazzinoTabChange', handler);
-    return () => window.removeEventListener('magazzinoTabChange', handler);
-  }, []);
+  usePageAction<TabType>('magazzinoTabChange', (tab) => tab && setActiveTab(tab));
 
   // Articoli state
   const [prodotti, setProdotti] = useState<Prodotto[]>([]);
@@ -678,17 +671,15 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                         <div key={catId}>
                           <button
                             onClick={() => toggleCategory(catId)}
-                            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-left transition-colors"
-                            style={{ background: 'var(--glass-border)' }}
-                            onMouseEnter={e => { e.currentTarget.style.opacity = '0.8'; }}
-                            onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+                            aria-expanded={!isCollapsed}
+                            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-[var(--fill-2)] transition-colors"
                           >
                             <ChevronRight size={13} style={{ color: 'var(--color-text-muted)', transform: isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 150ms', flexShrink: 0 }} />
-                            <span className="text-xs font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{group.nome}</span>
-                            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{group.prodotti.length}</span>
+                            <span className="text-[13px] font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{group.nome}</span>
+                            <span className="text-xs tabular" style={{ color: 'var(--color-text-muted)' }}>{group.prodotti.length}</span>
                           </button>
                           {!isCollapsed && (
-                          <div className="mt-0.5 space-y-0.5">
+                          <div className="surface mt-1 p-1 space-y-0.5">
                             {group.prodotti.map(renderProdotto)}
                           </div>
                           )}

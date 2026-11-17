@@ -48,6 +48,7 @@ pub async fn get_appuntamenti_by_date_range(
             a.note_trattamento,
             a.prezzo_applicato,
             COALESCE(a.omaggio, 0) as omaggio,
+            COALESCE(a.reminder_inviato, 0) as reminder_inviato,
             a.created_at,
             a.updated_at
         FROM appuntamenti a
@@ -102,6 +103,7 @@ pub async fn get_appuntamento_by_id(
             a.note_trattamento,
             a.prezzo_applicato,
             COALESCE(a.omaggio, 0) as omaggio,
+            COALESCE(a.reminder_inviato, 0) as reminder_inviato,
             a.created_at,
             a.updated_at
         FROM appuntamenti a
@@ -474,6 +476,7 @@ pub async fn get_appuntamenti_giorno(
             a.note_trattamento,
             a.prezzo_applicato,
             COALESCE(a.omaggio, 0) as omaggio,
+            COALESCE(a.reminder_inviato, 0) as reminder_inviato,
             a.created_at,
             a.updated_at
         FROM appuntamenti a
