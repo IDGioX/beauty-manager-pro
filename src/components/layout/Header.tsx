@@ -486,7 +486,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack, onS
       <div aria-hidden className="app-header-glass glass-bar absolute inset-0 pointer-events-none" />
       <div className="header-row relative flex items-center gap-3 h-[60px] px-6" data-tauri-drag-region>
         {onShowMenu && (
-          <button onClick={onShowMenu} className="icon-button -ml-2" aria-label="Mostra il menu" title="Mostra il menu (⌃⌘S)">
+          <button onClick={onShowMenu} className="icon-button -ml-2" aria-label="Espandi il menu" title="Espandi il menu (⌃⌘S)">
             <PanelLeft size={18} />
           </button>
         )}

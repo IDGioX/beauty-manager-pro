@@ -614,7 +614,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
   };
 
   return (
-    <div className="space-y-8 max-w-[1240px] w-full">
+    <div className="space-y-8 w-full">
       <div className="flex items-center justify-between gap-4">
         <p className="text-[15px]" style={{ color: 'var(--color-text-secondary)' }}>
           <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{getGreeting()}, {user?.nome || 'benvenuta'}.</span>{' '}
@@ -645,15 +645,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         </div>
       )}
 
-      {sections.filter((s) => s.visible).map((section) => {
-        const entry = sectionRenderers[section.id];
-        if (!entry) return null;
-        return (
-          <Section key={section.id} title={SECTION_TITLES[section.id]} action={entry.action}>
-            {entry.render()}
-          </Section>
-        );
-      })}
+      {/* Sugli schermi larghi gli elenchi stanno affiancati; i pannelli larghi occupano tutta la riga */}
+      <div className="grid grid-cols-1 2xl:grid-cols-2 gap-x-6 gap-y-8 items-start">
+        {sections.filter((s) => s.visible).map((section) => {
+          const entry = sectionRenderers[section.id];
+          if (!entry) return null;
+          const largo = section.id === 'oggi' || section.id === 'andamento' || section.id === 'grafici';
+          return (
+            <div key={section.id} className={largo ? '2xl:col-span-2' : ''}>
+              <Section title={SECTION_TITLES[section.id]} action={entry.action}>
+                {entry.render()}
+              </Section>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

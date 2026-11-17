@@ -22,6 +22,7 @@ interface SidebarProps {
   currentPage: string;
   onNavigate: (page: string) => void;
   onHide: () => void;
+  compact: boolean; // solo icone: il pulsante per riaprire sta nella barra in alto
 }
 
 type MenuItem = { id: string; label: string; icon: React.ElementType };
@@ -67,7 +68,7 @@ const menuSections: MenuSection[] = [
 
 const ROLE_LABEL: Record<string, string> = { admin: 'Amministratore', operatrice: 'Operatrice', reception: 'Reception' };
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHide }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHide, compact }) => {
   const { config } = useThemeStore();
   const { user, logout } = useAuthStore();
   const [nomeCentro, setNomeCentro] = useState('');
@@ -100,10 +101,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
         key={item.id}
         onClick={() => onNavigate(item.id)}
         aria-current={isActive ? 'page' : undefined}
-        className={`sidebar-item ${isActive ? 'is-active' : ''}`}
+        aria-label={compact ? item.label : undefined}
+        title={compact ? item.label : undefined}
+        className={`sidebar-item ${isActive ? 'is-active' : ''} ${compact ? 'justify-center !px-0' : ''}`}
       >
-        <Icon size={18} strokeWidth={isActive ? 2.25 : 1.9} className="shrink-0" style={{ color: 'var(--color-primary)' }} />
-        <span className="truncate">{item.label}</span>
+        <Icon size={compact ? 20 : 18} strokeWidth={isActive ? 2.25 : 1.9} className="shrink-0" style={{ color: 'var(--color-primary)' }} />
+        {!compact && <span className="truncate">{item.label}</span>}
       </button>
     );
   };
@@ -111,17 +114,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
   return (
     <nav
       aria-label="Menu principale"
-      className="glass-bar sidebar relative z-30 flex flex-col h-screen w-[244px] shrink-0"
+      className={`glass-bar sidebar relative z-30 flex flex-col h-screen shrink-0 ${compact ? 'w-[80px]' : 'w-[244px]'}`}
     >
       {/* Riga dei controlli finestra: su macOS ospita i semafori */}
       <div data-tauri-drag-region className="sidebar-titlebar flex items-center justify-end px-3">
-        <button onClick={onHide} className="icon-button" aria-label="Nascondi il menu" title="Nascondi il menu (⌃⌘S)">
-          <PanelLeft size={18} />
-        </button>
+        {!compact && (
+          <button onClick={onHide} className="icon-button" aria-label="Comprimi il menu" title="Comprimi il menu (⌃⌘S)">
+            <PanelLeft size={18} />
+          </button>
+        )}
       </div>
 
       {/* Marchio del centro */}
-      <div className="px-5 pt-1 pb-4">
+      <div className={compact ? 'hidden' : 'px-5 pt-1 pb-4'}>
           {config.customLogo ? (
             <img src={config.customLogo} alt={nomeCentro || 'Logo del centro'} className="h-10 w-auto max-w-full object-contain" style={{ outline: 'none' }} />
           ) : (
@@ -136,10 +141,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
 
       <div className="flex-1 overflow-y-auto px-3 pb-3">
         {menuSections.map((section, sIdx) => (
-          <div key={section.section} className={sIdx > 0 ? 'mt-4' : ''}>
-            <p className="px-3 mb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
-              {section.section}
-            </p>
+          <div key={section.section} className={sIdx > 0 ? (compact ? 'mt-2.5 pt-2.5' : 'mt-4') : ''} style={compact && sIdx > 0 ? { boxShadow: 'inset 0 0.5px 0 var(--glass-border)' } : undefined}>
+            {!compact && (
+              <p className="px-3 mb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+                {section.section}
+              </p>
+            )}
             <div className="space-y-0.5">{section.items.map(navItem)}</div>
           </div>
         ))}
@@ -154,7 +161,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
               onClick={() => setShowUserMenu(v => !v)}
               aria-haspopup="menu"
               aria-expanded={showUserMenu}
-              className="sidebar-item h-auto py-1.5"
+              aria-label={compact ? `${user.nome} ${user.cognome}` : undefined}
+              title={compact ? `${user.nome} ${user.cognome}` : undefined}
+              className={`sidebar-item h-auto py-1.5 ${compact ? 'justify-center !px-0' : ''}`}
             >
               <span
                 className="w-7 h-7 rounded-full grid place-items-center text-xs font-semibold shrink-0 overflow-hidden"
@@ -166,18 +175,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
                   user.nome?.charAt(0).toUpperCase()
                 )}
               </span>
-              <span className="flex-1 min-w-0 text-left">
-                <span className="block text-sm font-medium truncate">{user.nome} {user.cognome}</span>
-                <span className="block text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
-                  {ROLE_LABEL[user.role] ?? user.role}
+              {!compact && (
+                <span className="flex-1 min-w-0 text-left">
+                  <span className="block text-sm font-medium truncate">{user.nome} {user.cognome}</span>
+                  <span className="block text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
+                    {ROLE_LABEL[user.role] ?? user.role}
+                  </span>
                 </span>
-              </span>
+              )}
             </button>
 
             {showUserMenu && (
               <div
                 role="menu"
-                className="glass absolute bottom-full mb-2 left-0 right-0 rounded-xl p-1 animate-glass-in"
+                className={`glass absolute bottom-full mb-2 left-0 rounded-xl p-1 animate-glass-in ${compact ? 'w-44' : 'right-0'}`}
                 style={{ transformOrigin: 'bottom left' }}
               >
                 <button

@@ -28,7 +28,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
     return () => clearInterval(id);
   }, []);
 
-  // Menu nascosto come in Mail e Note: sparisce del tutto, il pulsante passa nella barra in alto
+  // Menu compresso: resta la colonna di icone, il pulsante per riaprirlo passa nella barra in alto
   const [menuNascosto, setMenuNascosto] = useState(() => {
     try { return localStorage.getItem('bmp_sidebar_collapsed') === 'true'; } catch { return false; }
   });
@@ -50,8 +50,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
 
   return (
     <div className={`app-shell flex h-screen overflow-hidden ${menuNascosto ? 'menu-nascosto' : ''}`}>
-      <div className="sidebar-slot shrink-0 overflow-hidden" style={{ width: menuNascosto ? 0 : 244 }} inert={menuNascosto || undefined}>
-        <Sidebar currentPage={currentPage} onNavigate={onNavigate} onHide={toggleMenu} />
+      <div className="sidebar-slot shrink-0 overflow-hidden" style={{ width: menuNascosto ? 80 : 244 }}>
+        <Sidebar currentPage={currentPage} onNavigate={onNavigate} onHide={toggleMenu} compact={menuNascosto} />
       </div>
 
       <div className="flex-1 min-w-0 relative">

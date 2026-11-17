@@ -302,8 +302,7 @@ html, body {
   }
   .sidebar-titlebar { height: 52px; flex-shrink: 0; }
   .sidebar-slot { transition: width 0.28s var(--ease-out); }
-  /* macOS, menu nascosto: la barra in alto lascia posto ai semafori */
-  .platform-mac .menu-nascosto .header-row { padding-left: 88px; }
+
 
   .sidebar-item {
     display: flex;
