@@ -84,7 +84,6 @@ export const FirstUserRegistration: React.FC = () => {
 
       // Salva keyword e password in localStorage per recupero
       localStorage.setItem('bmp_recovery_keyword', formData.keyword.trim());
-      localStorage.setItem('bmp_user_password', formData.password);
 
       // Aggiorna il nome dell'azienda
       try {

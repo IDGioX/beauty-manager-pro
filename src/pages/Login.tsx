@@ -27,13 +27,11 @@ export const Login: React.FC = () => {
 
   const login = useAuthStore((state) => state.login);
 
-  // Load saved credentials on mount
+  // Con "Ricordami" si ricorda il nome utente; la password non viene mai salvata
   useEffect(() => {
     const savedUsername = localStorage.getItem('bmp_saved_username');
-    const savedPassword = localStorage.getItem('bmp_saved_password');
-    if (savedUsername && savedPassword) {
+    if (savedUsername) {
       setUsername(savedUsername);
-      setPassword(savedPassword);
       setRememberMe(true);
     }
   }, []);
@@ -44,16 +42,9 @@ export const Login: React.FC = () => {
     setIsLoading(true);
 
     try {
-      await login(username, password);
-
-      // Save or clear credentials based on rememberMe
-      if (rememberMe) {
-        localStorage.setItem('bmp_saved_username', username);
-        localStorage.setItem('bmp_saved_password', password);
-      } else {
-        localStorage.removeItem('bmp_saved_username');
-        localStorage.removeItem('bmp_saved_password');
-      }
+      await login(username, password, rememberMe);
+      if (rememberMe) localStorage.setItem('bmp_saved_username', username);
+      else localStorage.removeItem('bmp_saved_username');
     } catch (err: any) {
       setError(err.message || 'Credenziali non valide');
       setIsLoading(false);
@@ -98,12 +89,7 @@ export const Login: React.FC = () => {
       if (users.length > 0) {
         const adminUser = users.find(u => u.role === 'admin') || users[0];
         await invoke('change_password', { userId: adminUser.id, oldPassword: password, newPassword });
-        localStorage.setItem('bmp_user_password', newPassword);
 
-        // Update saved password if remember me was enabled
-        if (localStorage.getItem('bmp_saved_password')) {
-          localStorage.setItem('bmp_saved_password', newPassword);
-        }
 
         setSuccess('Password reimpostata con successo! Ora puoi accedere.');
         setView('login');

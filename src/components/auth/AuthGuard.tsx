@@ -9,7 +9,7 @@ interface AuthGuardProps {
 }
 
 export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
-  const { isAuthenticated, checkIfUsersExist } = useAuthStore();
+  const { isAuthenticated, checkIfUsersExist, verifySession } = useAuthStore();
   const [showSplash, setShowSplash] = useState(true);
   const [isVerifying, setIsVerifying] = useState(true);
   const [usersExist, setUsersExist] = useState(false);
@@ -21,12 +21,14 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
       // Verifica se esistono utenti nel sistema
       const exist = await checkIfUsersExist();
       setUsersExist(exist);
+      // Sessione ricordata ("Ricordami"): si entra senza riscrivere la password
+      if (exist && useAuthStore.getState().sessionToken) await verifySession();
 
       setIsVerifying(false);
     };
 
     verify();
-  }, [checkIfUsersExist]);
+  }, [checkIfUsersExist, verifySession]);
 
   useEffect(() => {
     // Mostra splash screen per minimo 3.5 secondi

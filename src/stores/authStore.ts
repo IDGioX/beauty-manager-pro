@@ -11,7 +11,7 @@ interface AuthState {
   error: string | null;
 
   // Actions
-  login: (username: string, password: string) => Promise<void>;
+  login: (username: string, password: string, remember?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   verifySession: () => Promise<boolean>;
   updateSettings: (settings: UpdateUserSettingsInput) => Promise<void>;
@@ -20,15 +20,28 @@ interface AuthState {
   registerFirstUser: (input: CreateUserInput) => Promise<void>;
 }
 
+// "Ricordami" conserva il gettone di sessione (30 giorni, verificato dal backend), mai la password
+const SESSION_KEY = 'bmp_session';
+const storage = {
+  get: () => { try { return localStorage.getItem(SESSION_KEY); } catch { return null; } },
+  set: (token: string) => { try { localStorage.setItem(SESSION_KEY, token); } catch {} },
+  clear: () => { try { localStorage.removeItem(SESSION_KEY); } catch {} },
+};
+// Le versioni precedenti salvavano la password in chiaro: la cancello
+try {
+  localStorage.removeItem('bmp_saved_password');
+  localStorage.removeItem('bmp_user_password');
+} catch {}
+
 export const useAuthStore = create<AuthState>()((set, get) => ({
   user: null,
   settings: null,
-  sessionToken: null,
+  sessionToken: storage.get(),
   isAuthenticated: false,
   isLoading: false,
   error: null,
 
-  login: async (username: string, password: string) => {
+  login: async (username: string, password: string, remember = false) => {
     set({ isLoading: true, error: null });
     try {
       const response = await invoke<AuthResponse>('login', {
@@ -44,8 +57,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
         error: null,
       });
 
-      // Salva la password in localStorage per visualizzazione nell'account
-      localStorage.setItem('bmp_user_password', password);
+      if (remember) storage.set(response.session_token);
+      else storage.clear();
 
       // Applica il tema dell'utente
       const themeStore = await import('./themeStore');
@@ -65,6 +78,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
 
   logout: async () => {
+    storage.clear();
     const { sessionToken } = get();
     if (!sessionToken) {
       set({
@@ -105,6 +119,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
         sessionToken,
       });
 
+      if (storage.get()) storage.set(response.session_token);
       set({
         user: response.user,
         settings: response.settings,
@@ -120,7 +135,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
       return true;
     } catch (error: any) {
-      console.error('Sessione non valida:', error);
+      storage.clear();
       set({
         user: null,
         settings: null,

@@ -397,7 +397,6 @@ export function Settings() {
 
     try {
       await invoke('change_password', { userId: user.id, oldPassword: accountPassword, newPassword });
-      localStorage.setItem('bmp_user_password', newPassword);
       setAccountPassword(newPassword);
       setNewPassword('');
       setConfirmNewPassword('');
