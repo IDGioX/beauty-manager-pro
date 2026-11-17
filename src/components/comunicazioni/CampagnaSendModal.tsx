@@ -242,14 +242,13 @@ export function CampagnaSendModal({ isOpen, onClose, campagna, onCompleted, auto
 
   return (
     <div className="fixed inset-0 z-[160] flex items-center justify-center">
-      <div className="absolute inset-0 backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={handleClose} />
+      <div className="glass-backdrop absolute inset-0" onClick={handleClose} />
 
       <div
-        className="relative w-full max-w-lg mx-4 rounded-2xl overflow-hidden shadow-2xl"
-        style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}
+        className="relative w-full max-w-lg mx-4 rounded-sheet overflow-hidden glass-thick animate-glass-in"
       >
         {/* Header */}
-        <div className="px-6 py-4 flex items-center justify-between" style={{ background: 'var(--sidebar-bg)' }}>
+        <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             {campagna.canale === 'whatsapp' ? (
               <ExternalLink size={18} style={{ color: '#25D366' }} />
@@ -257,13 +256,13 @@ export function CampagnaSendModal({ isOpen, onClose, campagna, onCompleted, auto
               <Mail size={18} style={{ color: 'var(--color-primary)' }} />
             )}
             <div>
-              <h2 className="font-bold text-sm text-white truncate max-w-[260px]">{campagna.nome}</h2>
-              <p className="text-xs text-white/50">
+              <h2 className="font-semibold text-[15px] truncate max-w-[260px]">{campagna.nome}</h2>
+              <p className="text-xs text-[var(--color-text-muted)]">
                 {phase === 'sending' ? `${sent + errors}/${total} inviati` : `${selectedClientIds.length} destinatari`}
               </p>
             </div>
           </div>
-          <button onClick={handleClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors">
+          <button onClick={handleClose} className="close-button" aria-label="Chiudi">
             <X size={18} />
           </button>
         </div>

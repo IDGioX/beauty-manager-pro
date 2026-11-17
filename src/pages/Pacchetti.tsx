@@ -435,11 +435,11 @@ export const Pacchetti: React.FC<{
           <div className="flex items-center justify-between gap-2 px-5 py-3">
             <div className="flex items-center gap-2 min-w-0">
               {onGoBack && (
-                <button onClick={onGoBack} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)' }} title="Torna all'appuntamento">
+                <button onClick={onGoBack} className="glass back-capsule" title="Torna all'appuntamento">
                   <ArrowLeft size={14} /><span>Appuntamento</span>
                 </button>
               )}
-              <h1 className="text-lg font-bold truncate" style={{ color: 'var(--color-text-primary)' }}>Pacchetti</h1>
+              
             </div>
             <Button
               onClick={() => viewMode === 'catalogo'
@@ -453,29 +453,19 @@ export const Pacchetti: React.FC<{
 
           {/* Tab Bar */}
           <div className="px-5 pb-2">
-            <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--glass-border)' }}>
+            <div role="radiogroup" className="segmented self-start">
               <button
                 onClick={() => switchView('catalogo')}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-ui"
-                style={{
-                  background: viewMode === 'catalogo' ? 'var(--card-bg)' : 'transparent',
-                  color: viewMode === 'catalogo' ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                  boxShadow: viewMode === 'catalogo' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                }}
+                className="segmented-item" role="radio" aria-checked={viewMode === 'catalogo'}
               >
                 <Package size={13} /> Catalogo
                 <span className="text-xs px-1.5 py-0.5 rounded-full font-medium" style={{ background: viewMode === 'catalogo' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: viewMode === 'catalogo' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>{pacchetti.length}</span>
               </button>
               <button
                 onClick={() => switchView('per_cliente')}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-ui"
-                style={{
-                  background: viewMode === 'per_cliente' ? 'var(--card-bg)' : 'transparent',
-                  color: viewMode === 'per_cliente' ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                  boxShadow: viewMode === 'per_cliente' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                }}
+                className="segmented-item" role="radio" aria-checked={viewMode === 'per_cliente'}
               >
-                <Users size={13} /> Per Cliente
+                <Users size={13} /> Per cliente
                 {clientiConPacchetti.length > 0 && (
                   <span className="text-xs px-1.5 py-0.5 rounded-full font-medium" style={{ background: viewMode === 'per_cliente' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: viewMode === 'per_cliente' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>{clientiConPacchetti.length}</span>
                 )}

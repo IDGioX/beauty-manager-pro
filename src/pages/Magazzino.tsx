@@ -479,20 +479,12 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
 
       {/* ═══════════════ HEADER ═══════════════ */}
       <div className="px-5 pt-3 pb-0 space-y-2 shrink-0">
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>Magazzino</h1>
-        </div>
 
         {/* Tab bar */}
-        <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--glass-border)' }}>
+        <div role="radiogroup" className="segmented self-start">
           {tabs.map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-ui"
-              style={{
-                background: activeTab === tab.id ? 'var(--card-bg)' : 'transparent',
-                color: activeTab === tab.id ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                boxShadow: activeTab === tab.id ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-              }}>
+              className="segmented-item" role="radio" aria-checked={activeTab === tab.id}>
               {tab.icon}
               {tab.label}
               {tab.id === 'articoli' && totalAlerts > 0 && (

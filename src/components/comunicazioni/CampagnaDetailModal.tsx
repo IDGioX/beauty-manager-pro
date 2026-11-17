@@ -33,23 +33,22 @@ export function CampagnaDetailModal({ isOpen, onClose, campagna, onDelete, onSen
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center">
-      <div className="absolute inset-0 backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={onClose} />
+      <div className="glass-backdrop absolute inset-0" onClick={onClose} />
 
       <div
-        className="relative w-full max-w-md mx-4 rounded-2xl overflow-hidden shadow-2xl"
-        style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}
+        className="relative w-full max-w-md mx-4 rounded-sheet overflow-hidden glass-thick animate-glass-in"
       >
         {/* Header */}
-        <div className="px-6 py-4 flex items-center justify-between" style={{ background: 'var(--sidebar-bg)' }}>
+        <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             {campagna.canale === 'whatsapp' ? (
               <MessageCircle size={18} style={{ color: '#25D366' }} />
             ) : (
               <Mail size={18} style={{ color: 'var(--color-primary)' }} />
             )}
-            <h2 className="font-bold text-sm text-white truncate">{campagna.nome}</h2>
+            <h2 className="font-semibold text-[15px] truncate">{campagna.nome}</h2>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors">
+          <button onClick={onClose} className="close-button" aria-label="Chiudi">
             <X size={18} />
           </button>
         </div>

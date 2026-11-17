@@ -270,11 +270,11 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
           <div className="flex items-center justify-between gap-2 px-5 py-3">
             <div className="flex items-center gap-2 min-w-0">
               {onGoBack && (
-                <button onClick={onGoBack} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)' }} title="Torna all'appuntamento">
+                <button onClick={onGoBack} className="glass back-capsule" title="Torna all'appuntamento">
                   <ArrowLeft size={14} /><span>Appuntamento</span>
                 </button>
               )}
-              <h1 className="text-lg font-bold truncate" style={{ color: 'var(--color-text-primary)' }}>Operatori</h1>
+              
             </div>
             <Button onClick={openCreateModal} variant="primary" size="sm" className="shrink-0 whitespace-nowrap">
               <Plus size={15} className="mr-1" />Nuovo

@@ -10,7 +10,7 @@ import { updaterService, UpdateInfo, UpdateProgress, UpdateStatus } from '../ser
 import type { ConfigSmtp, SaveSmtpConfigInput } from '../types/comunicazione';
 import { useAuthStore } from '../stores/authStore';
 import { useThemeStore } from '../stores/themeStore';
-import { Database, Download, Upload, Trash2, Calendar, HardDrive, FolderOpen, Info, Building2, Key, UserCircle, Eye, EyeOff, Save, Mail, CheckCircle, AlertCircle, Loader2, Palette, Check, RefreshCw, Rocket, Users } from 'lucide-react';
+import { Database, Download, Upload, Trash2, Calendar, HardDrive, FolderOpen, Info, Building2, Key, UserCircle, Save, Mail, CheckCircle, AlertCircle, Loader2, Palette, Check, RefreshCw, Rocket, Users } from 'lucide-react';
 import { LicenseInfo } from '../components/license/LicenseInfo';
 import { UserManagement } from '../components/settings/UserManagement';
 
@@ -35,10 +35,7 @@ export function Settings() {
   // Theme state
   const { config: themeConfig, appliedMode, setTheme, getAvailablePalettes } = useThemeStore();
   const palettes = getAvailablePalettes();
-  const [showPassword, setShowPassword] = useState(false);
-  const [showKeyword, setShowKeyword] = useState(false);
-  const [accountPassword, setAccountPassword] = useState(localStorage.getItem('bmp_user_password') || '');
-  const [accountKeyword, setAccountKeyword] = useState(localStorage.getItem('bmp_recovery_keyword') || '');
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [editingPassword, setEditingPassword] = useState(false);
@@ -385,39 +382,40 @@ export function Settings() {
   };
 
   const handleChangePassword = async () => {
+    if (!currentPassword) {
+      showToast('Scrivi la password attuale', 'error');
+      return;
+    }
     if (newPassword.length < 4) {
-      showToast('La password deve essere di almeno 4 caratteri', 'error');
+      showToast('La nuova password deve avere almeno 4 caratteri', 'error');
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      showToast('Le password non corrispondono', 'error');
+      showToast('Le due password nuove non coincidono', 'error');
       return;
     }
     if (!user) return;
-
     try {
-      await invoke('change_password', { userId: user.id, oldPassword: accountPassword, newPassword });
-      setAccountPassword(newPassword);
+      await invoke('change_password', { userId: user.id, oldPassword: currentPassword, newPassword });
+      setCurrentPassword('');
       setNewPassword('');
       setConfirmNewPassword('');
       setEditingPassword(false);
-      showToast('Password aggiornata con successo!', 'success');
-    } catch (error) {
-      console.error('Errore cambio password:', error);
-      showToast('Errore durante il cambio password', 'error');
+      showToast('Password cambiata', 'success');
+    } catch (error: any) {
+      showToast(typeof error === 'string' ? error : error?.message || 'La password non è stata cambiata', 'error');
     }
   };
 
-  const handleChangeKeyword = () => {
-    if (!newKeyword.trim()) {
-      showToast('La keyword non può essere vuota', 'error');
-      return;
+  const handleChangeKeyword = async () => {
+    try {
+      await invoke('set_recovery_keyword', { sessionToken: useAuthStore.getState().sessionToken, keyword: newKeyword });
+      setNewKeyword('');
+      setEditingKeyword(false);
+      showToast('Parola di recupero salvata', 'success');
+    } catch (error: any) {
+      showToast(typeof error === 'string' ? error : error?.message || 'La parola di recupero non è stata salvata', 'error');
     }
-    localStorage.setItem('bmp_recovery_keyword', newKeyword.trim());
-    setAccountKeyword(newKeyword.trim());
-    setNewKeyword('');
-    setEditingKeyword(false);
-    showToast('Keyword aggiornata con successo!', 'success');
   };
 
   const tabGroups = [
@@ -495,11 +493,11 @@ export function Settings() {
       {/* Modal scelta modalità restore */}
       {restoreModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center">
-          <div className="absolute inset-0 backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={() => setRestoreModal(null)} />
-          <div className="relative w-full max-w-md mx-4 rounded-2xl overflow-hidden shadow-2xl" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
-            <div className="px-6 py-4" style={{ background: 'var(--sidebar-bg)' }}>
-              <h3 className="font-bold text-base text-white">Modalita di Ripristino</h3>
-              <p className="text-xs text-white/50 mt-0.5">Scegli cosa ripristinare dal backup</p>
+          <div className="glass-backdrop absolute inset-0" onClick={() => setRestoreModal(null)} />
+          <div className="relative w-full max-w-md mx-4 rounded-sheet overflow-hidden glass-thick animate-glass-in">
+            <div className="px-6 py-4">
+              <h3 className="font-semibold text-[17px]">Modalita di Ripristino</h3>
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">Scegli cosa ripristinare dal backup</p>
             </div>
             <div className="px-6 py-4 space-y-3">
               <label
@@ -540,17 +538,16 @@ export function Settings() {
       {/* Modal log diagnostica restore (mostrato quando il restore fallisce) */}
       {restoreLogModal !== null && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center">
-          <div className="absolute inset-0 backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={() => setRestoreLogModal(null)} />
-          <div className="relative w-full max-w-3xl mx-4 rounded-2xl overflow-hidden shadow-2xl" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
-            <div className="px-6 py-4 flex items-center justify-between" style={{ background: 'var(--sidebar-bg)' }}>
+          <div className="glass-backdrop absolute inset-0" onClick={() => setRestoreLogModal(null)} />
+          <div className="relative w-full max-w-3xl mx-4 rounded-sheet overflow-hidden glass-thick animate-glass-in">
+            <div className="px-6 py-4 flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base text-white">Log Diagnostica Ripristino</h3>
-                <p className="text-xs text-white/50 mt-0.5">Dettagli del tentativo di ripristino per supporto tecnico</p>
+                <h3 className="font-semibold text-[17px]">Log Diagnostica Ripristino</h3>
+                <p className="text-xs text-[var(--color-text-muted)] mt-0.5">Dettagli del tentativo di ripristino per supporto tecnico</p>
               </div>
               <button
                 onClick={() => { navigator.clipboard.writeText(restoreLogModal).then(() => showToast('Log copiato', 'success')); }}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-white"
-                style={{ background: 'rgba(255,255,255,0.1)' }}
+                className="btn btn-secondary btn-sm"
               >
                 Copia
               </button>
@@ -570,7 +567,6 @@ export function Settings() {
       <div className="flex gap-6 flex-1 min-h-0">
         {/* Menu laterale sinistro */}
         <div className="w-52 shrink-0">
-          <h1 className="text-lg font-bold mb-4 px-3" style={{ color: 'var(--color-text-primary)' }}>Impostazioni</h1>
           <nav className="space-y-1">
             {tabGroups.map((group, gi) => (
               <div key={group.label} className={gi > 0 ? 'mt-4' : ''}>
@@ -602,168 +598,66 @@ export function Settings() {
         <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
           <div className="">
           {activeTab === 'account' && (
-            <div className="space-y-6">
-              <div
-                className="rounded-2xl p-6"
-                style={{
-                  background: 'var(--card-bg)',
-                  border: '1px solid var(--glass-border)',
-                }}
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <div
-                    className="p-2 rounded-xl"
-                    style={{
-                      background: 'color-mix(in srgb, var(--color-secondary) 15%, transparent)',
-                    }}
-                  >
-                    <UserCircle className="w-6 h-6" style={{ color: 'var(--color-secondary)' }} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>Il Mio Account</h2>
-                    <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Gestisci le tue credenziali di accesso</p>
-                  </div>
-                </div>
-
-                <div className="space-y-6">
-                  {/* Username */}
-                  <div
-                    className="rounded-xl p-4"
-                    style={{
-                      background: 'var(--card-hover)',
-                      border: '1px solid var(--glass-border)',
-                    }}
-                  >
-                    <label className="text-sm font-medium block mb-1" style={{ color: 'var(--color-text-secondary)' }}>Username</label>
-                    <p className="text-lg font-semibold" style={{ color: 'var(--color-text-primary)' }}>{user?.username || '-'}</p>
+            <div className="space-y-8 max-w-3xl">
+              <section aria-labelledby="account-utente">
+                <h2 id="account-utente" className="text-[15px] font-semibold mb-2 px-1">Il mio account</h2>
+                <div className="surface divide-y" style={{ borderColor: 'var(--glass-border)' }}>
+                  <div className="flex items-center justify-between px-5 py-3.5">
+                    <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Nome utente</span>
+                    <span className="text-sm font-medium">{user?.username || '–'}</span>
                   </div>
 
-                  {/* Password */}
-                  <div
-                    className="rounded-xl p-4"
-                    style={{
-                      background: 'var(--card-hover)',
-                      border: '1px solid var(--glass-border)',
-                    }}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>Password</label>
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="text-sm flex items-center gap-1"
-                        style={{ color: 'var(--color-primary)' }}
-                      >
-                        {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                        {showPassword ? 'Nascondi' : 'Mostra'}
-                      </button>
+                  <div className="px-5 py-3.5" style={{ borderColor: 'var(--glass-border)' }}>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Password</span>
+                      {!editingPassword && (
+                        <button onClick={() => setEditingPassword(true)} className="btn btn-secondary btn-sm">Cambia password</button>
+                      )}
                     </div>
-                    {!editingPassword ? (
-                      <div className="flex items-center justify-between">
-                        <p className="text-lg font-semibold font-mono" style={{ color: 'var(--color-text-primary)' }}>
-                          {showPassword ? (accountPassword || '******') : '********'}
-                        </p>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setEditingPassword(true)}
-                        >
-                          Modifica
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="space-y-3 mt-2">
-                        <Input
-                          type="password"
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="Nuova password (min. 4 caratteri)"
-                        />
-                        <Input
-                          type="password"
-                          value={confirmNewPassword}
-                          onChange={(e) => setConfirmNewPassword(e.target.value)}
-                          placeholder="Conferma nuova password"
-                        />
-                        <div className="flex gap-2">
-                          <Button variant="primary" size="sm" onClick={handleChangePassword}>
-                            <Save size={14} className="mr-1" />
-                            Salva
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => { setEditingPassword(false); setNewPassword(''); setConfirmNewPassword(''); }}
-                          >
-                            Annulla
-                          </Button>
+                    {editingPassword && (
+                      <form
+                        className="mt-3 space-y-3"
+                        onSubmit={(e) => { e.preventDefault(); handleChangePassword(); }}
+                      >
+                        <Input type="password" label="Password attuale" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoFocus />
+                        <div className="grid grid-cols-2 gap-3">
+                          <Input type="password" label="Nuova password" autoComplete="new-password" helperText="Almeno 4 caratteri" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                          <Input type="password" label="Ripeti la nuova password" autoComplete="new-password" value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)} />
                         </div>
-                      </div>
+                        <div className="flex justify-end gap-2">
+                          <Button type="button" variant="secondary" size="sm" onClick={() => { setEditingPassword(false); setCurrentPassword(''); setNewPassword(''); setConfirmNewPassword(''); }}>Annulla</Button>
+                          <Button type="submit" size="sm">Salva la password</Button>
+                        </div>
+                      </form>
                     )}
                   </div>
 
-                  {/* Keyword */}
-                  <div
-                    className="rounded-xl p-4"
-                    style={{
-                      background: 'var(--card-hover)',
-                      border: '1px solid var(--glass-border)',
-                    }}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>Keyword di Recupero</label>
-                      <button
-                        type="button"
-                        onClick={() => setShowKeyword(!showKeyword)}
-                        className="text-sm flex items-center gap-1"
-                        style={{ color: 'var(--color-primary)' }}
-                      >
-                        {showKeyword ? <EyeOff size={14} /> : <Eye size={14} />}
-                        {showKeyword ? 'Nascondi' : 'Mostra'}
-                      </button>
-                    </div>
-                    {!editingKeyword ? (
-                      <div className="flex items-center justify-between">
-                        <p className="text-lg font-semibold font-mono" style={{ color: 'var(--color-text-primary)' }}>
-                          {showKeyword ? (accountKeyword || 'Non impostata') : '********'}
+                  <div className="px-5 py-3.5" style={{ borderColor: 'var(--glass-border)' }}>
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Parola di recupero</span>
+                        <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+                          Serve a impostare una nuova password dalla schermata di accesso, se la dimentichi. Non viene mai mostrata.
                         </p>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setEditingKeyword(true)}
-                        >
-                          Modifica
-                        </Button>
                       </div>
-                    ) : (
-                      <div className="space-y-3 mt-2">
-                        <Input
-                          type="text"
-                          value={newKeyword}
-                          onChange={(e) => setNewKeyword(e.target.value)}
-                          placeholder="Nuova keyword di recupero"
-                        />
-                        <div className="flex gap-2">
-                          <Button variant="primary" size="sm" onClick={handleChangeKeyword}>
-                            <Save size={14} className="mr-1" />
-                            Salva
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => { setEditingKeyword(false); setNewKeyword(''); }}
-                          >
-                            Annulla
-                          </Button>
+                      {!editingKeyword && (
+                        <button onClick={() => setEditingKeyword(true)} className="btn btn-secondary btn-sm shrink-0">Imposta</button>
+                      )}
+                    </div>
+                    {editingKeyword && (
+                      <form className="mt-3 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); handleChangeKeyword(); }}>
+                        <div className="flex-1">
+                          <Input type="text" label="Nuova parola di recupero" helperText="Almeno 3 caratteri; maiuscole e spazi non contano" value={newKeyword} onChange={(e) => setNewKeyword(e.target.value)} autoFocus />
                         </div>
-                      </div>
+                        <div className="flex gap-2 pb-5">
+                          <Button type="button" variant="secondary" size="sm" onClick={() => { setEditingKeyword(false); setNewKeyword(''); }}>Annulla</Button>
+                          <Button type="submit" size="sm">Salva</Button>
+                        </div>
+                      </form>
                     )}
-                    <p className="text-xs mt-2" style={{ color: 'var(--color-text-muted)' }}>
-                      La keyword ti serve per reimpostare la password dalla schermata di login
-                    </p>
                   </div>
                 </div>
-              </div>
+              </section>
             </div>
           )}
 

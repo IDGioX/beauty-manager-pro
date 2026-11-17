@@ -16,16 +16,22 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding: 40, fontFamily: 'monospace', background: '#1a1a2e', color: '#e94560', minHeight: '100vh' }}>
-          <h1 style={{ fontSize: 24, marginBottom: 16 }}>Errore nell'applicazione</h1>
-          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 14, background: '#16213e', padding: 20, borderRadius: 8, color: '#fff' }}>
-            {this.state.error.message}
-            {'\n\n'}
-            {this.state.error.stack}
-          </pre>
-          <button onClick={() => window.location.reload()} style={{ marginTop: 20, padding: '10px 20px', background: '#e94560', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14 }}>
-            Ricarica App
-          </button>
+        <div className="app-shell min-h-screen flex items-center justify-center p-6">
+          <div role="alert" className="glass-thick w-full max-w-xl rounded-sheet p-8">
+            <h1 className="text-[22px] font-bold">Qualcosa si è bloccato</h1>
+            <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+              I dati sono al sicuro. Ricarica l'app; se succede ancora, copia il dettaglio qui sotto e mandalo all'assistenza.
+            </p>
+            <pre className="mt-4 max-h-60 overflow-auto text-xs whitespace-pre-wrap rounded-xl p-3" style={{ background: 'var(--fill-2)', color: 'var(--color-text-secondary)' }}>
+              {this.state.error.message}
+              {'\n\n'}
+              {this.state.error.stack}
+            </pre>
+            <div className="mt-5 flex justify-end gap-2">
+              <button className="btn btn-secondary" onClick={() => navigator.clipboard?.writeText(`${this.state.error?.message}\n\n${this.state.error?.stack}`)}>Copia il dettaglio</button>
+              <button className="btn btn-primary" onClick={() => window.location.reload()}>Ricarica</button>
+            </div>
+          </div>
         </div>
       );
     }
@@ -72,7 +78,7 @@ function PageLoader() {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState<PageType>('dashboard');
+  const [currentPage, setCurrentPage] = useState<PageType>('settings');
   const [previousPage, setPreviousPage] = useState<PageType | null>(null);
   const [pendingAppuntamentoId, setPendingAppuntamentoId] = useState<string | null>(null);
   const [pendingClienteId, setPendingClienteId] = useState<string | null>(null);

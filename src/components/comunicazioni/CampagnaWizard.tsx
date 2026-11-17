@@ -120,19 +120,18 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center">
-      <div className="absolute inset-0 backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={onClose} />
+      <div className="glass-backdrop absolute inset-0" onClick={onClose} />
 
       <div
-        className="relative w-full max-w-xl mx-4 rounded-2xl overflow-hidden shadow-2xl"
-        style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}
+        className="relative w-full max-w-xl mx-4 rounded-sheet overflow-hidden glass-thick animate-glass-in"
       >
         {/* Header */}
-        <div className="px-6 py-4 flex items-center justify-between" style={{ background: 'var(--sidebar-bg)' }}>
+        <div className="px-6 py-4 flex items-center justify-between">
           <div>
-            <h2 className="font-bold text-base text-white">Nuova Campagna</h2>
-            <p className="text-xs text-white/50">Passo {step} di 3</p>
+            <h2 className="font-semibold text-[17px]">Nuova Campagna</h2>
+            <p className="text-xs text-[var(--color-text-muted)]">Passo {step} di 3</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors">
+          <button onClick={onClose} className="close-button" aria-label="Chiudi">
             <X size={18} />
           </button>
         </div>

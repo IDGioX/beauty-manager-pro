@@ -220,13 +220,12 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
           <div className="flex items-center justify-between gap-2 px-5 py-4">
             <div className="flex items-center gap-3 min-w-0">
               {onGoBack && (
-                <button onClick={onGoBack} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)' }} title="Torna all'appuntamento">
+                <button onClick={onGoBack} className="glass back-capsule" title="Torna all'appuntamento">
                   <ArrowLeft size={14} /><span>Appuntamento</span>
                 </button>
               )}
               <div className="min-w-0">
-                <h1 className="text-xl font-bold truncate" style={{ color: 'var(--color-text-primary)' }}>Trattamenti</h1>
-                <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{trattamenti.length} trattament{trattamenti.length === 1 ? 'o' : 'i'}</p>
+                <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{trattamenti.length} trattament{trattamenti.length === 1 ? 'o' : 'i'}</p>
               </div>
             </div>
             <Button onClick={openCreateModal} variant="primary" size="sm" className="shrink-0 whitespace-nowrap">
@@ -259,8 +258,7 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
           <div className="flex items-center justify-between px-5 pb-3">
             <button
               onClick={() => setIsCategorieModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-              style={{ color: 'var(--color-text-muted)', background: 'var(--glass-border)' }}
+              className="btn btn-secondary btn-sm"
             >
               <FolderOpen size={12} /> Categorie
             </button>
@@ -274,8 +272,7 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
                   updateCollapsed(new Set(allCatIds));
                 }
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-              style={{ color: 'var(--color-text-muted)', background: 'var(--glass-border)' }}
+              className="btn btn-secondary btn-sm"
               title={groupedFiltered.every(g => collapsedCategories.has(g.categoria?.id || '_none')) ? 'Espandi tutto' : 'Comprimi tutto'}
             >
               <ChevronsUpDown size={12} />
@@ -307,7 +304,7 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
               </div>
             ) : (
               /* Lista raggruppata per categoria */
-              <div className="space-y-2 pb-4">
+              <div className="space-y-4 pb-4">
                 {groupedFiltered.map(group => {
                   const catId = group.categoria?.id || '_none';
                   const catName = group.categoria?.nome || 'Senza categoria';
@@ -318,22 +315,20 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
                       {/* Category header */}
                       <button
                         onClick={() => toggleCategory(catId)}
-                        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-left transition-colors"
-                        style={{ background: 'var(--glass-border)' }}
-                        onMouseEnter={e => { e.currentTarget.style.opacity = '0.8'; }}
-                        onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+                        aria-expanded={!isCollapsed}
+                        className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-[var(--fill-2)] transition-colors"
                       >
                         <ChevronRight
                           size={13}
                           style={{ color: 'var(--color-text-muted)', transform: isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 150ms', flexShrink: 0 }}
                         />
-                        <span className="text-xs font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{catName}</span>
-                        <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{group.trattamenti.length}</span>
+                        <span className="text-[13px] font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{catName}</span>
+                        <span className="text-xs tabular" style={{ color: 'var(--color-text-muted)' }}>{group.trattamenti.length}</span>
                       </button>
 
                       {/* Treatments in category */}
                       {!isCollapsed && (
-                        <div className="mt-0.5 space-y-0.5">
+                        <div className="surface mt-1 p-1 space-y-0.5">
                           {group.trattamenti.map(t => {
                             const isSelected = selectedTrattamento?.id === t.id;
                             return (

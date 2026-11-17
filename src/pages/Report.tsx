@@ -69,23 +69,15 @@ export const Report: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* TAB BAR */}
-      <div
-        className="flex gap-1 p-1 rounded-xl"
-        style={{ background: 'var(--glass-border)' }}
-      >
+      <div role="radiogroup" className="segmented self-start">
         {[
           { key: 'panoramica' as TabKey, label: 'Panoramica', icon: <BarChart3 size={16} /> },
-          { key: 'interrogazione' as TabKey, label: 'Interrogazione Libera', icon: <Filter size={16} /> },
+          { key: 'interrogazione' as TabKey, label: 'Interrogazione libera', icon: <Filter size={16} /> },
         ].map(tab => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-ui"
-            style={{
-              background: activeTab === tab.key ? 'var(--card-bg)' : 'transparent',
-              color: activeTab === tab.key ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-              boxShadow: activeTab === tab.key ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-            }}
+            className="segmented-item" role="radio" aria-checked={activeTab === tab.key}
           >
             {tab.icon}
             {tab.label}
@@ -202,7 +194,7 @@ const PanoramicaTab: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="rounded-2xl p-6 shimmer" style={{ background: 'var(--sidebar-bg)' }}>
+        <div className="surface p-6 shimmer">
           <div className="h-6 w-48 rounded mb-4" style={{ background: 'rgba(255,255,255,0.1)' }} />
           <div className="grid grid-cols-3 gap-6">
             {[1, 2, 3].map(i => (
@@ -231,21 +223,21 @@ const PanoramicaTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* TODAY HERO */}
-      <div className="rounded-2xl p-6 text-white" style={{ background: 'var(--sidebar-bg)' }}>
+      <div className="surface p-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.1)' }}>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'var(--fill-2)', color: 'var(--color-primary)' }}>
               <Sparkles size={20} />
             </div>
             <div>
-              <h2 className="text-lg font-semibold capitalize">{today}</h2>
-              <p className="text-sm" style={{ color: 'var(--sidebar-text)' }}>Riepilogo giornata</p>
+              <h2 className="text-lg font-semibold first-letter:uppercase">{today}</h2>
+              <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Riepilogo giornata</p>
             </div>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-6">
           <div className="space-y-1">
-            <div className="flex items-center gap-2" style={{ color: 'var(--sidebar-text)' }}>
+            <div className="flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
               <Euro size={14} />
               <span className="text-xs font-medium">Incasso</span>
               <InfoTooltip text="Fatturato totale di oggi" size={12} />
@@ -255,14 +247,14 @@ const PanoramicaTab: React.FC = () => {
             </p>
           </div>
           <div className="space-y-1">
-            <div className="flex items-center gap-2" style={{ color: 'var(--sidebar-text)' }}>
+            <div className="flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
               <Calendar size={14} />
               <span className="text-xs font-medium">Appuntamenti</span>
             </div>
             <p className="text-3xl font-bold tracking-tight">{todayStats?.totale_appuntamenti || 0}</p>
           </div>
           <div className="space-y-1">
-            <div className="flex items-center gap-2" style={{ color: 'var(--sidebar-text)' }}>
+            <div className="flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
               <Users size={14} />
               <span className="text-xs font-medium">Clienti</span>
             </div>
@@ -270,8 +262,8 @@ const PanoramicaTab: React.FC = () => {
           </div>
         </div>
         {todayStats?.totale_appuntamenti === 0 && (
-          <div className="mt-6 pt-4 border-t border-white/10 text-center">
-            <p className="text-sm" style={{ color: 'var(--sidebar-text)' }}>Nessun appuntamento registrato per oggi</p>
+          <div className="mt-6 pt-4 text-center" style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)' }}>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Nessun appuntamento registrato per oggi</p>
           </div>
         )}
       </div>
@@ -282,7 +274,7 @@ const PanoramicaTab: React.FC = () => {
         <div className="rounded-2xl p-6" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
           <div className="flex items-center gap-2 mb-5">
             <Calendar size={18} style={{ color: 'var(--color-primary)' }} />
-            <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Questo Mese</h3>
+            <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Questo mese</h3>
             <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'var(--glass-border)', color: 'var(--color-text-muted)' }}>vs mese precedente</span>
           </div>
           <div className="grid grid-cols-3 gap-4">
@@ -814,7 +806,7 @@ const InterrogazioneTab: React.FC = () => {
         )}
 
         {/* Execute */}
-        <button onClick={executeReport} disabled={loading} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-ui hover:opacity-90 disabled:opacity-50" style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark, var(--color-primary)))' }}>
+        <button onClick={executeReport} disabled={loading} className="btn btn-primary">
           {loading ? <RefreshCw size={16} className="animate-spin" /> : <Search size={16} />}
           {loading ? 'Caricamento...' : 'Genera Report'}
         </button>

@@ -1,5 +1,5 @@
 // Test delle correzioni su soldi e dati, su un database in memoria con le migrazioni vere
-use crate::commands::{appuntamenti, magazzino, pacchetti};
+use crate::commands::{appuntamenti, auth, magazzino, pacchetti};
 use crate::db::connection::ensure_backup_compatibility;
 use serde_json::json;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
@@ -156,4 +156,33 @@ async fn i_pagamenti_vecchi_entrano_nello_storico_una_volta_sola() {
     // Il pagamento della seduta prende la data dell'appuntamento collegato
     assert_eq!(righe[1].2, "2026-11-16 09:00:00");
     assert_eq!(scalar_f64(&pool, "SELECT importo_pagato FROM pacchetti_cliente WHERE id = 'pc1'").await, 100.0);
+}
+
+#[tokio::test]
+async fn la_password_si_recupera_con_la_parola_di_recupero() {
+    let pool = db().await;
+    let hash = bcrypt::hash("vecchia", 4).unwrap();
+    sqlx::query("INSERT INTO users (id, username, password_hash, role, nome, cognome) VALUES ('u1', 'Giorgia', ?1, 'admin', 'Giorgia', 'Favaro')")
+        .bind(&hash)
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO user_sessions (id, user_id, session_token, expires_at) VALUES ('s', 'u1', 'tok', datetime('now', '+1 day'))")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Senza parola impostata il recupero non parte
+    assert!(auth::reset_password_with_keyword_db(&pool, "giorgia", "rosa", "nuova1").await.is_err());
+
+    auth::set_recovery_keyword_db(&pool, "tok", "  Rosa ").await.unwrap();
+    // Parola sbagliata: rifiutata, password invariata
+    assert!(auth::reset_password_with_keyword_db(&pool, "giorgia", "viola", "nuova1").await.is_err());
+    // Parola giusta, maiuscole e spazi non contano
+    auth::reset_password_with_keyword_db(&pool, "GIORGIA", "rosa", "nuova1").await.unwrap();
+
+    let nuovo: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = 'u1'").fetch_one(&pool).await.unwrap();
+    assert!(bcrypt::verify("nuova1", &nuovo).unwrap());
+    let sessioni: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM user_sessions").fetch_one(&pool).await.unwrap();
+    assert_eq!(sessioni, 0);
 }

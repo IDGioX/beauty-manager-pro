@@ -27,6 +27,16 @@ const storage = {
   set: (token: string) => { try { localStorage.setItem(SESSION_KEY, token); } catch {} },
   clear: () => { try { localStorage.removeItem(SESSION_KEY); } catch {} },
 };
+// Le versioni precedenti tenevano la parola di recupero nel localStorage: la porto nel database
+async function migraParolaRecupero(sessionToken: string) {
+  const parola = (() => { try { return localStorage.getItem('bmp_recovery_keyword'); } catch { return null; } })();
+  if (!parola) return;
+  try {
+    await invoke('set_recovery_keyword', { sessionToken, keyword: parola });
+    localStorage.removeItem('bmp_recovery_keyword');
+  } catch {}
+}
+
 // Le versioni precedenti salvavano la password in chiaro: la cancello
 try {
   localStorage.removeItem('bmp_saved_password');
@@ -59,6 +69,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
       if (remember) storage.set(response.session_token);
       else storage.clear();
+      migraParolaRecupero(response.session_token);
 
       // Applica il tema dell'utente
       const themeStore = await import('./themeStore');

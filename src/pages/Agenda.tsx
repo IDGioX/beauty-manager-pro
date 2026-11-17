@@ -559,10 +559,10 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
 
         return (
           <>
-            <div className="fixed inset-0 z-[100]" style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }} onClick={closeRecapPopup} />
+            <div className="glass-backdrop fixed inset-0 z-[100]" onClick={closeRecapPopup} />
             <div className="fixed inset-0 z-[101] overflow-y-auto pointer-events-none">
               <div className="min-h-full flex items-start justify-center p-4 pt-[6vh]">
-                <div className="pointer-events-auto relative w-full max-w-xl rounded-2xl shadow-2xl" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }} onClick={e => e.stopPropagation()}>
+                <div className="pointer-events-auto relative w-full max-w-xl rounded-sheet glass-thick animate-glass-in" onClick={e => e.stopPropagation()}>
 
                   {/* Header */}
                   <div className="flex items-center gap-3 px-6 py-4 rounded-t-2xl" style={{ background: 'color-mix(in srgb, var(--color-warning) 12%, var(--card-bg))', borderBottom: '1px solid var(--glass-border)' }}>

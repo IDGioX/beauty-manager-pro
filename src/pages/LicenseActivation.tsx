@@ -1,5 +1,6 @@
+import { AuthScreen } from './Login';
 import React, { useState } from 'react';
-import { Shield, CheckCircle, AlertCircle, Clock, CalendarDays, Crown, Infinity } from 'lucide-react';
+import { CheckCircle, AlertCircle, Clock, CalendarDays, Crown, Infinity } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { licenseService } from '../services/license';
 
@@ -70,89 +71,54 @@ export const LicenseActivation: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-base)] flex items-center justify-center p-4">
-      <div className="max-w-lg w-full">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mb-4">
-            <Shield size={40} className="text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Attiva la Licenza</h1>
-          <p className="text-white/80">Scegli la durata della tua licenza</p>
+    <AuthScreen>
+      <div className="text-center mb-7">
+        <h1 className="text-[26px] font-bold" style={{ letterSpacing: '-0.02em' }}>Attiva la licenza</h1>
+        <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>Scegli la durata della licenza.</p>
+      </div>
+      {success ? (
+        <div role="status" className="text-center py-4">
+          <CheckCircle size={44} className="mx-auto mb-3" style={{ color: 'var(--color-success)' }} aria-hidden />
+          <p className="text-[17px] font-semibold">Licenza attivata</p>
+          <p className="text-sm mt-1" style={{ color: 'var(--color-text-muted)' }}>Riavvio in corso…</p>
         </div>
-
-        {/* Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8">
-          {success ? (
-            <div className="text-center py-4">
-              <CheckCircle size={64} className="text-green-500 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                Licenza Attivata!
-              </h2>
-              <p className="text-gray-600 dark:text-gray-400">
-                Caricamento in corso...
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {/* Plan options */}
-              <div className="grid grid-cols-2 gap-3">
-                {plans.map((plan) => (
-                  <button
-                    key={plan.id}
-                    type="button"
-                    onClick={() => setSelectedPlan(plan.id)}
-                    disabled={loading}
-                    className={`
-                      relative p-4 rounded-xl border-2 transition-ui text-left
-                      ${selectedPlan === plan.id
-                        ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 shadow-md'
-                        : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
-                      }
-                      ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-                    `}
-                  >
-                    {selectedPlan === plan.id && (
-                      <div className="absolute top-2 right-2 w-5 h-5 bg-primary-500 rounded-full flex items-center justify-center">
-                        <CheckCircle size={14} className="text-white" />
-                      </div>
-                    )}
-                    <div className={`mb-2 ${selectedPlan === plan.id ? 'text-primary-600 dark:text-primary-400' : 'text-gray-400 dark:text-gray-500'}`}>
-                      {plan.icon}
-                    </div>
-                    <p className={`font-semibold ${selectedPlan === plan.id ? 'text-primary-700 dark:text-primary-300' : 'text-gray-900 dark:text-white'}`}>
-                      {plan.label}
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                      {plan.description}
-                    </p>
-                  </button>
-                ))}
-              </div>
-
-              {/* Confirm */}
-              <Button
-                type="button"
-                variant="primary"
-                size="lg"
-                className="w-full"
-                onClick={handleActivate}
-                disabled={loading}
-              >
-                {loading ? 'Attivazione in corso...' : 'Conferma e Attiva'}
-              </Button>
-
-              {/* Error */}
-              {error && (
-                <div className="flex items-start gap-2 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                  <AlertCircle size={20} className="text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-                </div>
-              )}
+      ) : (
+        <div className="space-y-5">
+          <div role="radiogroup" aria-label="Durata della licenza" className="grid grid-cols-2 gap-2">
+            {plans.map((plan) => {
+              const scelto = selectedPlan === plan.id;
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={scelto}
+                  onClick={() => setSelectedPlan(plan.id)}
+                  disabled={loading}
+                  className="relative p-3.5 rounded-2xl text-left transition-colors disabled:opacity-50"
+                  style={{
+                    background: scelto ? 'color-mix(in srgb, var(--color-primary) 12%, var(--card-bg))' : 'var(--card-bg)',
+                    boxShadow: scelto ? 'inset 0 0 0 2px var(--color-primary)' : 'inset 0 0 0 1px var(--glass-border)',
+                  }}
+                >
+                  <div className="mb-1.5" style={{ color: scelto ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>{plan.icon}</div>
+                  <p className="text-sm font-semibold">{plan.label}</p>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{plan.description}</p>
+                </button>
+              );
+            })}
+          </div>
+          {error && (
+            <div role="alert" className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium" style={{ background: 'color-mix(in srgb, var(--color-danger) 12%, var(--card-bg))', color: 'var(--color-danger)' }}>
+              <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden />
+              {error}
             </div>
           )}
+          <Button type="button" size="lg" className="w-full" onClick={handleActivate} loading={loading}>
+            {loading ? 'Attivazione…' : 'Attiva'}
+          </Button>
         </div>
-      </div>
-    </div>
+      )}
+    </AuthScreen>
   );
 };

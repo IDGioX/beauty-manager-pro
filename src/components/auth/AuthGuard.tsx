@@ -31,15 +31,12 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
   }, [checkIfUsersExist, verifySession]);
 
   useEffect(() => {
-    // Mostra splash screen per minimo 3.5 secondi
-    const minSplashTime = setTimeout(() => {
-      setShowSplash(false);
-    }, 3500);
-
+    // Un minimo breve evita il lampo dell'avvio; prima l'attesa fissa era di 3,5 s
+    const minSplashTime = setTimeout(() => setShowSplash(false), 600);
     return () => clearTimeout(minSplashTime);
   }, []);
 
-  // Mostra splash durante verifica e per i primi 3.5 secondi
+  // Mostra lo splash durante la verifica
   if (showSplash || isVerifying) {
     return <SplashScreen />;
   }

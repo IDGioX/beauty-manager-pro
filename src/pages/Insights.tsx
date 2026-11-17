@@ -59,10 +59,7 @@ export function Insights() {
       {/* HEADER */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-            Insights
-          </h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="text-[15px]" style={{ color: 'var(--color-text-secondary)' }}>
             Analisi intelligente dei tuoi dati
           </p>
         </div>
@@ -78,10 +75,7 @@ export function Insights() {
       </div>
 
       {/* TABS */}
-      <div
-        className="flex gap-1 p-1 rounded-xl"
-        style={{ background: 'var(--glass-border)' }}
-      >
+      <div role="radiogroup" className="segmented self-start">
         {TABS.map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -89,12 +83,7 @@ export function Insights() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-ui flex-1 justify-center"
-              style={{
-                background: isActive ? 'var(--card-bg)' : 'transparent',
-                color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-              }}
+              className="segmented-item" role="radio" aria-checked={isActive}
             >
               <Icon size={16} />
               {tab.label}

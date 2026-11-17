@@ -92,6 +92,8 @@ pub fn run() {
                 commands::auth::check_users_exist,
                 commands::auth::register_first_user,
                 commands::auth::change_password,
+                commands::auth::set_recovery_keyword,
+                commands::auth::reset_password_with_keyword,
                 commands::auth::update_user,
                 commands::auth::toggle_user_active,
                 commands::auth::delete_user,

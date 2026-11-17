@@ -127,29 +127,18 @@ export function WhatsNewModal({ isOpen, onClose, releaseInfo }: WhatsNewModalPro
     <div className="fixed inset-0 z-[200] flex items-center justify-center">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 backdrop-blur-sm"
-        style={{ background: 'rgba(0,0,0,0.4)' }}
+        className="glass-backdrop absolute inset-0"
         onClick={onClose}
       />
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-lg mx-4 rounded-2xl overflow-hidden shadow-2xl"
-        style={{
-          background: 'var(--card-bg)',
-          border: '1px solid var(--glass-border)',
-        }}
+        className="relative w-full max-w-lg mx-4 rounded-sheet overflow-hidden glass-thick animate-glass-in"
       >
         {/* Header con gradiente */}
         <div
           className="px-6 py-5 relative overflow-hidden"
-          style={{ background: 'var(--sidebar-bg)' }}
         >
-          {/* Decorazione sfondo */}
-          <div
-            className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-10"
-            style={{ background: 'var(--color-primary)', filter: 'blur(40px)', transform: 'translate(30%, -30%)' }}
-          />
 
           <div className="flex items-center justify-between relative">
             <div className="flex items-center gap-3">
@@ -160,13 +149,13 @@ export function WhatsNewModal({ isOpen, onClose, releaseInfo }: WhatsNewModalPro
                 <Sparkles size={20} style={{ color: 'var(--color-primary)' }} />
               </div>
               <div>
-                <h2 className="font-bold text-base text-white">Novita</h2>
-                <p className="text-xs text-white/60">Beauty Manager Pro</p>
+                <h2 className="font-semibold text-[17px]">Novità</h2>
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Beauty Manager Pro</p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-white/60 hover:text-white"
+              className="close-button" aria-label="Chiudi"
             >
               <X size={18} />
             </button>
@@ -181,7 +170,7 @@ export function WhatsNewModal({ isOpen, onClose, releaseInfo }: WhatsNewModalPro
               v{releaseInfo.version}
             </span>
             {releaseInfo.releaseDate && (
-              <span className="text-xs text-white/50">
+              <span className="text-xs text-[var(--color-text-muted)]">
                 {formatDateItalian(releaseInfo.releaseDate)}
               </span>
             )}

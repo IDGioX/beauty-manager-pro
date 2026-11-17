@@ -1,10 +1,12 @@
+import { invoke } from '@tauri-apps/api/core';
 import React, { useState } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { aziendaService } from '../services/azienda';
 import { backupService } from '../services/backup';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Sparkles, Building2, User, Lock, KeyRound, Upload, Loader2 } from 'lucide-react';
+import { AlertCircle, Upload } from 'lucide-react';
+import { AuthScreen } from './Login';
 
 export const FirstUserRegistration: React.FC = () => {
   const { registerFirstUser, isLoading, error, clearError } = useAuthStore();
@@ -82,8 +84,8 @@ export const FirstUserRegistration: React.FC = () => {
         cognome: 'Admin',
       });
 
-      // Salva keyword e password in localStorage per recupero
-      localStorage.setItem('bmp_recovery_keyword', formData.keyword.trim());
+      // La parola di recupero va nel database come hash, non nel browser di questo PC
+      await invoke('set_recovery_keyword', { sessionToken: useAuthStore.getState().sessionToken, keyword: formData.keyword }).catch(() => {});
 
       // Aggiorna il nome dell'azienda
       try {
@@ -106,235 +108,86 @@ export const FirstUserRegistration: React.FC = () => {
     }
   };
 
+  const errore = formError || error || restoreError;
+
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4"
-      style={{ background: 'var(--bg-base)' }}
-    >
-      {/* Background decorative */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div
-          className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full blur-3xl"
-          style={{ background: 'color-mix(in srgb, var(--color-primary) 20%, transparent)' }}
-        />
-        <div
-          className="absolute -bottom-1/2 -left-1/2 w-full h-full rounded-full blur-3xl"
-          style={{ background: 'color-mix(in srgb, var(--color-primary-dark) 15%, transparent)' }}
-        />
-      </div>
-
-      <div className="relative z-10 w-full max-w-md">
-        <div
-          className="backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden"
-          style={{
-            background: 'var(--glass-bg)',
-            border: '1px solid var(--glass-border)'
-          }}
-        >
-          {/* Header */}
-          <div
-            className="relative p-8 text-center"
-            style={{
-              background: 'var(--color-primary)'
-            }}
-          >
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
-              <Sparkles size={40} className="text-white" />
-            </div>
-            <h1 className="text-2xl font-bold text-white mb-1">Beauty Manager Pro</h1>
-            <p className="text-white/90 text-sm">Configura il tuo account</p>
-            {/* Step indicator */}
-            <div className="flex items-center justify-center gap-2 mt-4">
-              <div className={`w-2.5 h-2.5 rounded-full transition-ui ${step === 1 ? 'bg-white scale-110' : 'bg-white/40'}`} />
-              <div className={`w-2.5 h-2.5 rounded-full transition-ui ${step === 2 ? 'bg-white scale-110' : 'bg-white/40'}`} />
-            </div>
-          </div>
-
-          {/* Form */}
-          <div className="p-8">
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Errore */}
-              {(formError || error) && (
-                <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl">
-                  <p className="text-sm text-red-500">
-                    {formError || error}
-                  </p>
-                </div>
-              )}
-
-              {step === 1 && (
-                <>
-                  {/* Nome Azienda */}
-                  <div>
-                    <label
-                      className="flex items-center gap-2 text-sm font-medium mb-1.5"
-                      style={{ color: 'var(--color-text-primary)' }}
-                    >
-                      <Building2 size={16} style={{ color: 'var(--color-primary)' }} />
-                      Nome Azienda
-                    </label>
-                    <Input
-                      type="text"
-                      value={formData.nomeAzienda}
-                      onChange={(e) => setFormData({ ...formData, nomeAzienda: e.target.value })}
-                      placeholder="Es. Beauty Center Milano"
-                      disabled={isLoading}
-                      required
-                      autoFocus
-                    />
-                  </div>
-
-                  {/* Username */}
-                  <div>
-                    <label
-                      className="flex items-center gap-2 text-sm font-medium mb-1.5"
-                      style={{ color: 'var(--color-text-primary)' }}
-                    >
-                      <User size={16} style={{ color: 'var(--color-primary)' }} />
-                      Username
-                    </label>
-                    <Input
-                      type="text"
-                      value={formData.username}
-                      onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                      placeholder="Il tuo username per accedere"
-                      disabled={isLoading}
-                      required
-                    />
-                  </div>
-
-                  {/* Next button */}
-                  <Button
-                    type="button"
-                    variant="primary"
-                    className="w-full mt-6"
-                    onClick={handleNext}
-                    disabled={isLoading}
-                  >
-                    Continua
-                  </Button>
-
-                  {/* Divider + Restore */}
-                  <div className="flex items-center gap-3 mt-5">
-                    <div className="flex-1 h-px" style={{ background: 'var(--glass-border)' }} />
-                    <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>oppure</span>
-                    <div className="flex-1 h-px" style={{ background: 'var(--glass-border)' }} />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleRestoreFromBackup}
-                    disabled={isRestoring || isLoading}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl transition-ui disabled:opacity-50"
-                    style={{
-                      background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)',
-                      border: '1px solid var(--glass-border)',
-                      color: 'var(--color-text-secondary)',
-                    }}
-                  >
-                    {isRestoring ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-                    {isRestoring ? 'Ripristino in corso...' : 'Ripristina da backup'}
-                  </button>
-                  {restoreError && (
-                    <p className="text-xs text-center" style={{ color: 'var(--color-danger)' }}>{restoreError}</p>
-                  )}
-                </>
-              )}
-
-              {step === 2 && (
-                <>
-                  {/* Password */}
-                  <div>
-                    <label
-                      className="flex items-center gap-2 text-sm font-medium mb-1.5"
-                      style={{ color: 'var(--color-text-primary)' }}
-                    >
-                      <Lock size={16} style={{ color: 'var(--color-primary)' }} />
-                      Password
-                    </label>
-                    <Input
-                      type="password"
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      placeholder="Minimo 4 caratteri"
-                      disabled={isLoading}
-                      required
-                      autoFocus
-                    />
-                  </div>
-
-                  {/* Conferma Password */}
-                  <div>
-                    <label
-                      className="flex items-center gap-2 text-sm font-medium mb-1.5"
-                      style={{ color: 'var(--color-text-primary)' }}
-                    >
-                      <Lock size={16} style={{ color: 'var(--color-primary)' }} />
-                      Conferma Password
-                    </label>
-                    <Input
-                      type="password"
-                      value={formData.confirmPassword}
-                      onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                      placeholder="Ripeti la password"
-                      disabled={isLoading}
-                      required
-                    />
-                  </div>
-
-                  {/* Keyword */}
-                  <div>
-                    <label
-                      className="flex items-center gap-2 text-sm font-medium mb-1.5"
-                      style={{ color: 'var(--color-text-primary)' }}
-                    >
-                      <KeyRound size={16} style={{ color: 'var(--color-primary)' }} />
-                      Keyword di Recupero
-                    </label>
-                    <Input
-                      type="text"
-                      value={formData.keyword}
-                      onChange={(e) => setFormData({ ...formData, keyword: e.target.value })}
-                      placeholder="Una parola segreta per recuperare la password"
-                      disabled={isLoading}
-                      required
-                    />
-                    <p className="text-xs mt-1.5" style={{ color: 'var(--color-text-muted)' }}>
-                      Questa keyword ti servirà per reimpostare la password in caso di smarrimento
-                    </p>
-                  </div>
-
-                  {/* Buttons */}
-                  <div className="flex gap-3 mt-6">
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      className="flex-1"
-                      onClick={() => setStep(1)}
-                      disabled={isLoading}
-                    >
-                      Indietro
-                    </Button>
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      className="flex-1"
-                      disabled={isLoading}
-                    >
-                      {isLoading ? 'Creazione...' : 'Crea Account'}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </form>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <p className="text-xs text-center mt-6" style={{ color: 'var(--color-text-muted)' }}>
-          Questo sarà l'account amministratore del gestionale
+    <AuthScreen footer={`Passo ${step} di 2`}>
+      <div className="text-center mb-7">
+        <h1 className="text-[26px] font-bold" style={{ letterSpacing: '-0.02em' }}>
+          {step === 1 ? 'Benvenuta' : 'Proteggi l’accesso'}
+        </h1>
+        <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+          {step === 1 ? 'Due minuti per preparare Beauty Manager Pro per il tuo centro.' : 'Scegli la password e una parola per recuperarla.'}
         </p>
       </div>
-    </div>
+
+      {errore && (
+        <div role="alert" className="flex items-start gap-2 px-3.5 py-2.5 mb-5 rounded-xl text-sm font-medium" style={{ background: 'color-mix(in srgb, var(--color-danger) 12%, var(--card-bg))', color: 'var(--color-danger)' }}>
+          <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden />
+          {errore}
+        </div>
+      )}
+
+      {step === 1 ? (
+        <form onSubmit={(e) => { e.preventDefault(); handleNext(); }} className="space-y-4">
+          <Input
+            label="Nome del centro"
+            value={formData.nomeAzienda}
+            onChange={(e) => setFormData({ ...formData, nomeAzienda: e.target.value })}
+            placeholder="Es. Amea Beauty"
+            autoFocus
+          />
+          <Input
+            label="Nome utente"
+            autoComplete="username"
+            value={formData.username}
+            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+            helperText="Lo userai per entrare"
+          />
+          <Button type="submit" size="lg" className="w-full !mt-6">Avanti</Button>
+
+          <div className="flex items-center gap-3 py-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+            <span className="flex-1 h-px" style={{ background: 'var(--glass-border)' }} />
+            oppure
+            <span className="flex-1 h-px" style={{ background: 'var(--glass-border)' }} />
+          </div>
+          <Button type="button" variant="secondary" size="lg" className="w-full" onClick={handleRestoreFromBackup} loading={isRestoring}>
+            {!isRestoring && <Upload size={16} aria-hidden />}
+            {isRestoring ? 'Ripristino in corso…' : 'Ripristina da un backup'}
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Password"
+              type="password"
+              autoComplete="new-password"
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              helperText="Almeno 4 caratteri"
+              autoFocus
+            />
+            <Input
+              label="Ripetila"
+              type="password"
+              autoComplete="new-password"
+              value={formData.confirmPassword}
+              onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+            />
+          </div>
+          <Input
+            label="Parola di recupero"
+            value={formData.keyword}
+            onChange={(e) => setFormData({ ...formData, keyword: e.target.value })}
+            helperText="Se dimentichi la password, con questa ne imposti una nuova."
+          />
+          <div className="grid grid-cols-2 gap-2 !mt-6">
+            <Button type="button" variant="secondary" size="lg" onClick={() => setStep(1)} disabled={isLoading}>Indietro</Button>
+            <Button type="submit" size="lg" loading={isLoading}>Crea l’account</Button>
+          </div>
+        </form>
+      )}
+    </AuthScreen>
   );
 };

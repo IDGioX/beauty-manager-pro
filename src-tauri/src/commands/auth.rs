@@ -436,6 +436,102 @@ pub async fn change_password(
     Ok(())
 }
 
+// La parola di recupero si confronta senza maiuscole né spazi ai lati, come prima
+fn normalizza_parola(keyword: &str) -> String {
+    keyword.trim().to_lowercase()
+}
+
+/// Imposta o cambia la parola di recupero dell'utente collegato (salvata come hash)
+#[tauri::command]
+pub async fn set_recovery_keyword(
+    db: tauri::State<'_, Arc<Mutex<crate::AppState>>>,
+    session_token: String,
+    keyword: String,
+) -> AppResult<()> {
+    let state = db.lock().await;
+    set_recovery_keyword_db(&state.db.pool, &session_token, &keyword).await
+}
+
+pub(crate) async fn set_recovery_keyword_db(pool: &sqlx::SqlitePool, session_token: &str, keyword: &str) -> AppResult<()> {
+    let keyword = normalizza_parola(keyword);
+    if keyword.len() < 3 {
+        return Err(crate::error::AppError::InvalidInput(
+            "La parola di recupero deve avere almeno 3 caratteri".to_string()
+        ));
+    }
+    let user_id: String = sqlx::query_scalar(
+        "SELECT user_id FROM user_sessions WHERE session_token = ?1 AND expires_at > datetime('now')"
+    )
+    .bind(session_token)
+    .fetch_optional(pool)
+    .await?
+    .ok_or_else(|| crate::error::AppError::Unauthorized("Sessione scaduta o non valida".to_string()))?;
+
+    let hash = bcrypt::hash(&keyword, bcrypt::DEFAULT_COST)
+        .map_err(|e| crate::error::AppError::Internal(format!("Errore hash: {}", e)))?;
+    sqlx::query("UPDATE users SET recovery_hash = ?1, updated_at = datetime('now') WHERE id = ?2")
+        .bind(&hash)
+        .bind(&user_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+/// Nuova password con la parola di recupero: funziona da qualunque PC, senza la vecchia password
+#[tauri::command]
+pub async fn reset_password_with_keyword(
+    db: tauri::State<'_, Arc<Mutex<crate::AppState>>>,
+    username: String,
+    keyword: String,
+    new_password: String,
+) -> AppResult<()> {
+    let state = db.lock().await;
+    reset_password_with_keyword_db(&state.db.pool, &username, &keyword, &new_password).await
+}
+
+pub(crate) async fn reset_password_with_keyword_db(
+    pool: &sqlx::SqlitePool,
+    username: &str,
+    keyword: &str,
+    new_password: &str,
+) -> AppResult<()> {
+    // Stesso messaggio per utente inesistente e parola sbagliata: non si indovinano i nomi utente
+    let errore = || crate::error::AppError::InvalidInput("Nome utente o parola di recupero non corretti".to_string());
+
+    let row: Option<(String, Option<String>)> = sqlx::query_as(
+        "SELECT id, recovery_hash FROM users WHERE lower(username) = lower(?1) AND attivo = 1"
+    )
+    .bind(username.trim())
+    .fetch_optional(pool)
+    .await?;
+    let (user_id, recovery_hash) = row.ok_or_else(errore)?;
+    let recovery_hash = recovery_hash.ok_or_else(|| crate::error::AppError::InvalidInput(
+        "Per questo utente non è stata impostata una parola di recupero. Chiedi a un amministratore di cambiarti la password.".to_string()
+    ))?;
+    if !bcrypt::verify(normalizza_parola(keyword), &recovery_hash).unwrap_or(false) {
+        return Err(errore());
+    }
+    if new_password.len() < 4 {
+        return Err(crate::error::AppError::InvalidInput(
+            "La nuova password deve essere di almeno 4 caratteri".to_string()
+        ));
+    }
+
+    let password_hash = bcrypt::hash(new_password, bcrypt::DEFAULT_COST)
+        .map_err(|e| crate::error::AppError::Internal(format!("Errore hash password: {}", e)))?;
+    sqlx::query("UPDATE users SET password_hash = ?1, updated_at = datetime('now') WHERE id = ?2")
+        .bind(&password_hash)
+        .bind(&user_id)
+        .execute(pool)
+        .await?;
+    // Chi aveva la vecchia password non resta collegato
+    sqlx::query("DELETE FROM user_sessions WHERE user_id = ?1")
+        .bind(&user_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 // Registra il primo utente del sistema (solo se non esistono utenti)
 #[tauri::command]
 pub async fn register_first_user(

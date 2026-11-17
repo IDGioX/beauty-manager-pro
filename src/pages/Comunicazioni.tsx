@@ -496,36 +496,19 @@ export function Comunicazioni() {
     : baseTemplates;
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="">
-        <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-          Comunicazioni
-        </h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>
-          Centro Comunicazioni — Campagne, template e compleanni
-        </p>
-      </div>
+    <div className="space-y-6">
 
       {/* TAB BAR PRINCIPALE */}
-      <div
-        className="flex gap-1 p-1 rounded-xl"
-        style={{ background: 'var(--glass-border)', animationDelay: '50ms' }}
-      >
+      <div role="radiogroup" className="segmented self-start">
         {([
           { key: 'campagne' as const, label: 'Campagne', Icon: Megaphone, color: 'var(--color-primary)' },
-          { key: 'templates' as const, label: 'Templates', Icon: FileText, color: 'var(--color-accent)' },
+          { key: 'templates' as const, label: 'Modelli', Icon: FileText, color: 'var(--color-accent)' },
           { key: 'compleanni' as const, label: 'Compleanni', Icon: Cake, color: 'var(--color-warning)', badge: birthdaysToday.length > 0 ? birthdaysToday.length : undefined },
         ]).map(tab => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-ui"
-            style={{
-              background: activeTab === tab.key ? 'var(--card-bg)' : 'transparent',
-              color: activeTab === tab.key ? tab.color : 'var(--color-text-muted)',
-              boxShadow: activeTab === tab.key ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-            }}
+            className="segmented-item" role="radio" aria-checked={activeTab === tab.key}
           >
             <tab.Icon size={16} />
             {tab.label}
@@ -595,14 +578,14 @@ export function Comunicazioni() {
       {/* MODAL SCELTA TEMPLATE COMPLEANNO */}
       {birthdayCliente && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center">
-          <div className="absolute inset-0 backdrop-blur-sm" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={() => setBirthdayCliente(null)} />
-          <div className="relative w-full max-w-md mx-4 rounded-2xl overflow-hidden shadow-2xl" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
-            <div className="px-6 py-4 flex items-center justify-between" style={{ background: 'var(--sidebar-bg)' }}>
+          <div className="glass-backdrop absolute inset-0" onClick={() => setBirthdayCliente(null)} />
+          <div className="relative w-full max-w-md mx-4 rounded-sheet overflow-hidden glass-thick animate-glass-in">
+            <div className="px-6 py-4 flex items-center justify-between">
               <div>
-                <h2 className="font-bold text-sm text-white">Auguri a {birthdayCliente.nome} {birthdayCliente.cognome}</h2>
-                <p className="text-xs text-white/50">Scegli il messaggio da inviare</p>
+                <h2 className="font-semibold text-[15px]">Auguri a {birthdayCliente.nome} {birthdayCliente.cognome}</h2>
+                <p className="text-xs text-[var(--color-text-muted)]">Scegli il messaggio da inviare</p>
               </div>
-              <button onClick={() => setBirthdayCliente(null)} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors">
+              <button onClick={() => setBirthdayCliente(null)} className="close-button" aria-label="Chiudi">
                 <X size={18} />
               </button>
             </div>
@@ -668,11 +651,11 @@ export function Comunicazioni() {
       {activeTab === 'templates' && (<div className="space-y-4">
 
       {/* Sub-tab WhatsApp / Email */}
-      <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'color-mix(in srgb, var(--color-primary) 6%, transparent)' }}>
-        <button onClick={() => setTemplateSubTab('whatsapp')} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-ui" style={{ background: templateSubTab === 'whatsapp' ? 'var(--card-bg)' : 'transparent', color: templateSubTab === 'whatsapp' ? '#25D366' : 'var(--color-text-muted)' }}>
+      <div role="radiogroup" className="segmented self-start">
+        <button onClick={() => setTemplateSubTab('whatsapp')} className="segmented-item" role="radio" aria-checked={templateSubTab === 'whatsapp'}>
           <MessageCircle size={14} /> WhatsApp ({whatsappTemplates.length})
         </button>
-        <button onClick={() => setTemplateSubTab('email')} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-ui" style={{ background: templateSubTab === 'email' ? 'var(--card-bg)' : 'transparent', color: templateSubTab === 'email' ? 'var(--color-accent)' : 'var(--color-text-muted)' }}>
+        <button onClick={() => setTemplateSubTab('email')} className="segmented-item" role="radio" aria-checked={templateSubTab === 'email'}>
           <Mail size={14} /> Email ({emailTemplates.length})
         </button>
       </div>
