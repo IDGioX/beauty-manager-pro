@@ -12,14 +12,14 @@ interface DashboardChartsProps {
   dashboardData: DashboardCompleto | null;
 }
 
-// Colori per il donut degli appuntamenti
+// Colori di sistema Apple: il colore pieno solo per ciò che chiede attenzione, i confermati restano grigi
 const STATUS_COLORS: Record<string, string> = {
-  completati: '#22c55e',
-  confermati: '#3b82f6',
-  in_attesa: '#f59e0b',
-  in_corso: '#8b5cf6',
-  no_show: '#ef4444',
-  in_ritardo: '#f97316',
+  completati: '#34C759',
+  confermati: '#8E8E93',
+  in_attesa: '#FFCC00',
+  in_corso: '#007AFF',
+  no_show: '#FF3B30',
+  in_ritardo: '#FF9500',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -27,7 +27,7 @@ const STATUS_LABELS: Record<string, string> = {
   confermati: 'Confermati',
   in_attesa: 'In attesa',
   in_corso: 'In corso',
-  no_show: 'No-show',
+  no_show: 'Non presentate',
   in_ritardo: 'In ritardo',
 };
 
@@ -243,7 +243,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
                   formatter={(value, name) => {
                     const labels: Record<string, string> = {
                       completati: 'Completati',
-                      no_show: 'No-show',
+                      no_show: 'Non presentate',
                       totale: 'Totale',
                     };
                     return [value ?? 0, labels[name as string] || name];

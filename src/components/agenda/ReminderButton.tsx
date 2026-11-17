@@ -81,8 +81,8 @@ export const ReminderButton: React.FC<ReminderButtonProps> = ({
       label: 'Email',
       icon: Mail,
       available: hasEmail && clienteConsensoEmail,
-      color: 'text-purple-600',
-      bgColor: 'hover:bg-purple-50',
+      color: 'text-[var(--color-info)]',
+      bgColor: 'hover:bg-[var(--fill-2)]',
     },
   ];
 

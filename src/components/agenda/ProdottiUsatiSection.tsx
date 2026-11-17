@@ -244,7 +244,7 @@ export function ProdottiUsatiSection({
 
           {/* Avviso prodotto già presente */}
           {avviso && (
-            <div className="flex items-center gap-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-amber-700 dark:text-amber-300 text-xs">
+            <div role="status" className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium" style={{ background: 'color-mix(in srgb, var(--color-warning) 12%, var(--card-bg))', color: 'var(--color-warning)' }}>
               <AlertCircle size={14} />
               {avviso}
             </div>

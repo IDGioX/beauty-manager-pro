@@ -25,9 +25,9 @@ type DetailTab = 'panoramica' | 'anagrafica' | 'estetica';
 
 // Helpers
 const avatarColors = [
-  { bg: '#ede9fe', text: '#7c3aed' }, { bg: '#fce7f3', text: '#db2777' },
+  { bg: '#ffedd5', text: '#c2410c' }, { bg: '#fce7f3', text: '#db2777' },
   { bg: '#d1fae5', text: '#059669' }, { bg: '#fef3c7', text: '#d97706' },
-  { bg: '#dbeafe', text: '#2563eb' }, { bg: '#e0e7ff', text: '#4f46e5' },
+  { bg: '#dbeafe', text: '#2563eb' }, { bg: '#e0f2fe', text: '#0369a1' },
   { bg: '#ffe4e6', text: '#e11d48' }, { bg: '#ccfbf1', text: '#0d9488' },
 ];
 const getAvatarColor = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = s.charCodeAt(i) + ((h << 5) - h); return avatarColors[Math.abs(h) % avatarColors.length]; };
@@ -752,7 +752,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
           { label: 'Visite', value: String(s.totale_appuntamenti), color: 'var(--color-primary)' },
           { label: 'Speso totale', value: `€${s.spesa_totale.toLocaleString('it-IT', { maximumFractionDigits: 0 })}`, color: '#10b981' },
           { label: 'Media/visita', value: s.spesa_media > 0 ? `€${s.spesa_media.toLocaleString('it-IT', { maximumFractionDigits: 0 })}` : '—', color: '#f59e0b' },
-          { label: 'Cliente da', value: clienteDa || '—', color: '#8b5cf6' },
+          { label: 'Cliente da', value: clienteDa || '—', color: 'var(--color-text-secondary)' },
         ].map((kpi, i) => (
           <div key={i} className="p-2.5 rounded-xl" style={{ background: 'var(--glass-border)' }}>
             <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</p>
@@ -850,11 +850,11 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
             <div className="space-y-1.5">
               {appsToShow.map((app: any, i: number) => {
                 const statoMap: Record<string, { stripe: string; bg: string; color: string; label: string; icon: string }> = {
-                  completato:  { stripe: '#10b981', bg: 'rgba(16,185,129,0.10)',  color: '#10b981', label: 'Completato', icon: '✓' },
+                  completato:  { stripe: '#10b981', bg: 'rgba(16,185,129,0.10)',  color: '#10b981', label: 'Concluso', icon: '✓' },
                   annullato:   { stripe: '#ef4444', bg: 'rgba(239,68,68,0.08)',   color: '#ef4444', label: 'Annullato',  icon: '✕' },
-                  no_show:     { stripe: '#d97706', bg: 'rgba(245,158,11,0.08)',  color: '#d97706', label: 'No-show',    icon: '!' },
-                  prenotato:   { stripe: 'var(--color-primary)', bg: 'color-mix(in srgb, var(--color-primary) 6%, transparent)',  color: 'var(--color-primary)', label: 'Prenotato',  icon: '◦' },
-                  confermato:  { stripe: '#8b5cf6', bg: 'rgba(139,92,246,0.06)',  color: '#8b5cf6', label: 'Confermato', icon: '●' },
+                  no_show:     { stripe: '#d97706', bg: 'rgba(245,158,11,0.08)',  color: '#d97706', label: 'Non presentata', icon: '!' },
+                  prenotato:   { stripe: 'var(--color-primary)', bg: 'color-mix(in srgb, var(--color-primary) 6%, transparent)',  color: 'var(--color-primary)', label: 'Da confermare', icon: '◦' },
+                  confermato:  { stripe: '#8E8E93', bg: 'rgba(142,142,147,0.10)', color: 'var(--color-text-secondary)', label: 'Confermato', icon: '●' },
                   in_corso:    { stripe: '#3b82f6', bg: 'rgba(59,130,246,0.08)',  color: '#3b82f6', label: 'In corso',   icon: '▸' },
                   programmato: { stripe: '#64748b', bg: 'rgba(100,116,139,0.06)', color: '#64748b', label: 'Programmato', icon: '○' },
                 };
@@ -877,7 +877,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
                           {format(parseISO(app.data_ora_inizio), 'd MMM yyyy', { locale: it })} · {format(parseISO(app.data_ora_inizio), 'HH:mm')}
                         </span>
                         {app.omaggio && (
-                          <span className="text-xs px-1 py-0.5 rounded font-bold" style={{ background: 'rgba(168,85,247,0.2)', color: '#a855f7' }}>OMAGGIO</span>
+                          <span className="text-xs px-1 py-0.5 rounded font-bold" style={{ background: 'color-mix(in srgb, var(--color-success) 15%, transparent)', color: 'var(--color-success)' }}>Omaggio</span>
                         )}
                         <span className="ml-auto text-sm font-bold shrink-0" style={{ color: isCancelled ? 'var(--color-text-muted)' : 'var(--color-text-primary)', textDecoration: isCancelled ? 'line-through' : undefined }}>
                           {app.omaggio ? '—' : `€${(app.prezzo_applicato || 0).toLocaleString('it-IT', { maximumFractionDigits: 0 })}`}

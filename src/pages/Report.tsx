@@ -556,7 +556,7 @@ const InterrogazioneTab: React.FC = () => {
       case 'in_corso': return '#3b82f6';
       case 'annullato': return '#ef4444';
       case 'no_show': return '#f59e0b';
-      case 'confermato': return '#8b5cf6';
+      case 'confermato': return '#8E8E93';
       case 'prenotato': return '#6b7280';
       default: return 'var(--color-text-muted)';
     }
@@ -881,14 +881,14 @@ const InterrogazioneTab: React.FC = () => {
               {[
                 { label: 'Fatturato', value: formatCurrency(result.kpi.ricavo_totale), icon: Euro, color: '#10b981' },
                 { label: 'Ticket Medio', value: formatCurrency(result.kpi.ricavo_medio), icon: Euro, color: '#3b82f6' },
-                { label: 'Appuntamenti', value: String(result.kpi.totale_appuntamenti), icon: Calendar, color: '#8b5cf6' },
+                { label: 'Appuntamenti', value: String(result.kpi.totale_appuntamenti), icon: Calendar, color: 'var(--color-primary)' },
                 { label: 'Completati', value: String(result.kpi.appuntamenti_completati), icon: CheckCircle, color: '#10b981' },
                 { label: 'Annullati', value: String(result.kpi.appuntamenti_annullati), icon: XCircle, color: '#ef4444' },
                 { label: 'No Show', value: String(result.kpi.appuntamenti_no_show), icon: AlertTriangle, color: '#f59e0b' },
                 { label: 'Clienti Unici', value: String(result.kpi.clienti_unici), icon: Users, color: '#3b82f6' },
                 { label: 'Nuovi Clienti', value: String(result.kpi.nuovi_clienti), icon: UserCheck, color: '#06b6d4' },
                 { label: 'Tasso Complet.', value: `${result.kpi.tasso_completamento.toFixed(1)}%`, icon: TrendingUp, color: result.kpi.tasso_completamento >= 80 ? '#10b981' : '#f59e0b' },
-                { label: 'Media App/Cli.', value: result.kpi.media_appuntamenti_per_cliente.toFixed(1), icon: Users, color: '#8b5cf6' },
+                { label: 'Media App/Cli.', value: result.kpi.media_appuntamenti_per_cliente.toFixed(1), icon: Users, color: 'var(--color-primary)' },
                 { label: 'Durata Media', value: `${result.kpi.durata_media_minuti.toFixed(0)} min`, icon: Clock, color: '#6b7280' },
                 { label: 'Tasso No Show', value: result.kpi.totale_appuntamenti > 0 ? `${((result.kpi.appuntamenti_no_show / result.kpi.totale_appuntamenti) * 100).toFixed(1)}%` : '0%', icon: AlertTriangle, color: result.kpi.appuntamenti_no_show > 0 ? '#f59e0b' : '#10b981' },
               ].map(kpi => {

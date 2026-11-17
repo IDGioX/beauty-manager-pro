@@ -439,7 +439,7 @@ export function Comunicazioni() {
         onClick={() => { setTemplateForm(f => ({ ...f, canale })); openTemplateModal(); }}
       >
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center mb-2 transition-transform group-hover:scale-110"
+          className="w-10 h-10 rounded-xl flex items-center justify-center mb-2"
           style={{ background: `color-mix(in srgb, ${color} 10%, transparent)` }}
         >
           <Plus size={20} style={{ color }} />

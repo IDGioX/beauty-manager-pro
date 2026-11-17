@@ -22,12 +22,6 @@ pub struct AppState {
     pub db: Database,
 }
 
-// Comando di test
-#[tauri::command]
-async fn greet(name: String) -> AppResult<String> {
-    Ok(format!("Hello, {}! You've been greeted from Rust!", name))
-}
-
 // Comando per verificare la connessione al database
 #[tauri::command]
 async fn check_database(state: tauri::State<'_, Arc<Mutex<AppState>>>) -> AppResult<String> {
@@ -83,7 +77,6 @@ pub fn run() {
             Ok(())
         })
             .invoke_handler(tauri::generate_handler![
-                greet,
                 check_database,
                 commands::auth::login,
                 commands::auth::logout,

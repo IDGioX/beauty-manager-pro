@@ -12,7 +12,7 @@ import { operatriciService, CreateOperatriceInput, UpdateOperatriceInput } from 
 import { usePageAction } from '../utils/pageAction';
 
 const SPEC_COLORS = [
-  { bg: 'rgba(139, 92, 246, 0.1)', text: '#8b5cf6' },
+  { bg: 'rgba(162, 132, 94, 0.14)', text: '#8a6b45' },
   { bg: 'rgba(59, 130, 246, 0.1)', text: '#3b82f6' },
   { bg: 'rgba(16, 185, 129, 0.1)', text: '#10b981' },
   { bg: 'rgba(245, 158, 11, 0.1)', text: '#f59e0b' },
@@ -52,7 +52,8 @@ const SpecBadge: React.FC<{ spec: string; size?: 'sm' | 'md' }> = ({ spec, size 
 
 interface ToastState { message: string; type: 'success' | 'error'; }
 
-const defaultColors = ['#EC4899', '#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#06B6D4', '#F97316'];
+// Colori tra cui scegliere quello dell'operatrice in agenda (il viola è un'opzione, non un default)
+const defaultColors = ['#EC4899', '#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#06B6D4', '#F97316']; // unslop-ignore
 
 type Segment = 'attivi' | 'inattivi';
 

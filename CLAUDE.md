@@ -111,9 +111,13 @@ export const fooService = {
 
 **Tauri invoke parameter names**: Frontend uses camelCase but Rust expects snake_case. Tauri auto-converts `backupPath` → `backup_path`. For non-standard names, explicitly map: `{ restore_mode: restoreMode }`.
 
-### Theming
+### Theming (Liquid Glass)
 
-CSS custom properties system with 12 color palettes (`src/config/colorPalettes.ts`). Use `var(--color-primary)`, `var(--card-bg)`, `var(--glass-border)`, etc. Use `color-mix(in srgb, var(--color-primary) 10%, transparent)` for dynamic opacity.
+- **Two layers.** Glass (`.glass`, `.glass-thick` for sheets, `.glass-bar` for edge bars) only on floating controls: sidebar, header, modals, dropdowns, toasts, popovers. Content (cards, lists, tables, agenda) sits on opaque surfaces (`.surface`, `var(--card-bg)`). Never glass on glass, never blur as decoration.
+- **Tokens live in `src/index.css`** (`:root` and `.dark`): neutrals, text, `--fill-1/2`, status colors, radii, shadows, easing. Keep using the historical names (`--card-bg`, `--glass-border`, `--color-text-muted`…): every page relies on them.
+- **One accent per center.** `src/config/colorPalettes.ts` holds only id, name and the accent for light/dark (AA-checked). `themeStore` sets `--color-primary`, the dark class and `--glass-clarity` (Settings › Aspetto slider; 0 = opaque, also forced by `prefers-reduced-transparency`).
+- **Components:** `Button` (capsule `.btn-*`), `Input/Select/Textarea` (`.field`), `Segmented` for tabs/segments, `Modal`/`ConfirmDialog` (glass sheets with focus handling), `toast.fromError(title, err)` for backend errors.
+- **Rules:** no `transition-all` (use `.transition-ui`), no text under 12px, no gradients on single colors, no hover-lift, no uppercase tracking labels, hover/focus in CSS not `onMouseEnter`, `aria-label` on icon-only buttons.
 
 ### Language
 
@@ -123,7 +127,8 @@ All UI strings, database fields, table names, and error messages are in **Italia
 
 - **No `window.confirm()`**: Doesn't work in Tauri on Windows. Use inline confirmation (Sì/No buttons) or `ConfirmDialog` component.
 - **No `window.location.reload()`**: Use `relaunch()` from `@tauri-apps/plugin-process` with fallback to `window.location.reload()`.
-- **Modals**: Use portal-based custom modals (fixed z-index, backdrop blur). `src/components/ui/Modal.tsx` for standard modals.
+- **Modals**: `src/components/ui/Modal.tsx` (portal, `.glass-backdrop` dims without blurring, `.glass-thick` sheet).
+- **Command palette (⌘K) → pages**: pages are lazy-loaded; send actions with `sendToPage(event, detail)` and receive them with `usePageAction(event, handler)` (`src/utils/pageAction.ts`), never a fixed `setTimeout`.
 
 ## Database
 
