@@ -1,4 +1,4 @@
-import React, { ReactNode, useEffect, useState } from 'react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { useAgendaStore } from '../../stores/agendaStore';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -40,9 +40,13 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
     // FullCalendar ricalcola le colonne solo su resize
     setTimeout(() => window.dispatchEvent(new Event('resize')), 300);
   };
+  const navigaRef = useRef(onNavigate);
+  navigaRef.current = onNavigate;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.metaKey && e.key.toLowerCase() === 's') { e.preventDefault(); toggleMenu(); }
+      // ⌘, (Ctrl+, su Windows) apre le Impostazioni, come nelle app di sistema
+      if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); navigaRef.current('settings'); }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

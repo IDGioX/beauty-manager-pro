@@ -78,7 +78,7 @@ function PageLoader() {
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState<PageType>('dashboard');
+  const [currentPage, setCurrentPage] = useState<PageType>('settings');
   const [previousPage, setPreviousPage] = useState<PageType | null>(null);
   const [pendingAppuntamentoId, setPendingAppuntamentoId] = useState<string | null>(null);
   const [pendingClienteId, setPendingClienteId] = useState<string | null>(null);

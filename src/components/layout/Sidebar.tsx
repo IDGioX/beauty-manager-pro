@@ -156,8 +156,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
       </div>
 
       <div className={`pb-3 pt-2 space-y-0.5 ${compact ? 'px-2' : 'px-3'}`} style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)' }}>
-        {navItem({ id: 'settings', label: 'Impostazioni', icon: Settings })}
-
         {user && (
           <div className="relative" ref={userMenuRef}>
             <button
@@ -166,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
               aria-expanded={showUserMenu}
               aria-label={compact ? `${user.nome} ${user.cognome}` : undefined}
               title={compact ? `${user.nome} ${user.cognome}` : undefined}
-              className={`sidebar-item h-auto py-1.5 ${compact ? 'justify-center !px-0' : ''}`}
+              className={`sidebar-item h-auto py-1.5 ${currentPage === 'settings' ? 'is-active' : ''} ${compact ? 'justify-center !px-0' : ''}`}
             >
               <span
                 className="w-7 h-7 rounded-full grid place-items-center text-xs font-semibold shrink-0 overflow-hidden"
@@ -191,9 +189,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
             {showUserMenu && (
               <div
                 role="menu"
-                className={`glass absolute bottom-full mb-2 left-0 rounded-xl p-1 animate-glass-in ${compact ? 'w-44' : 'right-0'}`}
+                className={`glass absolute bottom-full mb-2 left-0 rounded-xl p-1 animate-glass-in ${compact ? 'w-56' : 'right-0'}`}
                 style={{ transformOrigin: 'bottom left' }}
               >
+                <button
+                  role="menuitem"
+                  onClick={() => { setShowUserMenu(false); onNavigate('settings'); }}
+                  className="menu-item"
+                >
+                  <Settings size={16} />
+                  <span className="flex-1">Impostazioni</span>
+                  <kbd className="text-xs" style={{ color: 'var(--color-text-muted)', fontFamily: 'inherit' }}>
+                    {navigator.userAgent.includes('Mac') ? '⌘,' : 'Ctrl+,'}
+                  </kbd>
+                </button>
+                <div className="my-1 mx-2 h-px" style={{ background: 'var(--glass-border)' }} />
                 <button
                   role="menuitem"
                   onClick={() => { setShowUserMenu(false); logout(); }}
