@@ -3,7 +3,7 @@ import {
   Search, Phone, Mail, Settings,
   LayoutDashboard, Calendar, Users, Scissors, Package, MessageSquare,
   BarChart3, TrendingUp, TrendingDown, History, UserPlus,
-  CalendarPlus, FileText, Database, Palette, Bell, Command
+  CalendarPlus, FileText, Database, Palette, Bell, ChevronLeft
 } from 'lucide-react';
 import { clientiService } from '../../services/clienti';
 import { trattamentiService } from '../../services/trattamenti';
@@ -17,6 +17,7 @@ import type { PacchettoConTrattamenti } from '../../services/pacchetti';
 interface HeaderProps {
   title: string;
   onNavigate: (page: string) => void;
+  onGoBack?: () => void;
 }
 
 interface SearchCommand {
@@ -30,7 +31,7 @@ interface SearchCommand {
   action?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
+export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<Cliente[]>([]);
   const [showResults, setShowResults] = useState(false);
@@ -487,81 +488,58 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
   const hasResults = filteredCommands.length > 0 || allEntityResults > 0 || loading;
   const showEmptyState = searchTerm.trim().length >= 2 && !loading && filteredCommands.length === 0 && allEntityResults === 0;
 
+  const isMac = navigator.userAgent.includes('Mac');
+
   return (
-    <header
-      className="px-6 py-4 relative z-20"
-      style={{
-        background: 'var(--glass-bg)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid var(--glass-border)',
-      }}
-    >
-      <div className="flex items-center justify-between">
-        {/* Page Title */}
-        <div className="flex-1">
-          <h2
-            className="text-2xl font-bold tracking-tight"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            {title}
-          </h2>
-        </div>
+    <header className="app-header absolute inset-x-0 top-0 z-20" data-tauri-drag-region>
+      {/* Il vetro sfuma verso il basso: il contenuto passa sotto senza una riga netta */}
+      <div aria-hidden className="app-header-glass glass-bar absolute inset-0 pointer-events-none" />
+      <div className="relative flex items-center gap-3 h-[60px] px-6" data-tauri-drag-region>
+        {onGoBack && (
+          <button onClick={onGoBack} className="glass back-capsule" aria-label="Torna alla pagina precedente">
+            <ChevronLeft size={18} />
+            <span>Indietro</span>
+          </button>
+        )}
+        <h1 className="flex-1 min-w-0 truncate text-[22px] font-bold" style={{ letterSpacing: '-0.02em' }} data-tauri-drag-region>
+          {title}
+        </h1>
 
-        <div className="flex items-center gap-3">
-          {/* Search Bar */}
-          <div className="relative" ref={searchRef}>
-            <div
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-200"
-              style={{
-                background: 'var(--card-bg)',
-                border: '1px solid var(--glass-border)',
-                boxShadow: '0 2px 8px var(--glass-shadow)',
-              }}
+        <div className="relative" ref={searchRef}>
+          <div className="glass search-capsule w-72">
+            <Search size={16} style={{ color: 'var(--color-text-muted)' }} aria-hidden />
+            <input
+              ref={inputRef}
+              type="search"
+              role="combobox"
+              aria-expanded={showResults}
+              aria-controls="ricerca-globale"
+              aria-label="Cerca clienti, trattamenti, pagine e azioni"
+              placeholder="Cerca"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onFocus={() => searchTerm.trim().length >= 1 && setShowResults(true)}
+              className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm"
+              style={{ color: 'var(--color-text-primary)' }}
+            />
+            <kbd
+              className="shrink-0 px-1.5 h-5 grid place-items-center rounded-md text-xs font-medium"
+              style={{ background: 'var(--fill-2)', color: 'var(--color-text-muted)', fontFamily: 'inherit' }}
             >
-              <Search size={18} style={{ color: 'var(--color-text-muted)' }} />
-              <input
-                ref={inputRef}
-                type="text"
-                placeholder="Cerca..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onFocus={() => searchTerm.trim().length >= 1 && setShowResults(true)}
-                className="bg-transparent border-none outline-none w-56 text-sm"
-                style={{ color: 'var(--color-text-primary)' }}
-              />
-              <kbd
-                className="hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded text-xs"
-                style={{
-                  background: 'var(--glass-border)',
-                  color: 'var(--color-text-muted)',
-                  fontSize: '10px'
-                }}
-              >
-                <Command size={10} />K
-              </kbd>
-            </div>
+              {isMac ? '⌘K' : 'Ctrl K'}
+            </kbd>
+          </div>
 
-            {/* Search Results Dropdown */}
-            {showResults && (hasResults || showEmptyState) && (
-              <div
-                className="absolute top-full mt-2 w-[420px] rounded-2xl max-h-[480px] overflow-y-auto z-50"
-                style={{
-                  background: 'var(--card-hover)',
-                  backdropFilter: 'blur(20px)',
-                  border: '1px solid var(--glass-border)',
-                  boxShadow: '0 8px 32px var(--glass-shadow)',
-                }}
-              >
+          {/* Risultati */}
+          {showResults && (hasResults || showEmptyState) && (
+            <div
+              id="ricerca-globale"
+              className="glass-thick absolute right-0 top-full mt-2 w-[420px] rounded-2xl max-h-[min(520px,70vh)] overflow-y-auto z-50 p-1.5 animate-glass-in"
+              style={{ transformOrigin: 'top right' }}
+            >
                 {/* Hint */}
                 {searchTerm.trim().length < 2 && filteredCommands.length > 0 && (
-                  <div
-                    className="px-4 py-2 text-xs"
-                    style={{
-                      color: 'var(--color-text-muted)',
-                      borderBottom: '1px solid var(--glass-border)'
-                    }}
-                  >
+                  <div className="px-2.5 py-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
                     Digita almeno 2 caratteri per cercare clienti
                   </div>
                 )}
@@ -570,7 +548,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                 {groupedCommands.pages.length > 0 && (
                   <div>
                     <div
-                      className="px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+                      className="px-2.5 pt-2.5 pb-1 text-xs font-semibold"
                       style={{ color: 'var(--color-text-muted)' }}
                     >
                       Pagine
@@ -579,13 +557,13 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                       <button
                         key={cmd.id}
                         onClick={() => handleCommandClick(cmd)}
-                        className={`w-full px-4 py-2.5 text-left flex items-center gap-3 transition-colors ${
-                          selectedIndex === idx ? 'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]' : ''
-                        } hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]`}
+                        className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${
+                          selectedIndex === idx ? 'bg-[var(--fill-1)]' : ''
+                        } hover:bg-[var(--fill-2)]`}
                       >
                         <div
-                          className="p-1.5 rounded-lg"
-                          style={{ background: 'var(--color-primary)', color: 'white' }}
+                          className="w-8 h-8 rounded-lg grid place-items-center"
+                          style={{ background: 'var(--fill-2)', color: 'var(--color-primary)' }}
                         >
                           {cmd.icon}
                         </div>
@@ -606,10 +584,9 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                 {groupedCommands.actions.length > 0 && (
                   <div>
                     <div
-                      className="px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+                      className="px-2.5 pt-2.5 pb-1 text-xs font-semibold"
                       style={{
-                        color: 'var(--color-text-muted)',
-                        borderTop: groupedCommands.pages.length > 0 ? '1px solid var(--glass-border)' : 'none'
+                        color: 'var(--color-text-muted)'
                       }}
                     >
                       Azioni
@@ -618,15 +595,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                       <button
                         key={cmd.id}
                         onClick={() => handleCommandClick(cmd)}
-                        className={`w-full px-4 py-2.5 text-left flex items-center gap-3 transition-colors ${
+                        className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${
                           selectedIndex === groupedCommands.pages.length + idx
-                            ? 'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]'
+                            ? 'bg-[var(--fill-1)]'
                             : ''
-                        } hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]`}
+                        } hover:bg-[var(--fill-2)]`}
                       >
                         <div
-                          className="p-1.5 rounded-lg"
-                          style={{ background: 'var(--color-success)', color: 'white' }}
+                          className="w-8 h-8 rounded-lg grid place-items-center"
+                          style={{ background: 'var(--fill-2)', color: 'var(--color-primary)' }}
                         >
                           {cmd.icon}
                         </div>
@@ -647,10 +624,9 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                 {(searchResults.length > 0 || (loading && searchTerm.trim().length >= 2)) && (
                   <div>
                     <div
-                      className="px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+                      className="px-2.5 pt-2.5 pb-1 text-xs font-semibold"
                       style={{
-                        color: 'var(--color-text-muted)',
-                        borderTop: filteredCommands.length > 0 ? '1px solid var(--glass-border)' : 'none'
+                        color: 'var(--color-text-muted)'
                       }}
                     >
                       Clienti
@@ -664,15 +640,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                         <button
                           key={cliente.id}
                           onClick={() => handleClienteClick(cliente)}
-                          className={`w-full px-4 py-2.5 text-left flex items-center gap-3 transition-colors ${
+                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${
                             selectedIndex === groupedCommands.pages.length + groupedCommands.actions.length + idx
-                              ? 'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]'
+                              ? 'bg-[var(--fill-1)]'
                               : ''
-                          } hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]`}
+                          } hover:bg-[var(--fill-2)]`}
                         >
                           <div
-                            className="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-semibold"
-                            style={{ background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)' }}
+                            className="w-8 h-8 rounded-full grid place-items-center text-xs font-semibold"
+                            style={{ background: 'var(--fill-1)', color: 'var(--color-text-secondary)' }}
                           >
                             {cliente.nome?.charAt(0).toUpperCase()}{cliente.cognome?.charAt(0).toUpperCase()}
                           </div>
@@ -704,15 +680,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                 {/* Trattamenti */}
                 {filteredTrattamenti.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>
+                    <div className="px-2.5 pt-2.5 pb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', }}>
                       Trattamenti
                     </div>
                     {filteredTrattamenti.map((t, idx) => {
                       const globalIdx = groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + idx;
                       return (
                         <button key={t.id} onClick={() => handleTrattamentoClick(t)}
-                          className={`w-full px-4 py-2.5 text-left flex items-center gap-3 transition-colors ${selectedIndex === globalIdx ? 'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]' : ''} hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]`}>
-                          <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'color-mix(in srgb, var(--color-accent) 15%, transparent)' }}>
+                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
+                          <div className="w-8 h-8 rounded-lg grid place-items-center" style={{ background: 'var(--fill-2)' }}>
                             <Scissors size={16} style={{ color: 'var(--color-accent)' }} />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -730,15 +706,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                 {/* Operatrici */}
                 {filteredOperatrici.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>
+                    <div className="px-2.5 pt-2.5 pb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', }}>
                       Operatori
                     </div>
                     {filteredOperatrici.map((o, idx) => {
                       const globalIdx = groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + filteredTrattamenti.length + idx;
                       return (
                         <button key={o.id} onClick={() => handleOperatriceClick(o)}
-                          className={`w-full px-4 py-2.5 text-left flex items-center gap-3 transition-colors ${selectedIndex === globalIdx ? 'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]' : ''} hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]`}>
-                          <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-semibold" style={{ background: o.colore_agenda || 'var(--color-primary)' }}>
+                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
+                          <div className="w-8 h-8 rounded-full grid place-items-center text-white text-xs font-semibold" style={{ background: o.colore_agenda || 'var(--color-primary)' }}>
                             {o.nome?.charAt(0)}{o.cognome?.charAt(0)}
                           </div>
                           <div className="flex-1 min-w-0">
@@ -754,15 +730,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
                 {/* Pacchetti */}
                 {filteredPacchetti.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>
+                    <div className="px-2.5 pt-2.5 pb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', }}>
                       Pacchetti
                     </div>
                     {filteredPacchetti.map((p, idx) => {
                       const globalIdx = groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + filteredTrattamenti.length + filteredOperatrici.length + idx;
                       return (
                         <button key={p.id} onClick={() => handlePacchettoClick(p)}
-                          className={`w-full px-4 py-2.5 text-left flex items-center gap-3 transition-colors ${selectedIndex === globalIdx ? 'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]' : ''} hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]`}>
-                          <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'color-mix(in srgb, var(--color-primary) 15%, transparent)' }}>
+                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
+                          <div className="w-8 h-8 rounded-lg grid place-items-center" style={{ background: 'var(--fill-2)' }}>
                             <Package size={16} style={{ color: 'var(--color-primary)' }} />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -787,28 +763,24 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate }) => {
 
                 {/* Keyboard hints */}
                 <div
-                  className="px-4 py-2 flex items-center gap-4 text-xs"
-                  style={{
-                    borderTop: '1px solid var(--glass-border)',
-                    color: 'var(--color-text-muted)'
-                  }}
+                  className="mt-1 px-2.5 pt-2 pb-1 flex items-center gap-4 text-xs"
+                  style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)', color: 'var(--color-text-muted)' }}
                 >
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 rounded" style={{ background: 'var(--glass-border)' }}>↑↓</kbd>
+                    <kbd className="px-1 rounded" style={{ background: 'var(--fill-2)', fontFamily: 'inherit' }}>↑↓</kbd>
                     naviga
                   </span>
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 rounded" style={{ background: 'var(--glass-border)' }}>⏎</kbd>
+                    <kbd className="px-1 rounded" style={{ background: 'var(--fill-2)', fontFamily: 'inherit' }}>⏎</kbd>
                     seleziona
                   </span>
                   <span className="flex items-center gap-1">
-                    <kbd className="px-1 rounded" style={{ background: 'var(--glass-border)' }}>esc</kbd>
+                    <kbd className="px-1 rounded" style={{ background: 'var(--fill-2)', fontFamily: 'inherit' }}>esc</kbd>
                     chiudi
                   </span>
-                </div>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </header>

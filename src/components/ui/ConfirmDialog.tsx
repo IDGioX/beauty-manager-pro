@@ -1,5 +1,6 @@
-import React from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import React, { useEffect, useId, useRef } from 'react';
+import ReactDOM from 'react-dom';
+import { AlertTriangle } from 'lucide-react';
 import { Button } from './Button';
 
 interface ConfirmDialogProps {
@@ -13,6 +14,7 @@ interface ConfirmDialogProps {
   variant?: 'danger' | 'warning' | 'info';
 }
 
+// Avviso in stile sistema: titolo, messaggio, due scelte. Il fuoco parte da "Annulla", la scelta sicura.
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   isOpen,
   title,
@@ -23,85 +25,56 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onCancel,
   variant = 'danger',
 }) => {
+  const titleId = useId();
+  const onCancelRef = useRef(onCancel);
+  onCancelRef.current = onCancel;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onCancelRef.current(); }
+    };
+    document.addEventListener('keydown', esc, true);
+    return () => {
+      document.removeEventListener('keydown', esc, true);
+      previous?.focus?.();
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  const variantColors: Record<string, string> = {
-    danger: 'var(--color-danger)',
-    warning: 'var(--color-warning, #f59e0b)',
-    info: 'var(--color-primary)',
-  };
+  const iconColor = variant === 'danger' ? 'var(--color-danger)' : variant === 'warning' ? 'var(--color-warning)' : 'var(--color-primary)';
 
-  return (
-    <div className="fixed inset-0 z-[102] flex items-start justify-center p-4 pt-[15vh]">
-      {/* Backdrop */}
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 z-[102] grid place-items-center p-4">
+      <div className="glass-backdrop fixed inset-0" onClick={onCancel} aria-hidden />
       <div
-        className="fixed inset-0"
-        style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
-        onClick={onCancel}
-      />
-
-      {/* Dialog */}
-      <div
-        className="relative w-full max-w-md rounded-2xl shadow-2xl"
-        style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="glass-thick relative w-full max-w-[340px] rounded-[26px] p-6 text-center animate-glass-in"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between p-6" style={{ borderBottom: '1px solid var(--glass-border)' }}>
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{
-                background: `color-mix(in srgb, ${variantColors[variant]} 10%, transparent)`,
-                border: `1px solid color-mix(in srgb, ${variantColors[variant]} 25%, transparent)`,
-              }}
-            >
-              <AlertTriangle size={20} style={{ color: variantColors[variant] }} />
-            </div>
-            <h2 className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-              {title}
-            </h2>
-          </div>
-          <button
-            onClick={onCancel}
-            className="p-2 rounded-lg transition-colors"
-            style={{ color: 'var(--color-text-muted)' }}
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-6">
-          <p className="leading-relaxed whitespace-pre-line" style={{ color: 'var(--color-text-secondary)' }}>
-            {message.replace(/\\n/g, '\n')}
-          </p>
-        </div>
-
-        {/* Footer */}
-        <div className="flex gap-3 p-6" style={{ borderTop: '1px solid var(--glass-border)' }}>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            className="flex-1"
-            size="lg"
-          >
+        <AlertTriangle size={28} className="mx-auto mb-3" style={{ color: iconColor }} aria-hidden />
+        <h2 id={titleId} className="text-[17px] font-semibold">{title}</h2>
+        <p className="mt-1.5 text-sm whitespace-pre-line" style={{ color: 'var(--color-text-secondary)' }}>
+          {message.replace(/\\n/g, '\n')}
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <Button type="button" variant="secondary" onClick={onCancel} className="w-full" autoFocus>
             {cancelText}
           </Button>
           <Button
             type="button"
-            variant="danger"
-            onClick={() => {
-              onConfirm();
-              onCancel();
-            }}
-            className="flex-1"
-            size="lg"
+            variant={variant === 'danger' ? 'danger' : 'primary'}
+            onClick={() => { onConfirm(); onCancel(); }}
+            className="w-full"
           >
             {confirmText}
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

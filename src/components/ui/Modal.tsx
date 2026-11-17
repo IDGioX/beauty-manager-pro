@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -10,79 +10,70 @@ interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
-export const Modal: React.FC<ModalProps> = ({
-  isOpen,
-  onClose,
-  title,
-  children,
-  size = 'md',
-}) => {
-  const handleEscape = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    },
-    [onClose]
-  );
+const SIZES = {
+  sm: 'max-w-md',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+};
+
+// Finestra di vetro spesso: il velo dietro oscura senza sfocare, il modulo dentro resta opaco
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, size = 'md' }) => {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
-    }
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = '';
+    if (!isOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    // Il fuoco entra nella finestra e torna dov'era alla chiusura
+    const first = panelRef.current?.querySelector<HTMLElement>('input, select, textarea, [autofocus]');
+    (first ?? panelRef.current)?.focus();
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const firstEl = focusable[0];
+        const lastEl = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+      }
     };
-  }, [isOpen, handleEscape]);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      previous?.focus?.();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const sizes = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
-  };
-
   return ReactDOM.createPortal(
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-[100]"
-        style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(6px)', animation: 'fade-in 0.2s ease-out' }}
-        onClick={onClose}
-      />
-
-      {/* Scroll wrapper */}
+      <div className="glass-backdrop fixed inset-0 z-[100]" onClick={onClose} aria-hidden />
       <div className="fixed inset-0 z-[101] overflow-y-auto pointer-events-none">
-        <div className="min-h-full flex items-start justify-center p-4 pt-[6vh] pb-8">
-          {/* Modal card */}
+        <div className="min-h-full flex items-start justify-center p-4 pt-[7vh] pb-8">
           <div
-            className={`pointer-events-auto relative w-full ${sizes[size]} rounded-2xl shadow-2xl`}
-            style={{
-              background: 'var(--card-bg, #fff)',
-              border: '1px solid var(--glass-border, rgba(0,0,0,0.1))',
-              animation: 'modal-spring 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
-              boxShadow: '0 25px 60px rgba(0,0,0,0.15), 0 0 0 1px var(--glass-border)',
-            }}
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            className={`glass-thick pointer-events-auto relative w-full ${SIZES[size]} rounded-sheet animate-glass-in`}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div
-              className="flex items-center justify-between px-6 py-4 rounded-t-2xl"
-              style={{ background: 'var(--sidebar-bg, #111827)', borderBottom: '1px solid rgba(255,255,255,0.08)' }}
-            >
-              <h2 className="text-[15px] font-semibold text-white tracking-tight">{title}</h2>
-              <button
-                onClick={onClose}
-                className="p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-              >
-                <X size={16} />
+            <div className="flex items-center justify-between gap-4 pl-6 pr-4 pt-5 pb-2">
+              <h2 id={titleId} className="text-[17px] font-semibold truncate">{title}</h2>
+              <button onClick={onClose} className="close-button" aria-label="Chiudi">
+                <X size={15} strokeWidth={2.5} />
               </button>
             </div>
-
-            {/* Content */}
-            <div className="p-6 max-h-[72vh] overflow-y-auto scrollbar-hidden">
+            <div className="px-6 pt-2 pb-6 max-h-[74vh] overflow-y-auto">
               {children}
             </div>
           </div>

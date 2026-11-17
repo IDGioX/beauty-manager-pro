@@ -10,7 +10,7 @@ import { updaterService, UpdateInfo, UpdateProgress, UpdateStatus } from '../ser
 import type { ConfigSmtp, SaveSmtpConfigInput } from '../types/comunicazione';
 import { useAuthStore } from '../stores/authStore';
 import { useThemeStore } from '../stores/themeStore';
-import { Database, Download, Upload, Trash2, Calendar, HardDrive, FolderOpen, Info, Building2, Key, UserCircle, Eye, EyeOff, Save, Mail, CheckCircle, AlertCircle, Loader2, Palette, Check, Sun, Moon, Monitor, RefreshCw, Rocket, Users } from 'lucide-react';
+import { Database, Download, Upload, Trash2, Calendar, HardDrive, FolderOpen, Info, Building2, Key, UserCircle, Eye, EyeOff, Save, Mail, CheckCircle, AlertCircle, Loader2, Palette, Check, RefreshCw, Rocket, Users } from 'lucide-react';
 import { LicenseInfo } from '../components/license/LicenseInfo';
 import { UserManagement } from '../components/settings/UserManagement';
 
@@ -33,7 +33,7 @@ export function Settings() {
   const { user, updateSettings } = useAuthStore();
 
   // Theme state
-  const { config: themeConfig, setTheme, getAvailablePalettes } = useThemeStore();
+  const { config: themeConfig, appliedMode, setTheme, getAvailablePalettes } = useThemeStore();
   const palettes = getAvailablePalettes();
   const [showPassword, setShowPassword] = useState(false);
   const [showKeyword, setShowKeyword] = useState(false);
@@ -94,7 +94,6 @@ export function Settings() {
 
   // Funzione per salvare la palette sia in localStorage che nel database
   const handlePaletteChange = (paletteId: string) => {
-    console.log('Palette clicked:', paletteId);
     // Aggiorna immediatamente l'UI (localStorage)
     setTheme({ paletteId });
 
@@ -106,7 +105,6 @@ export function Settings() {
 
   // Funzione per salvare la modalità tema (light/dark/auto)
   const handleThemeModeChange = (mode: 'light' | 'dark' | 'auto') => {
-    console.log('Theme mode clicked:', mode);
     setTheme({ mode });
     updateSettings({ theme_mode: mode }).catch((error) => {
       console.error('Errore salvataggio modalità tema:', error);
@@ -771,226 +769,139 @@ export function Settings() {
           )}
 
           {activeTab === 'aspetto' && (
-            <div className="space-y-6">
-              {/* Palette Colori */}
-              <div
-                className="rounded-2xl p-6 card-hover-lift"
-                style={{
-                  background: 'var(--card-bg)',
-                  border: '1px solid var(--glass-border)',
-                }}
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <div
-                    className="p-2 rounded-xl"
-                    style={{
-                      background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)',
-                    }}
-                  >
-                    <Palette className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                      Palette Colori
-                    </h2>
-                    <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-                      Scegli la combinazione di colori che preferisci
-                    </p>
-                  </div>
+            <div className="space-y-8 max-w-3xl">
+              <section aria-labelledby="aspetto-colore">
+                <div className="flex items-baseline justify-between mb-2 px-1">
+                  <h2 id="aspetto-colore" className="text-[15px] font-semibold">Colore del centro</h2>
+                  <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                    {palettes.find(p => p.id === themeConfig.paletteId)?.name}
+                  </span>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {palettes.map((palette) => {
-                    const isSelected = themeConfig.paletteId === palette.id;
-                    return (
-                      <button
-                        type="button"
-                        key={palette.id}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handlePaletteChange(palette.id);
-                        }}
-                        className="relative p-4 rounded-xl text-left transition-all duration-200 hover:scale-[1.02] cursor-pointer"
-                        style={{
-                          background: palette.cardBg,
-                          border: `3px solid ${isSelected ? palette.primary : palette.glassBorder}`,
-                          boxShadow: isSelected ? `0 0 0 3px ${palette.primary}40` : 'none',
-                        }}
-                      >
-                        {/* Contenitore interno con pointer-events none per assicurare che il click arrivi al button */}
-                        <div style={{ pointerEvents: 'none' }}>
-                          {/* Selected indicator */}
-                          {isSelected && (
-                            <div
-                              className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center"
-                              style={{ background: palette.primary }}
-                            >
-                              <Check className="w-4 h-4 text-white" />
-                            </div>
-                          )}
-
-                          {/* Color preview */}
-                          <div className="flex gap-1.5 mb-3">
-                            <div
-                              className="w-8 h-8 rounded-lg"
-                              style={{ background: palette.primary }}
-                              title="Colore primario"
-                            />
-                            <div
-                              className="w-8 h-8 rounded-lg"
-                              style={{ background: palette.secondary }}
-                              title="Colore secondario"
-                            />
-                            <div
-                              className="w-8 h-8 rounded-lg"
-                              style={{ background: palette.accent }}
-                              title="Colore accento"
-                            />
-                            <div
-                              className="w-8 h-8 rounded-lg border"
-                              style={{
-                                background: palette.bgBase,
-                                borderColor: palette.glassBorder,
-                              }}
-                              title="Sfondo"
-                            />
-                          </div>
-
-                          {/* Name and description */}
-                          <h3
-                            className="font-semibold mb-1"
-                            style={{ color: palette.textPrimary }}
-                          >
-                            {palette.name}
-                          </h3>
-                          <p
-                            className="text-sm"
-                            style={{ color: palette.textSecondary }}
-                          >
-                            {palette.description}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Modalita Tema */}
-              <div
-                className="rounded-2xl p-6 card-hover-lift"
-                style={{
-                  background: 'var(--card-bg)',
-                  border: '1px solid var(--glass-border)',
-                }}
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <div
-                    className="p-2 rounded-xl"
-                    style={{
-                      background: 'linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%)',
-                    }}
-                  >
-                    <Sun className="w-6 h-6 text-white" />
+                <div className="surface p-5">
+                  <div role="radiogroup" aria-label="Colore del centro" className="flex flex-wrap gap-3">
+                    {palettes.map((palette) => {
+                      const isSelected = themeConfig.paletteId === palette.id;
+                      return (
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          aria-label={palette.name}
+                          title={palette.name}
+                          key={palette.id}
+                          onClick={() => handlePaletteChange(palette.id)}
+                          className="w-9 h-9 rounded-full grid place-items-center"
+                          style={{
+                            background: appliedMode === 'dark' ? palette.dark : palette.light,
+                            boxShadow: isSelected
+                              ? `0 0 0 2px var(--card-bg), 0 0 0 4px ${appliedMode === 'dark' ? palette.dark : palette.light}`
+                              : 'inset 0 0 0 0.5px rgb(0 0 0 / 0.15)',
+                          }}
+                        >
+                          {isSelected && <Check className="w-4 h-4 text-white" strokeWidth={3} />}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div>
-                    <h2 className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                      Modalita Tema
-                    </h2>
-                    <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-                      Scegli tra tema chiaro, scuro o automatico
-                    </p>
-                  </div>
+                  <p className="text-sm mt-4" style={{ color: 'var(--color-text-muted)' }}>
+                    Colora i pulsanti principali, la voce di menu attiva e ciò che è in corso.
+                  </p>
                 </div>
+              </section>
 
-                <div className="flex flex-wrap gap-3">
-                  {[
-                    { id: 'light' as const, label: 'Chiaro', icon: Sun, desc: 'Tema luminoso' },
-                    { id: 'dark' as const, label: 'Scuro', icon: Moon, desc: 'Tema scuro' },
-                    { id: 'auto' as const, label: 'Automatico', icon: Monitor, desc: 'Segue il sistema' },
-                  ].map((mode) => {
-                    const Icon = mode.icon;
-                    const isSelected = themeConfig.mode === mode.id;
-                    return (
-                      <button
-                        type="button"
-                        key={mode.id}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleThemeModeChange(mode.id);
-                        }}
-                        className="flex items-center gap-3 px-5 py-3 rounded-xl transition-all duration-200 cursor-pointer"
-                        style={{
-                          background: isSelected
-                            ? 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)'
-                            : 'var(--card-hover)',
-                          border: `2px solid ${isSelected ? 'var(--color-primary)' : 'var(--glass-border)'}`,
-                          color: isSelected ? 'white' : 'var(--color-text-primary)',
-                          boxShadow: isSelected ? '0 0 0 3px var(--color-primary-light)' : 'none',
-                        }}
-                      >
-                        <div style={{ pointerEvents: 'none' }} className="flex items-center gap-3">
-                          <Icon className="w-5 h-5" />
-                          <div className="text-left">
-                            <p className="font-medium">{mode.label}</p>
-                            <p className={`text-xs ${isSelected ? 'opacity-80' : ''}`} style={{ color: isSelected ? 'inherit' : 'var(--color-text-muted)' }}>
-                              {mode.desc}
-                            </p>
+              <section aria-labelledby="aspetto-tema">
+                <h2 id="aspetto-tema" className="text-[15px] font-semibold mb-2 px-1">Aspetto</h2>
+                <div className="surface p-5">
+                  <div role="radiogroup" aria-label="Aspetto" className="grid grid-cols-3 gap-4">
+                    {[
+                      { id: 'light' as const, label: 'Chiaro' },
+                      { id: 'dark' as const, label: 'Scuro' },
+                      { id: 'auto' as const, label: 'Automatico' },
+                    ].map((mode) => {
+                      const isSelected = themeConfig.mode === mode.id;
+                      const pane = (dark: boolean) => (
+                        <div className="flex-1 flex" style={{ background: dark ? '#1C1C1E' : '#F2F2F7' }}>
+                          <div className="w-[30%] m-1 rounded" style={{ background: dark ? 'rgb(60 60 64 / 0.9)' : 'rgb(255 255 255 / 0.8)' }} />
+                          <div className="flex-1 my-1 mr-1 rounded p-1.5 space-y-1" style={{ background: dark ? '#2C2C2E' : '#FFFFFF' }}>
+                            <div className="h-1.5 w-2/3 rounded-full" style={{ background: 'var(--color-primary)' }} />
+                            <div className="h-1.5 w-full rounded-full" style={{ background: dark ? '#48484A' : '#E5E5EA' }} />
+                            <div className="h-1.5 w-4/5 rounded-full" style={{ background: dark ? '#48484A' : '#E5E5EA' }} />
                           </div>
                         </div>
-                      </button>
-                    );
-                  })}
+                      );
+                      return (
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          key={mode.id}
+                          onClick={() => handleThemeModeChange(mode.id)}
+                          className="flex flex-col items-center gap-2 rounded-xl"
+                        >
+                          <div
+                            className="w-full aspect-[16/10] rounded-xl overflow-hidden flex"
+                            style={{
+                              boxShadow: isSelected
+                                ? '0 0 0 3px var(--color-primary)'
+                                : '0 0 0 0.5px var(--glass-border), 0 1px 3px rgb(0 0 0 / 0.08)',
+                            }}
+                          >
+                            {mode.id === 'auto' ? <>{pane(false)}{pane(true)}</> : pane(mode.id === 'dark')}
+                          </div>
+                          <span className={`text-sm ${isSelected ? 'font-semibold' : ''}`}>{mode.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              </section>
 
-              {/* Anteprima Colori Attuali */}
-              <div
-                className="rounded-2xl p-6 card-hover-lift"
-                style={{
-                  background: 'var(--card-bg)',
-                  border: '1px solid var(--glass-border)',
-                }}
-              >
-                <h3 className="font-semibold mb-4" style={{ color: 'var(--color-text-primary)' }}>
-                  Anteprima Colori Attuali
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div>
+              <section aria-labelledby="aspetto-vetro">
+                <h2 id="aspetto-vetro" className="text-[15px] font-semibold mb-2 px-1">Vetro</h2>
+                <div className="surface p-5">
+                  <div className="flex items-center gap-5">
+                    {/* Anteprima dal vivo: una capsula di vetro sopra un po' di contenuto */}
                     <div
-                      className="h-16 rounded-xl mb-2"
-                      style={{ background: 'var(--color-primary)' }}
-                    />
-                    <p className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>Primario</p>
+                      aria-hidden
+                      className="relative w-40 h-20 rounded-xl overflow-hidden shrink-0"
+                      style={{ background: 'var(--bg-base)' }}
+                    >
+                      <div className="absolute inset-0 p-2 space-y-1.5">
+                        <div className="h-3 w-24 rounded-full" style={{ background: 'var(--color-primary)' }} />
+                        <div className="h-3 w-32 rounded-full" style={{ background: 'var(--color-text-muted)', opacity: 0.5 }} />
+                        <div className="h-3 w-20 rounded-full" style={{ background: 'var(--color-success)' }} />
+                        <div className="h-3 w-28 rounded-full" style={{ background: 'var(--color-text-muted)', opacity: 0.5 }} />
+                      </div>
+                      <div className="glass absolute left-6 right-3 top-5 h-9 rounded-full grid place-items-center text-xs font-semibold">
+                        Vetro
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <label htmlFor="glass-clarity" className="block text-sm font-medium mb-2">Trasparenza</label>
+                      <input
+                        id="glass-clarity"
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={themeConfig.glassClarity}
+                        onChange={(e) => setTheme({ glassClarity: Number(e.target.value) })}
+                        aria-valuetext={themeConfig.glassClarity === 0 ? 'Opaco' : `${Math.round(themeConfig.glassClarity * 100)}%`}
+                        className="w-full"
+                      />
+                      <div className="flex justify-between text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
+                        <span>Opaco</span>
+                        <span>Trasparente</span>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <div
-                      className="h-16 rounded-xl mb-2"
-                      style={{ background: 'var(--color-secondary)' }}
-                    />
-                    <p className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>Secondario</p>
-                  </div>
-                  <div>
-                    <div
-                      className="h-16 rounded-xl mb-2"
-                      style={{ background: 'var(--color-accent)' }}
-                    />
-                    <p className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>Accento</p>
-                  </div>
-                  <div>
-                    <div
-                      className="h-16 rounded-xl mb-2 border"
-                      style={{
-                        background: 'var(--bg-base)',
-                        borderColor: 'var(--glass-border)',
-                      }}
-                    />
-                    <p className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>Sfondo</p>
-                  </div>
+                  <p className="text-sm mt-4" style={{ color: 'var(--color-text-muted)' }}>
+                    {window.matchMedia('(prefers-reduced-transparency: reduce)').matches
+                      ? 'Il sistema chiede di ridurre la trasparenza: il vetro resta opaco.'
+                      : 'Vale per menu, barre e finestre. Su un computer lento, più opaco è anche più veloce.'}
+                  </p>
                 </div>
-              </div>
+              </section>
             </div>
           )}
 

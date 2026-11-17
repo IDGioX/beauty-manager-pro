@@ -159,23 +159,23 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     return ReactDOM.createPortal(
       <div
         ref={dropdownRef}
-        className="fixed rounded-xl shadow-2xl overflow-hidden"
+        className="glass-thick fixed rounded-2xl overflow-hidden animate-glass-in"
         style={{
           top: dropdownPos.top,
           left: dropdownPos.left,
           width: dropdownPos.width,
           zIndex: 150,
-          background: 'var(--bg-base, #fff)',
-          border: '2px solid var(--color-primary, #6366f1)',
+          transformOrigin: 'top center',
         }}
       >
         {/* Search Input */}
-        <div className="p-3" style={{ borderBottom: '1px solid var(--glass-border)' }}>
+        <div className="p-2">
           <div className="relative">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 transform -translate-y-1/2"
+              className="absolute left-3 top-1/2 -translate-y-1/2"
               style={{ color: 'var(--color-text-muted)' }}
+              aria-hidden
             />
             <input
               ref={inputRef}
@@ -184,19 +184,15 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleInputKeyDown}
               onClick={(e) => e.stopPropagation()}
-              placeholder="Cerca..."
-              className="w-full pl-9 pr-3 py-2 rounded-lg text-sm focus:outline-none focus:ring-2"
-              style={{
-                background: 'var(--input-bg, var(--glass-border))',
-                border: '1px solid var(--glass-border)',
-                color: 'var(--color-text-primary)',
-              }}
+              placeholder="Cerca"
+              aria-label="Cerca nell'elenco"
+              className="field pl-9"
             />
           </div>
         </div>
 
         {/* Options List */}
-        <div className="max-h-60 overflow-y-auto scrollbar-hidden">
+        <div role="listbox" className="max-h-64 overflow-y-auto px-1.5 pb-1.5">
           {filteredOptions.length === 0 ? (
             <div className="px-4 py-6 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
               Nessun risultato trovato
@@ -205,14 +201,16 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             filteredOptions.map((option, index) => (
               <div
                 key={option.value}
+                role="option"
+                aria-selected={option.value === value}
                 onClick={() => handleSelect(option.value)}
-                className="px-4 py-2.5 cursor-pointer transition-colors"
+                className="px-3 py-2 rounded-lg cursor-pointer"
                 style={{
                   background:
-                    option.value === value
-                      ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)'
-                      : index === highlightedIndex
-                      ? 'var(--glass-border)'
+                    index === highlightedIndex
+                      ? 'var(--fill-1)'
+                      : option.value === value
+                      ? 'var(--fill-2)'
                       : 'transparent',
                   color:
                     option.value === value
@@ -244,41 +242,36 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>
+        <label className="field-label">
           {label}
-          {required && <span className="ml-1" style={{ color: 'rgb(239, 68, 68)' }}>*</span>}
+          {required && <span className="ml-0.5" style={{ color: 'var(--color-danger)' }} aria-hidden>*</span>}
         </label>
       )}
 
       <div className="relative" ref={triggerRef}>
         {/* Trigger */}
         <div
+          role="combobox"
+          tabIndex={disabled ? -1 : 0}
+          aria-expanded={isOpen}
+          aria-disabled={disabled || undefined}
+          aria-invalid={error ? true : undefined}
+          aria-label={label}
           onClick={handleToggle}
-          className={`
-            relative w-full ${icon ? 'pl-10' : 'pl-4'} ${value && !disabled ? 'pr-20' : 'pr-10'} py-2.5
-            rounded-xl cursor-pointer
-            transition-all duration-200
-            ${disabled ? 'cursor-not-allowed opacity-60' : ''}
-          `}
-          style={{
-            background: 'var(--input-bg, var(--card-bg))',
-            border: error
-              ? '2px solid rgb(239, 68, 68)'
-              : isOpen
-              ? '2px solid var(--color-primary)'
-              : '2px solid var(--glass-border)',
-            color: 'var(--color-text-primary)',
+          onKeyDown={(e) => {
+            if (!isOpen && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) { e.preventDefault(); handleToggle(); }
           }}
+          className={`field relative flex items-center ${icon ? 'pl-9' : ''} ${value && !disabled ? 'pr-16' : 'pr-9'} ${isOpen ? 'is-open' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
         >
           {/* Icon */}
           {icon && (
-            <div className="absolute left-3.5 top-1/2 transform -translate-y-1/2 pointer-events-none" style={{ color: 'var(--color-text-muted)' }}>
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--color-text-muted)' }}>
               {icon}
             </div>
           )}
 
           {/* Selected value or placeholder */}
-          <div className="pr-1 min-w-0">
+          <div className="pr-1 min-w-0 flex-1">
             {selectedOption ? (
               <div className="flex items-baseline gap-2 min-w-0">
                 <span className="font-medium truncate flex-shrink-0" style={{ color: 'var(--color-text-primary)' }}>
@@ -300,20 +293,18 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             <button
               type="button"
               onClick={handleClear}
-              className="absolute right-9 top-1/2 transform -translate-y-1/2 p-1 rounded transition-colors"
-              style={{ color: 'var(--color-text-muted)' }}
-              onMouseEnter={e => { e.currentTarget.style.color = 'var(--color-text-primary)'; e.currentTarget.style.background = 'var(--glass-border)'; }}
-              onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-text-muted)'; e.currentTarget.style.background = 'transparent'; }}
+              aria-label="Svuota la scelta"
+              className="icon-button absolute right-8 top-1/2 -translate-y-1/2 w-6 h-6"
             >
               <X size={14} />
             </button>
           )}
 
           {/* Chevron */}
-          <div className="absolute right-3.5 top-1/2 transform -translate-y-1/2 pointer-events-none">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
             <ChevronDown
               size={16}
-              className={`transition-transform duration-200 ${isOpen ? 'transform rotate-180' : ''}`}
+              className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
               style={{ color: 'var(--color-text-muted)' }}
             />
           </div>
@@ -325,7 +316,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
       {/* Error Message */}
       {error && (
-        <p className="mt-1.5 text-xs font-medium flex items-center gap-1" style={{ color: 'rgb(239, 68, 68)' }}>
+        <p className="field-error">
           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
             <path
               fillRule="evenodd"
@@ -339,7 +330,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
       {/* Helper Text */}
       {helperText && !error && (
-        <p className="mt-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>{helperText}</p>
+        <p className="field-help">{helperText}</p>
       )}
     </div>
   );

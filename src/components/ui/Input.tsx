@@ -1,4 +1,5 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
+import { AlertCircle } from 'lucide-react';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -7,43 +8,25 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, className = '', ...props }, ref) => {
+  ({ label, error, helperText, className = '', id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     return (
       <div className="w-full">
-        {label && (
-          <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>
-            {label}
-          </label>
-        )}
+        {label && <label htmlFor={inputId} className="field-label">{label}</label>}
         <input
           ref={ref}
-          className={`w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
-          style={{
-            background: 'var(--input-bg, var(--card-bg))',
-            border: `1.5px solid ${error ? 'var(--color-danger)' : 'var(--glass-border)'}`,
-            color: 'var(--color-text-primary)',
-            boxShadow: error ? '0 0 0 2px color-mix(in srgb, var(--color-danger) 15%, transparent)' : 'none',
-          }}
-          onFocus={e => {
-            if (!error) {
-              e.currentTarget.style.borderColor = 'var(--color-primary)';
-              e.currentTarget.style.boxShadow = '0 0 0 2px color-mix(in srgb, var(--color-primary) 15%, transparent)';
-            }
-          }}
-          onBlur={e => {
-            if (!error) {
-              e.currentTarget.style.borderColor = 'var(--glass-border)';
-              e.currentTarget.style.boxShadow = 'none';
-            }
-          }}
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || helperText ? `${inputId}-desc` : undefined}
+          className={`field ${className}`}
           {...props}
         />
-        {error && (
-          <p className="mt-1 text-xs font-medium" style={{ color: 'var(--color-danger)' }}>{error}</p>
-        )}
-        {helperText && !error && (
-          <p className="mt-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>{helperText}</p>
-        )}
+        {error ? (
+          <p id={`${inputId}-desc`} className="field-error"><AlertCircle size={13} aria-hidden />{error}</p>
+        ) : helperText ? (
+          <p id={`${inputId}-desc`} className="field-help">{helperText}</p>
+        ) : null}
       </div>
     );
   }
