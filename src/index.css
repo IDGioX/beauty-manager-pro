@@ -27,6 +27,7 @@
 
   /* Superfici */
   --bg-base: #F2F2F7;          /* finestra */
+  --canvas-rgb: 242 242 247;
   --bg-secondary: #E9E9EE;     /* incavo, intestazioni di tabella */
   --bg-tertiary: #E1E1E6;
   --card-bg: #FFFFFF;          /* contenuti: sempre opachi */
@@ -102,6 +103,7 @@
   --color-primary-light: color-mix(in srgb, var(--color-primary) 60%, white);
 
   --bg-base: #111113;
+  --canvas-rgb: 17 17 19;
   --bg-secondary: #232326;
   --bg-tertiary: #2C2C2E;
   --card-bg: #1C1C1E;
@@ -287,6 +289,20 @@ html, body {
   @media (prefers-reduced-transparency: reduce) {
     .glass, .glass-thick, .glass-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
+
+  /* ═══ Vetro vero su macOS: dietro la finestra c'è la scrivania sfocata dal sistema ═══ */
+  .vibrancy, .vibrancy body, .vibrancy #root { background: transparent; }
+  .vibrancy .app-shell {
+    /* Il fondo resta velato: lo sfondo traspare in modo uniforme, i contenuti stanno su superfici opache */
+    background: rgb(var(--canvas-rgb) / calc(1 - var(--glass-clarity) * 0.55));
+  }
+  /* Il menu è più trasparente del fondo: si legge come una lastra di vetro */
+  .vibrancy .sidebar {
+    background-color: rgb(var(--glass-fill) / calc(1 - var(--glass-clarity) * 0.85));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .vibrancy[data-glass="off"] .app-shell { background: var(--bg-base); }
 
   /* ═══ Guscio ═══ */
   /* Un solo fondo statico, appena tinto dal colore del centro: dà al vetro qualcosa da mostrare */
