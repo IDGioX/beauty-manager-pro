@@ -21,6 +21,7 @@ import { aziendaService } from '../../services/azienda';
 interface SidebarProps {
   currentPage: string;
   onNavigate: (page: string) => void;
+  onHide: () => void;
 }
 
 type MenuItem = { id: string; label: string; icon: React.ElementType };
@@ -66,23 +67,12 @@ const menuSections: MenuSection[] = [
 
 const ROLE_LABEL: Record<string, string> = { admin: 'Amministratore', operatrice: 'Operatrice', reception: 'Reception' };
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHide }) => {
   const { config } = useThemeStore();
   const { user, logout } = useAuthStore();
   const [nomeCentro, setNomeCentro] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  const [collapsed, setCollapsed] = useState(() => {
-    try { return localStorage.getItem('bmp_sidebar_collapsed') === 'true'; } catch { return false; }
-  });
-
-  const toggleCollapse = () => {
-    const next = !collapsed;
-    setCollapsed(next);
-    try { localStorage.setItem('bmp_sidebar_collapsed', String(next)); } catch {}
-    // FullCalendar ricalcola le colonne solo su resize
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 260);
-  };
 
   useEffect(() => {
     aziendaService.getAzienda().then(a => setNomeCentro(a.nome_centro || '')).catch(() => {});
@@ -110,12 +100,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
         key={item.id}
         onClick={() => onNavigate(item.id)}
         aria-current={isActive ? 'page' : undefined}
-        aria-label={collapsed ? item.label : undefined}
-        title={collapsed ? item.label : undefined}
-        className={`sidebar-item ${isActive ? 'is-active' : ''} ${collapsed ? 'justify-center' : ''}`}
+        className={`sidebar-item ${isActive ? 'is-active' : ''}`}
       >
         <Icon size={18} strokeWidth={isActive ? 2.25 : 1.9} className="shrink-0" style={{ color: 'var(--color-primary)' }} />
-        {!collapsed && <span className="truncate">{item.label}</span>}
+        <span className="truncate">{item.label}</span>
       </button>
     );
   };
@@ -123,23 +111,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
   return (
     <nav
       aria-label="Menu principale"
-      className={`glass-bar sidebar relative z-30 flex flex-col h-screen shrink-0 ${collapsed ? 'is-collapsed w-[76px]' : 'w-[244px]'}`}
+      className="glass-bar sidebar relative z-30 flex flex-col h-screen w-[244px] shrink-0"
     >
       {/* Riga dei controlli finestra: su macOS ospita i semafori */}
-      <div data-tauri-drag-region className={`sidebar-titlebar flex items-center ${collapsed ? 'justify-center' : 'justify-end'} px-3`}>
-        <button
-          onClick={toggleCollapse}
-          className="icon-button"
-          aria-label={collapsed ? 'Espandi il menu' : 'Comprimi il menu'}
-          title={collapsed ? 'Espandi il menu' : 'Comprimi il menu'}
-        >
+      <div data-tauri-drag-region className="sidebar-titlebar flex items-center justify-end px-3">
+        <button onClick={onHide} className="icon-button" aria-label="Nascondi il menu" title="Nascondi il menu (⌃⌘S)">
           <PanelLeft size={18} />
         </button>
       </div>
 
       {/* Marchio del centro */}
-      {!collapsed && (
-        <div className="px-5 pt-1 pb-4">
+      <div className="px-5 pt-1 pb-4">
           {config.customLogo ? (
             <img src={config.customLogo} alt={nomeCentro || 'Logo del centro'} className="h-10 w-auto max-w-full object-contain" style={{ outline: 'none' }} />
           ) : (
@@ -150,19 +132,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
               <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Beauty Manager Pro</p>
             </div>
           )}
-        </div>
-      )}
+      </div>
 
-      <div className={`flex-1 overflow-y-auto ${collapsed ? 'px-3' : 'px-3'} pb-3`}>
+      <div className="flex-1 overflow-y-auto px-3 pb-3">
         {menuSections.map((section, sIdx) => (
           <div key={section.section} className={sIdx > 0 ? 'mt-4' : ''}>
-            {collapsed ? (
-              sIdx > 0 && <div className="mx-3 mb-3 h-px" style={{ background: 'var(--glass-border)' }} />
-            ) : (
-              <p className="px-3 mb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
-                {section.section}
-              </p>
-            )}
+            <p className="px-3 mb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+              {section.section}
+            </p>
             <div className="space-y-0.5">{section.items.map(navItem)}</div>
           </div>
         ))}
@@ -177,9 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
               onClick={() => setShowUserMenu(v => !v)}
               aria-haspopup="menu"
               aria-expanded={showUserMenu}
-              aria-label={collapsed ? `${user.nome} ${user.cognome}` : undefined}
-              title={collapsed ? `${user.nome} ${user.cognome}` : undefined}
-              className={`sidebar-item h-auto py-1.5 ${collapsed ? 'justify-center' : ''}`}
+              className="sidebar-item h-auto py-1.5"
             >
               <span
                 className="w-7 h-7 rounded-full grid place-items-center text-xs font-semibold shrink-0 overflow-hidden"
@@ -191,20 +166,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate }) => 
                   user.nome?.charAt(0).toUpperCase()
                 )}
               </span>
-              {!collapsed && (
-                <span className="flex-1 min-w-0 text-left">
-                  <span className="block text-sm font-medium truncate">{user.nome} {user.cognome}</span>
-                  <span className="block text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
-                    {ROLE_LABEL[user.role] ?? user.role}
-                  </span>
+              <span className="flex-1 min-w-0 text-left">
+                <span className="block text-sm font-medium truncate">{user.nome} {user.cognome}</span>
+                <span className="block text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
+                  {ROLE_LABEL[user.role] ?? user.role}
                 </span>
-              )}
+              </span>
             </button>
 
             {showUserMenu && (
               <div
                 role="menu"
-                className={`glass absolute bottom-full mb-2 rounded-xl p-1 animate-glass-in ${collapsed ? 'left-0 w-52' : 'left-0 right-0'}`}
+                className="glass absolute bottom-full mb-2 left-0 right-0 rounded-xl p-1 animate-glass-in"
                 style={{ transformOrigin: 'bottom left' }}
               >
                 <button

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Plus, Search, Edit2, Trash2, Phone, UserX, UserCheck, MessageCircle, Users, Mail, Shield, ArrowLeft, X, Scissors, Cake, Star, AlertTriangle, Sparkles, ChevronRight, Heart, MoreHorizontal, Loader2, Package } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Phone, UserX, UserCheck, MessageCircle, Users, Mail, Shield, ArrowLeft, X, Scissors, Cake, Star, AlertTriangle, Sparkles, Heart, MoreHorizontal, Loader2, Package } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
@@ -16,6 +16,8 @@ import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { BarChart, Bar, XAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { usePageAction } from '../utils/pageAction';
+import { EmptyDetail } from '../components/ui/EmptyDetail';
+import { Segmented } from '../components/ui/Segmented';
 
 interface ToastState { message: string; type: 'success' | 'error'; }
 interface ClientiProps { openClienteId?: string | null; onClienteOpened?: () => void; onGoBack?: () => void; }
@@ -268,59 +270,51 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
   return (
     <>
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
-      <div className="flex flex-1 min-h-0">
+      <div className="surface overflow-hidden flex flex-1 min-h-0">
         {/* ═══════════════ LEFT: CLIENT LIST ═══════════════ */}
-        <div className={`flex flex-col min-w-0 master-panel ${selectedCliente ? 'w-[420px] shrink-0' : 'flex-1'}`}>
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2 px-5 py-3">
-            <div className="flex items-center gap-2 min-w-0">
-              {onGoBack && (
+        <div className={`flex flex-col min-w-0 master-panel w-[320px] shrink-0`}>
+          {/* Intestazione dell'elenco: conteggio, nuova, ricerca, filtro */}
+          <div className="px-4 pt-3 pb-2 space-y-2.5 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              {onGoBack ? (
                 <button onClick={onGoBack} className="glass back-capsule" title="Torna all'appuntamento">
                   <ArrowLeft size={14} /><span>Appuntamento</span>
                 </button>
+              ) : (
+                <span className="text-sm tabular" style={{ color: 'var(--color-text-muted)' }}>
+                  {filteredClienti.length} client{filteredClienti.length === 1 ? 'e' : 'i'}
+                </span>
               )}
-              
+              <Button onClick={openCreateModal} size="sm">
+                <Plus size={15} aria-hidden />Nuova
+              </Button>
             </div>
-            <Button onClick={openCreateModal} variant="primary" size="sm" className="shrink-0 whitespace-nowrap">
-              <Plus size={15} className="mr-1" />Nuovo
-            </Button>
-          </div>
-
-          {/* Search + Segments inline */}
-          <div className="px-5 pb-2 flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={14} style={{ color: 'var(--color-text-muted)' }} />
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2" size={14} style={{ color: 'var(--color-text-muted)' }} aria-hidden />
               <input
                 ref={searchRef}
-                type="text"
-                placeholder="Cerca cliente..."
+                type="search"
+                aria-label="Cerca tra i clienti"
+                placeholder="Cerca"
                 value={searchTerm}
                 onChange={e => handleSearchChange(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded-lg text-xs"
-                style={{ background: 'var(--glass-border)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
+                className="w-full h-8 pl-8 pr-7 rounded-[9px] text-sm"
+                style={{ background: 'var(--fill-2)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
               />
               {searchTerm && (
-                <button onClick={() => { setSearchTerm(''); searchRef.current?.focus(); }} className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-md" style={{ color: 'var(--color-text-muted)' }}>
+                <button onClick={() => { setSearchTerm(''); searchRef.current?.focus(); }} className="icon-button absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6" aria-label="Svuota la ricerca">
                   <X size={12} />
                 </button>
               )}
             </div>
-            <div className="flex gap-1 shrink-0">
-              {segments.map(seg => (
-                <button
-                  key={seg.key}
-                  onClick={() => setSegment(seg.key)}
-                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-ui"
-                  style={{
-                    background: segment === seg.key ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent',
-                    color: segment === seg.key ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                  }}
-                >
-                  {seg.icon}
-                  {seg.label} {seg.count}
-                </button>
-              ))}
-            </div>
+            <Segmented
+              size="sm"
+              label="Filtra i clienti"
+              className="w-full [&>*]:flex-1 [&>*]:justify-center"
+              value={segment}
+              onChange={setSegment}
+              options={segments.map(seg => ({ value: seg.key, label: seg.label, title: `${seg.label}: ${seg.count}` }))}
+            />
           </div>
 
           {/* Client List */}
@@ -345,23 +339,30 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
                 </p>
               </div>
             ) : (
-              <div className={selectedCliente ? 'space-y-1 pb-4' : 'grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2 pb-4'}>
-                {filteredClienti.map(cliente => {
+              <div className="pb-4">
+                {filteredClienti.map((cliente, i) => {
                   const ac = getAvatarColor(cliente.cognome + cliente.nome);
                   const isSelected = selectedCliente?.id === cliente.id;
                   const bdDays = daysUntilBirthday(cliente.data_nascita);
                   const isNewC = isNewClient(cliente.created_at);
+                  const lettera = (cliente.cognome || cliente.nome).charAt(0).toUpperCase();
+                  const nuovaLettera = i === 0 || lettera !== (filteredClienti[i - 1].cognome || filteredClienti[i - 1].nome).charAt(0).toUpperCase();
 
                   return (
+                    <React.Fragment key={cliente.id}>
+                    {nuovaLettera && (
+                      <p className="sticky top-0 z-[1] px-3 pt-2.5 pb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', background: 'var(--card-bg)' }}>{lettera}</p>
+                    )}
                     <button
                       key={cliente.id}
                       onClick={() => { setSelectedCliente(cliente); setDetailTab('panoramica'); setIsEditing(false); }}
-                      className={`w-full flex items-center gap-3 p-3 rounded-xl text-left group list-card ${isSelected ? 'list-card-selected' : ''}`}
+                      aria-current={isSelected || undefined}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-[10px] text-left group list-card ${isSelected ? 'list-card-selected' : ''}`}
                       style={{ opacity: cliente.attivo ? 1 : 0.5 }}
                     >
                       {/* Avatar */}
                       <div className="relative shrink-0">
-                        <div className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: ac.bg, color: ac.text }}>
+                        <div className="w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-semibold" style={{ background: ac.bg, color: ac.text }}>
                           {cliente.nome.charAt(0)}{cliente.cognome.charAt(0)}
                         </div>
                         {/* Birthday indicator */}
@@ -402,25 +403,21 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
                             <MessageCircle size={11} style={{ color: '#25D366' }} />
                           </span>
                         )}
-                        <ChevronRight size={14} className="opacity-0 group-hover:opacity-50 transition-opacity" style={{ color: 'var(--color-text-muted)' }} />
                       </div>
                     </button>
+                    </React.Fragment>
                   );
                 })}
-              </div>
-            )}
-            {/* Footer count */}
-            {filteredClienti.length > 0 && (
-              <div className="px-3 py-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                {filteredClienti.length} client{filteredClienti.length === 1 ? 'e' : 'i'}
               </div>
             )}
           </div>
         </div>
 
+        {!selectedCliente && <EmptyDetail icon={Users} title="Scegli una cliente" text="Qui compaiono la scheda, lo storico degli appuntamenti e i pacchetti." />}
+
         {/* ═══════════════ RIGHT: DETAIL PANEL ═══════════════ */}
         {selectedCliente && (
-          <div className="flex-1 min-w-[400px] min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
             <ClientDetailPanel
               cliente={selectedCliente}
               profile={profile}

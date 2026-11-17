@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   Package, TrendingUp, TrendingDown, History, AlertTriangle, X,
   Search, Plus, Edit2, Trash2, Clock, Eye, EyeOff, Settings, Filter,
-  Euro, MoreHorizontal, Save, ChevronsUpDown, ChevronRight
+  Euro, MoreHorizontal, Save
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -23,6 +23,7 @@ import { CaricoTab } from '../components/magazzino/CaricoTab';
 import { ScaricoTab } from '../components/magazzino/ScaricoTab';
 import { MovimentiTab } from '../components/magazzino/MovimentiTab';
 import { usePageAction } from '../utils/pageAction';
+import { EmptyDetail } from '../components/ui/EmptyDetail';
 
 type TabType = 'articoli' | 'carico' | 'scarico' | 'movimenti';
 interface ToastState { message: string; type: 'success' | 'error'; }
@@ -384,19 +385,6 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
   const [showInattivi, setShowInattivi] = useState(false);
   const [filterSottoScorta, setFilterSottoScorta] = useState(false);
   const [filterInScadenza, setFilterInScadenza] = useState(false);
-  const COLLAPSED_KEY = 'bmp_magazzino_collapsed';
-  const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(() => {
-    try { const s = localStorage.getItem(COLLAPSED_KEY); return s ? new Set(JSON.parse(s)) : new Set(); } catch { return new Set(); }
-  });
-  const updateCollapsed = (next: Set<string>) => {
-    setCollapsedCategories(next);
-    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next])); } catch {}
-  };
-  const toggleCategory = (catId: string) => {
-    const next = new Set(collapsedCategories);
-    if (next.has(catId)) next.delete(catId); else next.add(catId);
-    updateCollapsed(next);
-  };
   const [selectedProdotto, setSelectedProdotto] = useState<Prodotto | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -491,24 +479,24 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
       {/* ═══════════════ TAB CONTENT ═══════════════ */}
       <div className="flex-1 min-h-0">
         {activeTab === 'articoli' && (
-          <div className="flex h-full">
+          <div className="surface overflow-hidden flex h-full">
             {/* ═══════════════ LEFT: PRODUCT LIST ═══════════════ */}
-            <div className={`flex flex-col min-w-0 master-panel ${selectedProdotto ? 'w-[420px] shrink-0' : 'flex-1'}`}>
+            <div className={`flex flex-col min-w-0 master-panel w-[320px] shrink-0`}>
               {/* Header */}
-              <div className="flex items-center justify-between gap-2 px-5 py-3 shrink-0">
+              <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2.5 shrink-0">
                 <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                   {prodotti.length} prodott{prodotti.length === 1 ? 'o' : 'i'} · {sottoScortaCount > 0 && <span style={{ color: '#ef4444' }}>{sottoScortaCount} sotto scorta</span>}
                   {inScadenzaCount > 0 && <span style={{ color: '#f59e0b' }}> · {inScadenzaCount} in scadenza</span>}
                 </span>
-                <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap"><Plus size={15} className="mr-1" />Nuovo</Button>
+                <Button variant="primary" size="sm" onClick={() => setIsModalOpen(true)} className="shrink-0 whitespace-nowrap"><Plus size={15} aria-hidden />Nuovo</Button>
               </div>
 
               {/* Search */}
-              <div className="px-5 pb-3">
+              <div className="px-4 pb-2.5">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--color-text-muted)' }} />
-                  <input type="text" placeholder="Cerca prodotto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl text-sm" style={{ background: 'var(--glass-border)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }} />
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2" size={14} aria-hidden style={{ color: 'var(--color-text-muted)' }} />
+                  <input type="text" placeholder="Cerca" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+                    className="w-full h-8 pl-8 pr-7 rounded-[9px] text-sm" style={{ background: 'var(--fill-2)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }} />
                 </div>
               </div>
 
@@ -573,19 +561,6 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                       </>
                     )}
                   </div>
-                  <button
-                    onClick={() => {
-                      const grouped = new Map<string, string>();
-                      for (const p of prodotti) grouped.set(p.categoria_id || '_none', '');
-                      const allCatIds = [...grouped.keys()];
-                      const allCollapsed = allCatIds.every(id => collapsedCategories.has(id));
-                      updateCollapsed(allCollapsed ? new Set() : new Set(allCatIds));
-                    }}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                    style={{ color: 'var(--color-text-muted)', background: 'var(--glass-border)' }}
-                  >
-                    <ChevronsUpDown size={11} />Comprimi
-                  </button>
               </div>
 
               {/* Product list */}
@@ -666,20 +641,14 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                   ) : (
                     <div className="space-y-2">
                       {groups.map(([catId, group]) => {
-                        const isCollapsed = collapsedCategories.has(catId);
                         return (
                         <div key={catId}>
-                          <button
-                            onClick={() => toggleCategory(catId)}
-                            aria-expanded={!isCollapsed}
-                            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-[var(--fill-2)] transition-colors"
-                          >
-                            <ChevronRight size={13} style={{ color: 'var(--color-text-muted)', transform: isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 150ms', flexShrink: 0 }} />
-                            <span className="text-[13px] font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{group.nome}</span>
-                            <span className="text-xs tabular" style={{ color: 'var(--color-text-muted)' }}>{group.prodotti.length}</span>
-                          </button>
-                          {!isCollapsed && (
-                          <div className="surface mt-1 p-1 space-y-0.5">
+                          <p className="sticky top-0 z-[1] flex items-center px-3 pt-2.5 pb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', background: 'var(--card-bg)' }}>
+                            <span className="flex-1">{group.nome}</span>
+                            <span className="tabular">{group.prodotti.length}</span>
+                          </p>
+                          {(
+                          <div className="mt-0.5 space-y-0.5">
                             {group.prodotti.map(renderProdotto)}
                           </div>
                           )}
@@ -700,6 +669,8 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                 </div>
               )}
             </div>
+
+            {!selectedProdotto && <EmptyDetail icon={Package} title="Scegli un articolo" text="Qui compaiono giacenza, scorta minima, prezzi e movimenti." />}
 
             {/* ═══════════════ RIGHT: DETAIL PANEL ═══════════════ */}
             {selectedProdotto && (

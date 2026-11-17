@@ -29,6 +29,7 @@ import { toast as notify } from '../stores/toastStore';
 import type { Cliente } from '../types/cliente';
 import type { Trattamento } from '../types/trattamento';
 import { usePageAction } from '../utils/pageAction';
+import { EmptyDetail } from '../components/ui/EmptyDetail';
 
 // ============================================
 // HELPERS
@@ -439,12 +440,12 @@ export const Pacchetti: React.FC<{
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       <ConfirmDialog {...confirmState} onCancel={handleCancel} />
 
-      <div className="flex flex-1 min-h-0">
+      <div className="surface overflow-hidden flex flex-1 min-h-0">
         {/* ═══════════════ LEFT PANEL ═══════════════ */}
-        <div className={`flex flex-col min-w-0 master-panel ${hasDetailOpen ? 'w-[420px] shrink-0' : 'flex-1'}`}>
+        <div className={`flex flex-col min-w-0 master-panel w-[320px] shrink-0`}>
 
           {/* Header compatto */}
-          <div className="flex items-center justify-between gap-2 px-5 py-3">
+          <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2.5">
             <div className="flex items-center gap-2 min-w-0">
               {onGoBack && (
                 <button onClick={onGoBack} className="glass back-capsule" title="Torna all'appuntamento">
@@ -459,13 +460,13 @@ export const Pacchetti: React.FC<{
                 : openAssegna(selectedCliente ? { clienteId: selectedCliente.id } : undefined)
               }
               variant="primary" size="sm" className="shrink-0 whitespace-nowrap">
-              <Plus size={15} className="mr-1" />{viewMode === 'catalogo' ? 'Nuovo' : 'Assegna'}
+              <Plus size={15} aria-hidden />{viewMode === 'catalogo' ? 'Nuovo' : 'Assegna'}
             </Button>
           </div>
 
           {/* Tab Bar */}
-          <div className="px-5 pb-2">
-            <div role="radiogroup" className="segmented self-start">
+          <div className="px-4 pb-2">
+            <div role="radiogroup" className="segmented w-full [&>*]:flex-1 [&>*]:justify-center">
               <button
                 onClick={() => switchView('catalogo')}
                 className="segmented-item" role="radio" aria-checked={viewMode === 'catalogo'}
@@ -486,15 +487,15 @@ export const Pacchetti: React.FC<{
           </div>
 
           {/* Search + Sub-filters inline */}
-          <div className="px-5 pb-2 flex items-center gap-2">
+          <div className="px-4 pb-2 flex flex-col gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={14} style={{ color: 'var(--color-text-muted)' }} />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2" size={14} aria-hidden style={{ color: 'var(--color-text-muted)' }} />
               <input ref={searchRef} type="text"
-                placeholder={viewMode === 'catalogo' ? 'Cerca pacchetto...' : 'Cerca cliente...'}
+                placeholder="Cerca"
                 value={viewMode === 'catalogo' ? searchCatalogo : searchClienti}
                 onChange={e => viewMode === 'catalogo' ? setSearchCatalogo(e.target.value) : setSearchClienti(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded-lg text-xs"
-                style={{ background: 'var(--glass-border)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
+                className="w-full h-8 pl-8 pr-7 rounded-[9px] text-sm"
+                style={{ background: 'var(--fill-2)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
               />
               {(viewMode === 'catalogo' ? searchCatalogo : searchClienti) && (
                 <button onClick={() => { viewMode === 'catalogo' ? setSearchCatalogo('') : setSearchClienti(''); searchRef.current?.focus(); }}
@@ -545,7 +546,7 @@ export const Pacchetti: React.FC<{
                   </p>
                 </div>
               ) : (
-                <div className={selectedPacchetto ? 'space-y-1 pb-4' : 'grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2 pb-4'}>
+                <div className="space-y-0.5 pb-4">
                   {filtered.map(p => {
                     const isSelected = selectedPacchetto?.id === p.id;
                     return (
@@ -581,7 +582,7 @@ export const Pacchetti: React.FC<{
                   <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>Assegna un pacchetto per iniziare</p>
                 </div>
               ) : (
-                <div className={selectedCliente ? 'space-y-1 pb-4' : 'grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2 pb-4'}>
+                <div className="space-y-0.5 pb-4">
                   {clientiConPacchetti.map(cliente => {
                     const pks = clientiPacchetti.get(cliente.id) || [];
                     const attivi = pks.filter(p => p.stato === 'attivo').length;
@@ -638,11 +639,13 @@ export const Pacchetti: React.FC<{
           </div>
         </div>
 
+        {!hasDetailOpen && <EmptyDetail icon={viewMode === 'catalogo' ? Package : Users} title={viewMode === 'catalogo' ? 'Scegli un pacchetto' : 'Scegli una cliente'} text={viewMode === 'catalogo' ? 'Qui compaiono trattamenti inclusi, prezzo e a chi è stato venduto.' : 'Qui compaiono i suoi pacchetti, le sedute e i pagamenti.'} />}
+
         {/* ═══════════════ RIGHT: DETAIL PANEL ═══════════════ */}
 
         {/* Catalogo detail */}
         {selectedPacchetto && viewMode === 'catalogo' && (
-          <div className="flex-1 min-w-[400px] min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
             <PacchettoDetailPanel
               pacchetto={selectedPacchetto}
               trattamenti={trattamenti}
@@ -664,7 +667,7 @@ export const Pacchetti: React.FC<{
 
         {/* Per Cliente detail */}
         {selectedCliente && viewMode === 'per_cliente' && (
-          <div className="flex-1 min-w-[400px] min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
             <ClientePacchettiPanel
               cliente={selectedCliente}
               pacchetti={clientiPacchetti.get(selectedCliente.id) || []}
@@ -1505,7 +1508,7 @@ function ClienteSearchSelect({ value, onChange }: { value: string; onChange: (id
           <button type="button" onClick={() => { setSelected(null); onChange(''); }} style={{ color: 'var(--color-text-muted)' }}><X size={14} /></button>
         </div>
       ) : (
-        <input type="text" placeholder="Cerca cliente..." value={search} onChange={e => setSearch(e.target.value)}
+        <input type="text" placeholder="Cerca" value={search} onChange={e => setSearch(e.target.value)}
           className="w-full px-3.5 py-2.5 rounded-xl text-sm"
           style={{ background: 'var(--input-bg, var(--card-bg))', border: '1.5px solid var(--glass-border)', color: 'var(--color-text-primary)', outline: 'none' }}
           onFocus={() => results.length > 0 && setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 200)} />

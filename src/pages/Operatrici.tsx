@@ -10,6 +10,7 @@ import { useConfirm } from '../hooks/useConfirm';
 import type { Operatrice } from '../types/agenda';
 import { operatriciService, CreateOperatriceInput, UpdateOperatriceInput } from '../services/operatrici';
 import { usePageAction } from '../utils/pageAction';
+import { EmptyDetail } from '../components/ui/EmptyDetail';
 
 const SPEC_COLORS = [
   { bg: 'rgba(162, 132, 94, 0.14)', text: '#8a6b45' },
@@ -273,11 +274,11 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
   return (
     <>
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
-      <div className="flex flex-1 min-h-0">
+      <div className="surface overflow-hidden flex flex-1 min-h-0">
         {/* ═══════════════ LEFT: OPERATOR LIST ═══════════════ */}
-        <div className={`flex flex-col min-w-0 master-panel ${selectedOperatrice ? 'w-[420px] shrink-0' : 'flex-1'}`}>
+        <div className={`flex flex-col min-w-0 master-panel w-[320px] shrink-0`}>
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 px-5 py-3">
+          <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2.5">
             <div className="flex items-center gap-2 min-w-0">
               {onGoBack && (
                 <button onClick={onGoBack} className="glass back-capsule" title="Torna all'appuntamento">
@@ -287,22 +288,22 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
               
             </div>
             <Button onClick={openCreateModal} variant="primary" size="sm" className="shrink-0 whitespace-nowrap">
-              <Plus size={15} className="mr-1" />Nuovo
+              <Plus size={15} aria-hidden />Nuovo
             </Button>
           </div>
 
           {/* Search + Segments inline */}
-          <div className="px-5 pb-2 flex items-center gap-2">
+          <div className="px-4 pb-2 flex flex-col gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={14} style={{ color: 'var(--color-text-muted)' }} />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2" size={14} aria-hidden style={{ color: 'var(--color-text-muted)' }} />
               <input
                 ref={searchRef}
                 type="text"
-                placeholder="Cerca operatore..."
+                placeholder="Cerca"
                 value={searchTerm}
                 onChange={e => handleSearchChange(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded-lg text-xs"
-                style={{ background: 'var(--glass-border)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
+                className="w-full h-8 pl-8 pr-7 rounded-[9px] text-sm"
+                style={{ background: 'var(--fill-2)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
               />
               {searchTerm && (
                 <button onClick={() => { setSearchTerm(''); searchRef.current?.focus(); }} className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-md" style={{ color: 'var(--color-text-muted)' }}>
@@ -310,7 +311,7 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
                 </button>
               )}
             </div>
-            <div className="flex gap-1 shrink-0">
+            <div className="flex flex-wrap gap-1">
               {segments.map(seg => (
                 <button
                   key={seg.key}
@@ -349,7 +350,7 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
                 </p>
               </div>
             ) : (
-              <div className={selectedOperatrice ? 'space-y-1 pb-4' : 'grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2 pb-4'}>
+              <div className="space-y-0.5 pb-4">
                 {filteredOperatrici.map(op => {
                   const isSelected = selectedOperatrice?.id === op.id;
                   const specs = parseSpecs(op.specializzazioni);
@@ -405,9 +406,11 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
           </div>
         </div>
 
+        {!selectedOperatrice && <EmptyDetail icon={Users} title="Scegli un operatore" text="Qui compaiono contatti, colore in agenda e specializzazioni." />}
+
         {/* ═══════════════ RIGHT: DETAIL PANEL ═══════════════ */}
         {selectedOperatrice && (
-          <div className="flex-1 min-w-[400px] min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
             <OperatriceDetailPanel
               operatrice={selectedOperatrice}
               isEditing={isEditing}

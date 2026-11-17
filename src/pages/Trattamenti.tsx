@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { ArrowLeft, X, ChevronRight, MoreHorizontal, Plus, Search, Edit2, Trash2, Clock, Euro, Sparkles, FolderOpen, EyeOff, Eye, ChevronsUpDown, Scissors } from 'lucide-react';
+import { ArrowLeft, X, ChevronRight, MoreHorizontal, Plus, Search, Edit2, Trash2, Clock, Euro, Sparkles, FolderOpen, EyeOff, Eye, Scissors } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
@@ -12,6 +12,7 @@ import { CategorieTrattamentiModal } from '../components/trattamenti/CategorieTr
 import { trattamentiService } from '../services/trattamenti';
 import { Trattamento, CategoriaTrattamento, CreateTrattamentoInput } from '../types/trattamento';
 import { usePageAction } from '../utils/pageAction';
+import { EmptyDetail } from '../components/ui/EmptyDetail';
 
 interface ToastState { message: string; type: 'success' | 'error'; }
 interface TrattamentiProps { onGoBack?: () => void; }
@@ -200,33 +201,14 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
     return groups;
   }, [filtered, categorie]);
 
-  const STORAGE_KEY = 'bmp_trattamenti_collapsed';
-  const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? new Set(JSON.parse(saved)) : new Set();
-    } catch { return new Set(); }
-  });
-
-  const updateCollapsed = (next: Set<string>) => {
-    setCollapsedCategories(next);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...next])); } catch {}
-  };
-
-  const toggleCategory = (catId: string) => {
-    const next = new Set(collapsedCategories);
-    if (next.has(catId)) next.delete(catId); else next.add(catId);
-    updateCollapsed(next);
-  };
-
   return (
     <>
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
-      <div className="flex flex-1 min-h-0">
+      <div className="surface overflow-hidden flex flex-1 min-h-0">
         {/* ═══════════════ LEFT: TREATMENT LIST ═══════════════ */}
-        <div className={`flex flex-col min-w-0 master-panel ${selectedTrattamento ? 'w-[420px] shrink-0' : 'flex-1'}`}>
+        <div className={`flex flex-col min-w-0 master-panel w-[320px] shrink-0`}>
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 px-5 py-4">
+          <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2.5">
             <div className="flex items-center gap-3 min-w-0">
               {onGoBack && (
                 <button onClick={onGoBack} className="glass back-capsule" title="Torna all'appuntamento">
@@ -238,22 +220,22 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
               </div>
             </div>
             <Button onClick={openCreateModal} variant="primary" size="sm" className="shrink-0 whitespace-nowrap">
-              <Plus size={15} className="mr-1" />Nuovo
+              <Plus size={15} aria-hidden />Nuovo
             </Button>
           </div>
 
           {/* Search */}
-          <div className="px-5 pb-3">
+          <div className="px-4 pb-2.5">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--color-text-muted)' }} />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2" size={14} aria-hidden style={{ color: 'var(--color-text-muted)' }} />
               <input
                 ref={searchRef}
                 type="text"
-                placeholder="Cerca per nome o descrizione..."
+                placeholder="Cerca"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 rounded-xl text-sm"
-                style={{ background: 'var(--glass-border)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
+                className="w-full h-8 pl-8 pr-7 rounded-[9px] text-sm"
+                style={{ background: 'var(--fill-2)', border: 'none', color: 'var(--color-text-primary)', outline: 'none' }}
               />
               {searchTerm && (
                 <button onClick={() => { setSearchTerm(''); searchRef.current?.focus(); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md" style={{ color: 'var(--color-text-muted)' }}>
@@ -263,29 +245,9 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
             </div>
           </div>
 
-          {/* Toolbar: Gestisci categorie + Espandi/Comprimi */}
-          <div className="flex items-center justify-between px-5 pb-3">
-            <button
-              onClick={() => setIsCategorieModalOpen(true)}
-              className="btn btn-secondary btn-sm"
-            >
-              <FolderOpen size={12} /> Categorie
-            </button>
-            <button
-              onClick={() => {
-                const allCatIds = groupedFiltered.map(g => g.categoria?.id || '_none');
-                const allCollapsed = allCatIds.every(id => collapsedCategories.has(id));
-                if (allCollapsed) {
-                  updateCollapsed(new Set());
-                } else {
-                  updateCollapsed(new Set(allCatIds));
-                }
-              }}
-              className="btn btn-secondary btn-sm"
-              title={groupedFiltered.every(g => collapsedCategories.has(g.categoria?.id || '_none')) ? 'Espandi tutto' : 'Comprimi tutto'}
-            >
-              <ChevronsUpDown size={12} />
-              {groupedFiltered.every(g => collapsedCategories.has(g.categoria?.id || '_none')) ? 'Espandi tutto' : 'Comprimi tutto'}
+          <div className="px-4 pb-2.5">
+            <button onClick={() => setIsCategorieModalOpen(true)} className="btn btn-ghost btn-sm -ml-2">
+              <FolderOpen size={13} aria-hidden /> Gestisci le categorie
             </button>
           </div>
 
@@ -317,27 +279,17 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
                 {groupedFiltered.map(group => {
                   const catId = group.categoria?.id || '_none';
                   const catName = group.categoria?.nome || 'Senza categoria';
-                  const isCollapsed = collapsedCategories.has(catId);
-
                   return (
                     <div key={catId}>
-                      {/* Category header */}
-                      <button
-                        onClick={() => toggleCategory(catId)}
-                        aria-expanded={!isCollapsed}
-                        className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-[var(--fill-2)] transition-colors"
-                      >
-                        <ChevronRight
-                          size={13}
-                          style={{ color: 'var(--color-text-muted)', transform: isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 150ms', flexShrink: 0 }}
-                        />
-                        <span className="text-[13px] font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{catName}</span>
-                        <span className="text-xs tabular" style={{ color: 'var(--color-text-muted)' }}>{group.trattamenti.length}</span>
-                      </button>
+                      {/* Intestazione di sezione, come le lettere in Contatti */}
+                      <p className="sticky top-0 z-[1] flex items-center px-3 pt-2.5 pb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', background: 'var(--card-bg)' }}>
+                        <span className="flex-1">{catName}</span>
+                        <span className="tabular">{group.trattamenti.length}</span>
+                      </p>
 
                       {/* Treatments in category */}
-                      {!isCollapsed && (
-                        <div className="surface mt-1 p-1 space-y-0.5">
+                      {(
+                        <div className="mt-0.5 space-y-0.5">
                           {group.trattamenti.map(t => {
                             const isSelected = selectedTrattamento?.id === t.id;
                             return (
@@ -372,9 +324,11 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
           </div>
         </div>
 
+        {!selectedTrattamento && <EmptyDetail icon={Scissors} title="Scegli un trattamento" text="Qui compaiono durata, prezzo, note operative e controindicazioni." />}
+
         {/* ═══════════════ RIGHT: DETAIL PANEL ═══════════════ */}
         {selectedTrattamento && (
-          <div className="flex-1 min-w-[400px] min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
             <TrattamentoDetailPanel
               trattamento={selectedTrattamento}
               categorie={categorie}
