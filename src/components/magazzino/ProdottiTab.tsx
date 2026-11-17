@@ -93,9 +93,9 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       {/* STATS */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 animate-fade-in-up">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { icon: <Package size={18} style={{ color: '#6366f1' }} />, value: prodotti.length, label: 'Totale prodotti', accent: 'rgba(99, 102, 241, 0.1)' },
+          { icon: <Package size={18} style={{ color: 'var(--color-primary)' }} />, value: prodotti.length, label: 'Totale prodotti', accent: 'color-mix(in srgb, var(--color-primary) 10%, transparent)' },
           { icon: <ShieldAlert size={18} style={{ color: '#ef4444' }} />, value: sottoScorta, label: 'Sotto scorta', accent: 'rgba(239, 68, 68, 0.1)' },
           { icon: <Clock size={18} style={{ color: '#f59e0b' }} />, value: inScadenza, label: 'In scadenza (30gg)', accent: 'rgba(245, 158, 11, 0.1)' },
           { icon: <Euro size={18} style={{ color: '#10b981' }} />, value: `\u20AC ${valoreInventario.toFixed(0)}`, label: 'Valore inventario', accent: 'rgba(16, 185, 129, 0.1)' },
@@ -104,14 +104,14 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: s.accent }}>{s.icon}</div>
             <div className="min-w-0">
               <p className="text-xl font-bold leading-none" style={{ color: 'var(--color-text-primary)' }}>{s.value}</p>
-              <p className="text-[11px] mt-1 truncate" style={{ color: 'var(--color-text-muted)' }}>{s.label}</p>
+              <p className="text-xs mt-1 truncate" style={{ color: 'var(--color-text-muted)' }}>{s.label}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* TOOLBAR */}
-      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+      <div className="flex flex-col sm:flex-row gap-3" style={{ animationDelay: '50ms' }}>
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={16} style={{ color: 'var(--color-text-muted)' }} />
           <input type="text" placeholder="Cerca per nome, codice, barcode, marca..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
@@ -141,18 +141,18 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors"
               style={{ background: selectedCategoria ? 'var(--color-primary)' : 'var(--glass-border)', color: selectedCategoria ? 'white' : 'var(--color-text-secondary)' }}>
               <Filter size={13} />Categorie
-              {selectedCategoria && <span className="px-1 py-0.5 rounded text-[10px]" style={{ background: 'rgba(255,255,255,0.25)' }}>1</span>}
+              {selectedCategoria && <span className="px-1 py-0.5 rounded text-xs" style={{ background: 'rgba(255,255,255,0.25)' }}>1</span>}
             </button>
             {showCategorieFilter && (
               <div className="absolute right-0 mt-2 w-72 rounded-xl shadow-xl z-50 overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
                 <div className="px-3 py-2.5 flex justify-between items-center" style={{ borderBottom: '1px solid var(--glass-border)' }}>
-                  <span className="font-medium text-xs uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Filtra per Categoria</span>
+                  <span className="font-medium text-xs" style={{ color: 'var(--color-text-muted)' }}>Filtra per Categoria</span>
                   <button onClick={() => setShowCategorieFilter(false)} className="p-1 rounded transition-colors" style={{ color: 'var(--color-text-muted)' }}><X size={14} /></button>
                 </div>
                 <div className="p-2 max-h-64 overflow-y-auto">
                   <button onClick={() => { setSelectedCategoria(''); setShowCategorieFilter(false); }}
                     className="w-full text-left px-3 py-2 text-sm rounded-lg transition-colors"
-                    style={{ background: !selectedCategoria ? 'rgba(var(--color-primary-rgb, 99, 102, 241), 0.08)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: !selectedCategoria ? 600 : 400 }}>
+                    style={{ background: !selectedCategoria ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: !selectedCategoria ? 600 : 400 }}>
                     Tutte le categorie
                   </button>
                   <div className="my-1" style={{ borderTop: '1px solid var(--glass-border)' }} />
@@ -161,7 +161,7 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
                     return (
                       <button key={cat.id} onClick={() => { setSelectedCategoria(sel ? '' : cat.id); setShowCategorieFilter(false); }}
                         className="w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors text-sm"
-                        style={{ background: sel ? 'rgba(var(--color-primary-rgb, 99, 102, 241), 0.08)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: sel ? 600 : 400 }}>
+                        style={{ background: sel ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: sel ? 600 : 400 }}>
                         <span>{cat.nome}</span>
                       </button>
                     );
@@ -183,7 +183,7 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
       </div>
 
       {/* TABLE */}
-      <div className="rounded-2xl overflow-hidden animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
+      <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
         {loading && prodotti.length === 0 ? (
           <div className="p-6 space-y-4">
             {[1, 2, 3, 4, 5].map(i => (
@@ -195,7 +195,7 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
           </div>
         ) : prodotti.length === 0 ? (
           <div className="p-16 text-center">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
               <Package size={28} style={{ color: 'var(--color-text-muted)' }} />
             </div>
             <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Nessun prodotto trovato</p>
@@ -209,7 +209,7 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
               <thead>
                 <tr style={{ borderBottom: '2px solid var(--glass-border)' }}>
                   {['Codice', 'Prodotto', 'Categoria', 'Giacenza', 'Scorta Min', 'Prezzo Vend.', 'Scadenza', ''].map(col => (
-                    <th key={col} className={`px-4 py-3.5 text-[11px] font-semibold uppercase tracking-wider ${['Giacenza', 'Scorta Min', 'Prezzo Vend.'].includes(col) ? 'text-right' : 'text-left'}`}
+                    <th key={col} className={`px-4 py-3.5 text-xs font-semibold ${['Giacenza', 'Scorta Min', 'Prezzo Vend.'].includes(col) ? 'text-right' : 'text-left'}`}
                       style={{ color: 'var(--color-text-muted)' }}>{col}</th>
                   ))}
                 </tr>
@@ -232,17 +232,17 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
                           {(isScorta || isScadenza) && <AlertTriangle size={14} className="shrink-0" style={{ color: isScaduto ? '#ef4444' : '#f59e0b' }} />}
                           <div className="min-w-0">
                             <p className="font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>{prodotto.nome}</p>
-                            {(prodotto.marca || prodotto.linea) && <p className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--color-text-muted)' }}>{[prodotto.marca, prodotto.linea].filter(Boolean).join(' — ')}</p>}
+                            {(prodotto.marca || prodotto.linea) && <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--color-text-muted)' }}>{[prodotto.marca, prodotto.linea].filter(Boolean).join(' — ')}</p>}
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-3">
                         {prodotto.categoria_nome ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>{prodotto.categoria_nome}</span>
+                          <span className="px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>{prodotto.categoria_nome}</span>
                         ) : <span style={{ color: 'var(--color-text-muted)' }}>—</span>}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <span className="font-semibold" style={{ color: isScorta ? '#ef4444' : 'var(--color-text-primary)' }}>{prodotto.giacenza} <span className="font-normal text-[11px]" style={{ color: 'var(--color-text-muted)' }}>{prodotto.unita_misura}</span></span>
+                        <span className="font-semibold" style={{ color: isScorta ? '#ef4444' : 'var(--color-text-primary)' }}>{prodotto.giacenza} <span className="font-normal text-xs" style={{ color: 'var(--color-text-muted)' }}>{prodotto.unita_misura}</span></span>
                       </td>
                       <td className="px-4 py-3 text-right" style={{ color: 'var(--color-text-muted)' }}>{prodotto.scorta_minima} {prodotto.unita_misura}</td>
                       <td className="px-4 py-3 text-right" style={{ color: 'var(--color-text-secondary)' }}>{formatPrice(prodotto.prezzo_vendita)}</td>
@@ -282,7 +282,7 @@ export function ProdottiTab({ onRefresh, alerts: _alerts }: ProdottiTabProps) {
           </div>
         )}
         {prodotti.length > 0 && (
-          <div className="px-4 py-2.5 flex items-center justify-between text-[11px] font-medium" style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>
+          <div className="px-4 py-2.5 flex items-center justify-between text-xs font-medium" style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>
             <span>{prodotti.length} prodott{prodotti.length === 1 ? 'o' : 'i'} — {prodotti.reduce((a, p) => a + p.giacenza, 0)} pezzi totali</span>
             <span>Valore: {'\u20AC'} {valoreInventario.toFixed(2)}</span>
           </div>

@@ -234,15 +234,15 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
   return (
     <div className="flex flex-col gap-4">
       {/* STAT CARDS - clickable as quick filters */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-in-up">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {([
-          { key: 'all' as const, icon: <ArrowUpDown size={17} />, value: stats.total, label: 'Totale', accent: '#6366f1' },
+          { key: 'all' as const, icon: <ArrowUpDown size={17} />, value: stats.total, label: 'Totale', accent: 'var(--color-primary)' },
           { key: 'entrate' as const, icon: <TrendingUp size={17} />, value: stats.entrate, label: 'Entrate', accent: '#10b981', sub: `+${stats.qtyEntrate} pz` },
           { key: 'uscite' as const, icon: <TrendingDown size={17} />, value: stats.uscite, label: 'Uscite', accent: '#ef4444', sub: `−${stats.qtyUscite} pz` },
           { key: 'inventario' as const, icon: <RotateCcw size={17} />, value: stats.inventari, label: 'Inventari', accent: '#3b82f6' },
         ]).map(s => (
           <button key={s.key} onClick={() => handleStatClick(s.key)}
-            className="flex items-center gap-3 p-3 rounded-xl text-left transition-all"
+            className="flex items-center gap-3 p-3 rounded-xl text-left transition-ui"
             style={{
               background: activeStatFilter === s.key ? `${s.accent}10` : 'var(--card-bg)',
               border: `1.5px solid ${activeStatFilter === s.key ? s.accent : 'var(--glass-border)'}`,
@@ -253,7 +253,7 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
             </div>
             <div className="min-w-0">
               <p className="text-lg font-bold leading-none tabular-nums" style={{ color: 'var(--color-text-primary)' }}>{s.value}</p>
-              <p className="text-[11px] mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
                 {s.label}
                 {s.sub && <span className="ml-1 font-medium" style={{ color: s.accent }}>{s.sub}</span>}
               </p>
@@ -263,7 +263,7 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
       </div>
 
       {/* FILTER BAR - always visible, horizontal */}
-      <div className="rounded-xl p-3 animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '50ms' }}>
+      <div className="rounded-xl p-3" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '50ms' }}>
         {/* Row 1: Search + Date presets */}
         <div className="flex flex-col sm:flex-row gap-2.5 items-start sm:items-center">
           {/* Search */}
@@ -284,9 +284,9 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
           <div className="flex items-center gap-1 flex-shrink-0">
             {DATE_PRESETS.map(p => (
               <button key={p.key} onClick={() => applyDatePreset(p.key)}
-                className="px-2.5 py-1 rounded-md text-[11px] font-medium transition-all"
+                className="px-2.5 py-1 rounded-md text-xs font-medium transition-ui"
                 style={{
-                  background: datePreset === p.key ? 'var(--color-primary, #6366f1)' : 'transparent',
+                  background: datePreset === p.key ? 'var(--color-primary)' : 'transparent',
                   color: datePreset === p.key ? 'white' : 'var(--color-text-secondary)',
                 }}>
                 {p.label}
@@ -297,11 +297,11 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
           {/* Divider + custom date range */}
           <div className="hidden sm:flex items-center gap-2 flex-shrink-0" style={{ borderLeft: '1px solid var(--glass-border)', paddingLeft: '10px' }}>
             <input type="date" value={filtri.data_da || ''} onChange={e => setFilter('data_da', e.target.value || undefined)}
-              className="px-2 py-1 rounded-md text-[11px]"
+              className="px-2 py-1 rounded-md text-xs"
               style={{ background: 'var(--input-bg, var(--glass-border))', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
-            <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>—</span>
+            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>—</span>
             <input type="date" value={filtri.data_a || ''} onChange={e => setFilter('data_a', e.target.value || undefined)}
-              className="px-2 py-1 rounded-md text-[11px]"
+              className="px-2 py-1 rounded-md text-xs"
               style={{ background: 'var(--input-bg, var(--glass-border))', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
           </div>
         </div>
@@ -348,7 +348,7 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
           <div className="flex-1" />
           {(activeFilters.length > 0 || searchTerm) && (
             <button onClick={handleResetAll}
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors"
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors"
               style={{ color: 'var(--color-text-muted)' }}
               onMouseEnter={e => (e.currentTarget.style.color = '#ef4444')}
               onMouseLeave={e => (e.currentTarget.style.color = 'var(--color-text-muted)')}>
@@ -361,8 +361,8 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
         {activeFilters.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 mt-2">
             {activeFilters.map(f => (
-              <span key={f.key} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium"
-                style={{ background: 'var(--color-primary, #6366f1)', color: 'white' }}>
+              <span key={f.key} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+                style={{ background: 'var(--color-primary)', color: 'white' }}>
                 {f.label}
                 <button onClick={() => clearFilter(f.key)} className="hover:opacity-80 ml-0.5"><X size={11} /></button>
               </span>
@@ -372,7 +372,7 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
       </div>
 
       {/* TABLE */}
-      <div className="rounded-xl overflow-hidden animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
+      <div className="rounded-xl overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
         {loading && movimenti.length === 0 ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4, 5, 6].map(i => (
@@ -384,7 +384,7 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
           </div>
         ) : filteredMovimenti.length === 0 ? (
           <div className="p-14 text-center">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
               <History size={26} style={{ color: 'var(--color-text-muted)' }} />
             </div>
             <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Nessun movimento trovato</p>
@@ -399,12 +399,12 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
                 <tr style={{ borderBottom: '2px solid var(--glass-border)' }}>
                   {/* Color rail spacer */}
                   <th className="w-1 p-0" />
-                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-left" style={{ color: 'var(--color-text-muted)' }}>Ora</th>
-                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-left" style={{ color: 'var(--color-text-muted)' }}>Tipo</th>
-                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-left" style={{ color: 'var(--color-text-muted)' }}>Prodotto</th>
-                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-left" style={{ color: 'var(--color-text-muted)' }}>Riferimenti</th>
-                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-right" style={{ color: 'var(--color-text-muted)' }}>Qtà</th>
-                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wider text-right" style={{ color: 'var(--color-text-muted)' }}>Giacenza</th>
+                  <th className="px-3 py-3 text-xs font-semibold text-left" style={{ color: 'var(--color-text-muted)' }}>Ora</th>
+                  <th className="px-3 py-3 text-xs font-semibold text-left" style={{ color: 'var(--color-text-muted)' }}>Tipo</th>
+                  <th className="px-3 py-3 text-xs font-semibold text-left" style={{ color: 'var(--color-text-muted)' }}>Prodotto</th>
+                  <th className="px-3 py-3 text-xs font-semibold text-left" style={{ color: 'var(--color-text-muted)' }}>Riferimenti</th>
+                  <th className="px-3 py-3 text-xs font-semibold text-right" style={{ color: 'var(--color-text-muted)' }}>Qtà</th>
+                  <th className="px-3 py-3 text-xs font-semibold text-right" style={{ color: 'var(--color-text-muted)' }}>Giacenza</th>
                   <th className="px-3 py-3 w-10" />
                 </tr>
               </thead>
@@ -414,10 +414,10 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
                     {/* Date group header */}
                     <tr key={`group-${group.date}`}>
                       <td colSpan={8} className="px-3 py-2" style={{ background: 'var(--glass-border)' }}>
-                        <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--color-text-secondary)' }}>
+                        <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
                           {group.label}
                         </span>
-                        <span className="text-[10px] ml-2 font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                        <span className="text-xs ml-2 font-medium" style={{ color: 'var(--color-text-muted)' }}>
                           ({group.items.length} moviment{group.items.length === 1 ? 'o' : 'i'})
                         </span>
                       </td>
@@ -442,7 +442,7 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
                           </td>
                           {/* Tipo badge */}
                           <td className="px-3 py-2.5">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap"
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold whitespace-nowrap"
                               style={{ background: colors.bg, color: colors.text }}>
                               {m.tipo === 'scarto' && <AlertTriangle size={10} />}
                               {TIPI_MOVIMENTO_LABELS[m.tipo]}
@@ -453,13 +453,13 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
                             <div className="min-w-0">
                               <p className="font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{m.prodotto_nome}</p>
                               {m.prodotto_codice && (
-                                <p className="text-[10px] font-mono mt-0.5 truncate" style={{ color: 'var(--color-text-muted)' }}>{m.prodotto_codice}</p>
+                                <p className="text-xs font-mono mt-0.5 truncate" style={{ color: 'var(--color-text-muted)' }}>{m.prodotto_codice}</p>
                               )}
                             </div>
                           </td>
                           {/* References */}
                           <td className="px-3 py-2.5">
-                            <div className="text-[11px] space-y-0.5 max-w-[200px]" style={{ color: 'var(--color-text-muted)' }}>
+                            <div className="text-xs space-y-0.5 max-w-[200px]" style={{ color: 'var(--color-text-muted)' }}>
                               {m.operatrice_nome && <p><User size={9} className="inline mr-1" />{m.operatrice_nome}</p>}
                               {m.cliente_nome && <p style={{ color: 'var(--color-text-secondary)' }}><Users size={9} className="inline mr-1" />{m.cliente_nome}</p>}
                               {m.fornitore && <p><Truck size={9} className="inline mr-1" />{m.fornitore}</p>}
@@ -475,9 +475,9 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
                           {/* Detail button */}
                           <td className="px-2 py-2.5 text-center">
                             <button onClick={e => { e.stopPropagation(); setSelectedMovimento(m); }}
-                              className="p-1 rounded-md transition-all opacity-0 group-hover:opacity-100"
+                              className="p-1 rounded-md transition-ui opacity-0 group-hover:opacity-100"
                               style={{ color: 'var(--color-text-muted)' }}
-                              onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.08)'; e.currentTarget.style.color = '#6366f1'; }}
+                              onMouseEnter={e => { e.currentTarget.style.background = 'color-mix(in srgb, var(--color-primary) 8%, transparent)'; e.currentTarget.style.color = 'var(--color-primary)'; }}
                               onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--color-text-muted)'; }}>
                               <Eye size={14} />
                             </button>
@@ -494,7 +494,7 @@ export function MovimentiTab({ onOpenCarico, onOpenScarico, onOpenAppuntamento }
 
         {/* SUMMARY FOOTER */}
         {filteredMovimenti.length > 0 && (
-          <div className="px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] font-medium" style={{ color: 'var(--color-text-muted)', borderTop: '2px solid var(--glass-border)', background: 'var(--glass-border)' }}>
+          <div className="px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-medium" style={{ color: 'var(--color-text-muted)', borderTop: '2px solid var(--glass-border)', background: 'var(--glass-border)' }}>
             <span>{filteredMovimenti.length} moviment{filteredMovimenti.length === 1 ? 'o' : 'i'}</span>
             <span className="flex items-center gap-1">
               <TrendingUp size={11} style={{ color: '#10b981' }} />

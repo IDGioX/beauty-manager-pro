@@ -259,7 +259,7 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
           <div className="flex items-center justify-between px-5 pb-3">
             <button
               onClick={() => setIsCategorieModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
               style={{ color: 'var(--color-text-muted)', background: 'var(--glass-border)' }}
             >
               <FolderOpen size={12} /> Categorie
@@ -274,7 +274,7 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
                   updateCollapsed(new Set(allCatIds));
                 }
               }}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
               style={{ color: 'var(--color-text-muted)', background: 'var(--glass-border)' }}
               title={groupedFiltered.every(g => collapsedCategories.has(g.categoria?.id || '_none')) ? 'Espandi tutto' : 'Comprimi tutto'}
             >
@@ -297,7 +297,7 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
               </div>
             ) : filtered.length === 0 ? (
               <div className="p-12 text-center">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                   <Sparkles size={24} style={{ color: 'var(--color-text-muted)' }} />
                 </div>
                 <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>Nessun trattamento trovato</p>
@@ -327,8 +327,8 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
                           size={13}
                           style={{ color: 'var(--color-text-muted)', transform: isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 150ms', flexShrink: 0 }}
                         />
-                        <span className="text-[11px] font-semibold uppercase tracking-wide flex-1" style={{ color: 'var(--color-text-secondary)' }}>{catName}</span>
-                        <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>{group.trattamenti.length}</span>
+                        <span className="text-xs font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{catName}</span>
+                        <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{group.trattamenti.length}</span>
                       </button>
 
                       {/* Treatments in category */}
@@ -345,9 +345,9 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
                               >
                                 <div className="flex-1 min-w-0">
                                   <p className="font-medium text-sm truncate" style={{ color: 'var(--color-text-primary)' }}>{t.nome}</p>
-                                  <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>{t.durata_minuti} min{t.prezzo_listino ? ` · \u20AC${t.prezzo_listino.toFixed(2)}` : ''}</span>
+                                  <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{t.durata_minuti} min{t.prezzo_listino ? ` · \u20AC${t.prezzo_listino.toFixed(2)}` : ''}</span>
                                 </div>
-                                {!t.attivo && <span className="text-[8px] px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-text-muted) 15%, transparent)', color: 'var(--color-text-muted)' }}>Inattivo</span>}
+                                {!t.attivo && <span className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-text-muted) 15%, transparent)', color: 'var(--color-text-muted)' }}>Inattivo</span>}
                                 <ChevronRight size={13} className="opacity-0 group-hover:opacity-50 transition-opacity shrink-0" style={{ color: 'var(--color-text-muted)' }} />
                               </button>
                             );
@@ -361,7 +361,7 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
             )}
             {/* Footer count */}
             {filtered.length > 0 && (
-              <div className="px-3 py-2 text-[11px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="px-3 py-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 {filtered.length} trattament{filtered.length === 1 ? 'o' : 'i'} — {filtered.filter(t => t.attivo).length} attiv{filtered.filter(t => t.attivo).length === 1 ? 'o' : 'i'}
               </div>
             )}
@@ -455,7 +455,7 @@ const TrattamentoDetailPanel: React.FC<{
           </button>
           <div className="flex items-center gap-1">
             {!isEditing && (
-              <button onClick={onStartEdit} className="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
+              <button onClick={onStartEdit} className="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                 <Edit2 size={13} className="inline mr-1" />Modifica
               </button>
             )}
@@ -496,10 +496,10 @@ const TrattamentoDetailPanel: React.FC<{
             {trattamento.nome}
           </h2>
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" style={{ background: 'var(--glass-border)', color: 'var(--color-text-secondary)' }}>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: 'var(--glass-border)', color: 'var(--color-text-secondary)' }}>
               {trattamento.categoria_nome || 'N/A'}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-full" style={{
               background: trattamento.attivo ? 'rgba(16, 185, 129, 0.12)' : 'rgba(156, 163, 175, 0.15)',
               color: trattamento.attivo ? '#10b981' : '#9ca3af',
             }}>
@@ -562,13 +562,13 @@ const AnagraficaTrattamentoTab: React.FC<{
 
     const Field = ({ label, value }: { label: string; value: string | number | null | undefined }) => (
       <div>
-        <label className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
+        <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
         <p className="text-sm mt-0.5 whitespace-pre-wrap" style={{ color: value ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>{value || '—'}</p>
       </div>
     );
     const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
       <div className="mt-6 mb-3">
-        <h4 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
+        <h4 className="text-xs font-semibold mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
         {children}
       </div>
     );
@@ -593,7 +593,7 @@ const AnagraficaTrattamentoTab: React.FC<{
         </Section>
 
         {/* Meta */}
-        <div className="pt-4 flex items-center gap-4 text-[10px]" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
+        <div className="pt-4 flex items-center gap-4 text-xs" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
           <span>Creato {new Date(trattamento.created_at).toLocaleDateString('it-IT')}</span>
           <span>Aggiornato {new Date(trattamento.updated_at).toLocaleDateString('it-IT')}</span>
         </div>

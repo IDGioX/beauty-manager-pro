@@ -172,7 +172,7 @@ export const ReminderButton: React.FC<ReminderButtonProps> = ({
             className="fixed w-44 rounded-xl shadow-xl py-1 z-[111]"
             style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', top: dropdownPosition.top, left: dropdownPosition.left }}
           >
-            <div className="px-3 py-1.5 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)', borderBottom: '1px solid var(--glass-border)' }}>
+            <div className="px-3 py-1.5 text-xs font-medium" style={{ color: 'var(--color-text-muted)', borderBottom: '1px solid var(--glass-border)' }}>
               Invia tramite
             </div>
             {channels.map((channel) => (

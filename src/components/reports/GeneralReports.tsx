@@ -103,7 +103,7 @@ export const GeneralReports: React.FC = () => {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-2 mb-6">
             <Users size={16} className="text-gray-400" />
-            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
               Top Clienti
             </h3>
           </div>

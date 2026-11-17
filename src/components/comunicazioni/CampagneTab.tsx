@@ -105,7 +105,7 @@ export function CampagneTab({ templates, showToast }: CampagneTabProps) {
           <button
             key={f.value}
             onClick={() => setFilterStato(f.value)}
-            className="flex-1 py-1.5 rounded-lg text-[11px] font-medium transition-colors text-center"
+            className="flex-1 py-1.5 rounded-lg text-xs font-medium transition-colors text-center"
             style={{
               background: filterStato === f.value ? 'var(--card-bg)' : 'transparent',
               color: filterStato === f.value ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -142,7 +142,7 @@ export function CampagneTab({ templates, showToast }: CampagneTabProps) {
             return (
               <div
                 key={campagna.id}
-                className="rounded-xl overflow-hidden transition-all cursor-pointer hover:shadow-md"
+                className="rounded-xl overflow-hidden transition-ui cursor-pointer"
                 style={{ border: '1px solid var(--glass-border)', background: 'var(--card-bg)' }}
                 onClick={() => setDetailCampagna(campagna)}
               >
@@ -157,14 +157,14 @@ export function CampagneTab({ templates, showToast }: CampagneTabProps) {
                           {campagna.nome}
                         </h4>
                         <span
-                          className="px-1.5 py-0.5 rounded text-[9px] font-bold flex-shrink-0"
+                          className="px-1.5 py-0.5 rounded text-xs font-bold flex-shrink-0"
                           style={{ background: stato.bg, color: stato.text }}
                         >
                           {stato.label}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+                      <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--color-text-muted)' }}>
                         {/* Canale badge */}
                         <span className="flex items-center gap-1">
                           {campagna.canale === 'whatsapp' ? (
@@ -186,7 +186,7 @@ export function CampagneTab({ templates, showToast }: CampagneTabProps) {
                       </div>
 
                       {campagna.descrizione && (
-                        <p className="text-[11px] mt-1.5 truncate" style={{ color: 'var(--color-text-muted)' }}>
+                        <p className="text-xs mt-1.5 truncate" style={{ color: 'var(--color-text-muted)' }}>
                           {campagna.descrizione}
                         </p>
                       )}
@@ -196,7 +196,7 @@ export function CampagneTab({ templates, showToast }: CampagneTabProps) {
                     {campagna.stato === 'bozza' && (
                       <button
                         onClick={e => { e.stopPropagation(); setSendingCampagna(campagna); }}
-                        className="px-3 py-1.5 rounded-lg text-[10px] font-bold text-white flex-shrink-0"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold text-white flex-shrink-0"
                         style={{ background: 'var(--color-primary)' }}
                       >
                         Avvia
@@ -207,11 +207,11 @@ export function CampagneTab({ templates, showToast }: CampagneTabProps) {
                   {/* Stats bar per campagne completate */}
                   {(campagna.stato === 'completata' || campagna.stato === 'in_corso') && campagna.totale_destinatari > 0 && (
                     <div className="mt-3 flex gap-3">
-                      <span className="text-[10px] font-medium" style={{ color: 'var(--color-success)' }}>
+                      <span className="text-xs font-medium" style={{ color: 'var(--color-success)' }}>
                         {campagna.inviati} inviati
                       </span>
                       {campagna.errori > 0 && (
-                        <span className="text-[10px] font-medium" style={{ color: 'var(--color-danger)' }}>
+                        <span className="text-xs font-medium" style={{ color: 'var(--color-danger)' }}>
                           {campagna.errori} errori
                         </span>
                       )}

@@ -99,7 +99,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
             <div
               className="relative p-6 rounded-2xl shadow-xl"
               style={{
-                background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)'
+                background: 'var(--color-primary)'
               }}
             >
               <Sparkles size={48} className="text-white" strokeWidth={1.5} />
@@ -137,7 +137,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
             className="mb-12"
             style={{ willChange: 'transform, opacity' }}
           >
-            <p className="text-xs uppercase tracking-[0.2em] mb-2 font-medium" style={{ color: 'var(--color-text-muted)' }}>Creato per</p>
+            <p className="text-xs mb-2 font-medium" style={{ color: 'var(--color-text-muted)' }}>Creato per</p>
             <p className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>{nomeAzienda}</p>
           </motion.div>
         )}
@@ -152,7 +152,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         >
           <div className="h-1 rounded-full overflow-hidden" style={{ background: 'var(--glass-border)' }}>
             <div
-              className="h-full rounded-full transition-all duration-100 ease-linear"
+              className="h-full rounded-full transition-ui duration-100 ease-linear"
               style={{
                 width: `${progress}%`,
                 willChange: 'width',
@@ -164,7 +164,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, delay: 0.8, ease: 'easeOut' }}
-            className="text-center text-xs mt-4 tracking-wide"
+            className="text-center text-xs mt-4"
             style={{ willChange: 'opacity', color: 'var(--color-text-muted)' }}
           >
             Caricamento...
@@ -177,7 +177,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1, duration: 0.5 }}
-        className="absolute bottom-8 text-xs tracking-wider"
+        className="absolute bottom-8 text-xs"
         style={{ color: 'var(--color-text-muted)' }}
       >
         {appVersion ? `v${appVersion}` : ''}

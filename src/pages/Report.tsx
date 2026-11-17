@@ -80,7 +80,7 @@ export const Report: React.FC = () => {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-ui"
             style={{
               background: activeTab === tab.key ? 'var(--card-bg)' : 'transparent',
               color: activeTab === tab.key ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
@@ -231,7 +231,7 @@ const PanoramicaTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* TODAY HERO */}
-      <div className="rounded-2xl p-6 text-white animate-fade-in-up card-hover-lift" style={{ background: 'var(--sidebar-bg)' }}>
+      <div className="rounded-2xl p-6 text-white" style={{ background: 'var(--sidebar-bg)' }}>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.1)' }}>
@@ -247,7 +247,7 @@ const PanoramicaTab: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-2" style={{ color: 'var(--sidebar-text)' }}>
               <Euro size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Incasso</span>
+              <span className="text-xs font-medium">Incasso</span>
               <InfoTooltip text="Fatturato totale di oggi" size={12} />
             </div>
             <p className="text-3xl font-bold tracking-tight">
@@ -257,14 +257,14 @@ const PanoramicaTab: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-2" style={{ color: 'var(--sidebar-text)' }}>
               <Calendar size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Appuntamenti</span>
+              <span className="text-xs font-medium">Appuntamenti</span>
             </div>
             <p className="text-3xl font-bold tracking-tight">{todayStats?.totale_appuntamenti || 0}</p>
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2" style={{ color: 'var(--sidebar-text)' }}>
               <Users size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Clienti</span>
+              <span className="text-xs font-medium">Clienti</span>
             </div>
             <p className="text-3xl font-bold tracking-tight">{todayStats?.clienti_unici || 0}</p>
           </div>
@@ -279,7 +279,7 @@ const PanoramicaTab: React.FC = () => {
       {/* MONTH vs LAST MONTH + YEAR */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* This month */}
-        <div className="rounded-2xl p-6 animate-fade-in-up card-hover-lift" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
+        <div className="rounded-2xl p-6" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
           <div className="flex items-center gap-2 mb-5">
             <Calendar size={18} style={{ color: 'var(--color-primary)' }} />
             <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Questo Mese</h3>
@@ -294,7 +294,7 @@ const PanoramicaTab: React.FC = () => {
               const trend = calculateTrend(item.current, item.previous);
               return (
                 <div key={item.label} className="space-y-1">
-                  <p className="text-xs uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>{item.label}</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{item.label}</p>
                   <p className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
                     {item.fmt ? formatCurrency(item.current) : item.current}
                   </p>
@@ -311,22 +311,22 @@ const PanoramicaTab: React.FC = () => {
         </div>
 
         {/* This year */}
-        <div className="rounded-2xl p-6 animate-fade-in-up card-hover-lift" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '150ms' }}>
+        <div className="rounded-2xl p-6" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '150ms' }}>
           <div className="flex items-center gap-2 mb-5">
             <TrendingUp size={18} style={{ color: 'var(--color-secondary)' }} />
             <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Anno {new Date().getFullYear()}</h3>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-1">
-              <p className="text-xs uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Fatturato</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Fatturato</p>
               <p className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{formatCurrency(thisYearStats?.ricavo_totale || 0)}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Appuntamenti</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Appuntamenti</p>
               <p className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{thisYearStats?.totale_appuntamenti || 0}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Nuovi Clienti</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Nuovi Clienti</p>
               <p className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{thisYearStats?.nuovi_clienti || 0}</p>
             </div>
           </div>
@@ -336,7 +336,7 @@ const PanoramicaTab: React.FC = () => {
               <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{(thisYearStats?.tasso_completamento || 0).toFixed(0)}%</span>
             </div>
             <div className="mt-2 h-2 rounded-full overflow-hidden" style={{ background: 'var(--glass-border)' }}>
-              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${thisYearStats?.tasso_completamento || 0}%`, background: 'linear-gradient(90deg, var(--color-primary), var(--color-secondary))' }} />
+              <div className="h-full rounded-full transition-ui duration-500" style={{ width: `${thisYearStats?.tasso_completamento || 0}%`, background: 'linear-gradient(90deg, var(--color-primary), var(--color-secondary))' }} />
             </div>
           </div>
         </div>
@@ -344,7 +344,7 @@ const PanoramicaTab: React.FC = () => {
 
       {/* TOP TREATMENTS & TOP CLIENTS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl p-6 animate-fade-in-up card-hover-lift" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '200ms' }}>
+        <div className="rounded-2xl p-6" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '200ms' }}>
           <div className="flex items-center gap-2 mb-5">
             <Scissors size={18} style={{ color: 'var(--color-primary)' }} />
             <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Top 5 Trattamenti</h3>
@@ -356,7 +356,7 @@ const PanoramicaTab: React.FC = () => {
             <div className="space-y-3">
               {topTreatments.map((t, i) => (
                 <div key={t.trattamento_id} className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: i === 0 ? 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))' : 'var(--glass-border)', color: i === 0 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
+                  <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: i === 0 ? 'var(--color-primary)' : 'var(--glass-border)', color: i === 0 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{t.trattamento_nome}</p>
                     <div className="mt-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--glass-border)' }}>
@@ -370,7 +370,7 @@ const PanoramicaTab: React.FC = () => {
           )}
         </div>
 
-        <div className="rounded-2xl p-6 animate-fade-in-up card-hover-lift" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '250ms' }}>
+        <div className="rounded-2xl p-6" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '250ms' }}>
           <div className="flex items-center gap-2 mb-5">
             <Crown size={18} style={{ color: 'var(--color-secondary)' }} />
             <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Top 5 Clienti</h3>
@@ -382,7 +382,7 @@ const PanoramicaTab: React.FC = () => {
             <div className="space-y-3">
               {topClients.map((c, i) => (
                 <div key={c.cliente_id} className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: i === 0 ? 'linear-gradient(135deg, var(--color-secondary), var(--color-secondary-dark))' : 'var(--glass-border)', color: i === 0 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
+                  <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: i === 0 ? 'var(--color-secondary)' : 'var(--glass-border)', color: i === 0 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{c.nome} {c.cognome}</p>
                     <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{c.totale_appuntamenti} appuntamenti</p>
@@ -396,7 +396,7 @@ const PanoramicaTab: React.FC = () => {
       </div>
 
       {/* MONTHLY TREND */}
-      <div className="rounded-2xl p-6 animate-fade-in-up card-hover-lift" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '300ms' }}>
+      <div className="rounded-2xl p-6" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '300ms' }}>
         <div className="flex items-center gap-2 mb-5">
           <TrendingUp size={18} style={{ color: 'var(--color-primary)' }} />
           <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Andamento Ultimi 6 Mesi</h3>
@@ -409,7 +409,7 @@ const PanoramicaTab: React.FC = () => {
               <div key={index} className="flex-1 flex flex-col items-center gap-2">
                 <div className="w-full flex flex-col items-center">
                   <span className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>{formatCurrency(month.ricavo)}</span>
-                  <div className="w-full rounded-t-lg transition-all duration-300" style={{ height: `${Math.max((month.ricavo / maxTrendRevenue) * 80, 4)}px`, background: index === monthlyTrend.length - 1 ? 'linear-gradient(180deg, var(--color-primary), var(--color-primary-dark))' : 'var(--glass-border)' }} />
+                  <div className="w-full rounded-t-lg transition-ui duration-300" style={{ height: `${Math.max((month.ricavo / maxTrendRevenue) * 80, 4)}px`, background: index === monthlyTrend.length - 1 ? 'linear-gradient(180deg, var(--color-primary), var(--color-primary-dark))' : 'var(--glass-border)' }} />
                 </div>
                 <span className="text-xs font-medium capitalize" style={{ color: 'var(--color-text-muted)' }}>{month.mese}</span>
               </div>
@@ -682,7 +682,7 @@ const InterrogazioneTab: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* FILTER PANEL */}
-      <div className="rounded-2xl p-5 animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
+      <div className="rounded-2xl p-5" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
         <div className="flex items-center gap-2 mb-4">
           <Filter size={18} style={{ color: 'var(--color-primary)' }} />
           <h3 className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>Filtri</h3>
@@ -745,7 +745,7 @@ const InterrogazioneTab: React.FC = () => {
                   {filteredClientiOptions.map(option => {
                     const sel = selectedClienti.some(c => c.id === option.id);
                     return (
-                      <div key={option.id} className="px-3 py-2 cursor-pointer flex items-center gap-2 text-sm transition-colors" style={{ background: sel ? 'rgba(99, 102, 241, 0.1)' : 'transparent', color: 'var(--color-text-primary)' }} onClick={() => toggleClienteFilter(option)} onMouseEnter={e => (e.currentTarget.style.background = sel ? 'rgba(99, 102, 241, 0.15)' : 'var(--glass-border)')} onMouseLeave={e => (e.currentTarget.style.background = sel ? 'rgba(99, 102, 241, 0.1)' : 'transparent')}>
+                      <div key={option.id} className="px-3 py-2 cursor-pointer flex items-center gap-2 text-sm transition-colors" style={{ background: sel ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : 'transparent', color: 'var(--color-text-primary)' }} onClick={() => toggleClienteFilter(option)} onMouseEnter={e => (e.currentTarget.style.background = sel ? 'color-mix(in srgb, var(--color-primary) 15%, transparent)' : 'var(--glass-border)')} onMouseLeave={e => (e.currentTarget.style.background = sel ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : 'transparent')}>
                         <div className="w-4 h-4 rounded border flex items-center justify-center flex-shrink-0" style={{ borderColor: sel ? 'var(--color-primary)' : 'var(--glass-border)', background: sel ? 'var(--color-primary)' : 'transparent' }}>
                           {sel && <CheckCircle size={12} color="white" />}
                         </div>
@@ -780,7 +780,7 @@ const InterrogazioneTab: React.FC = () => {
                   {filteredTrattamentiOptions.map(option => {
                     const sel = selectedTrattamenti.some(t => t.id === option.id);
                     return (
-                      <div key={option.id} className="px-3 py-2 cursor-pointer flex items-center gap-2 text-sm transition-colors" style={{ background: sel ? 'rgba(99, 102, 241, 0.1)' : 'transparent', color: 'var(--color-text-primary)' }} onClick={() => toggleTrattamentoFilter(option)} onMouseEnter={e => (e.currentTarget.style.background = sel ? 'rgba(99, 102, 241, 0.15)' : 'var(--glass-border)')} onMouseLeave={e => (e.currentTarget.style.background = sel ? 'rgba(99, 102, 241, 0.1)' : 'transparent')}>
+                      <div key={option.id} className="px-3 py-2 cursor-pointer flex items-center gap-2 text-sm transition-colors" style={{ background: sel ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : 'transparent', color: 'var(--color-text-primary)' }} onClick={() => toggleTrattamentoFilter(option)} onMouseEnter={e => (e.currentTarget.style.background = sel ? 'color-mix(in srgb, var(--color-primary) 15%, transparent)' : 'var(--glass-border)')} onMouseLeave={e => (e.currentTarget.style.background = sel ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : 'transparent')}>
                         <div className="w-4 h-4 rounded border flex items-center justify-center flex-shrink-0" style={{ borderColor: sel ? 'var(--color-primary)' : 'var(--glass-border)', background: sel ? 'var(--color-primary)' : 'transparent' }}>
                           {sel && <CheckCircle size={12} color="white" />}
                         </div>
@@ -814,7 +814,7 @@ const InterrogazioneTab: React.FC = () => {
         )}
 
         {/* Execute */}
-        <button onClick={executeReport} disabled={loading} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 disabled:opacity-50" style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark, var(--color-primary)))' }}>
+        <button onClick={executeReport} disabled={loading} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-ui hover:opacity-90 disabled:opacity-50" style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark, var(--color-primary)))' }}>
           {loading ? <RefreshCw size={16} className="animate-spin" /> : <Search size={16} />}
           {loading ? 'Caricamento...' : 'Genera Report'}
         </button>
@@ -862,7 +862,7 @@ const InterrogazioneTab: React.FC = () => {
       {!loading && result && (
         <>
           {/* REPORT HEADER + EXPORT */}
-          <div className="flex items-center justify-between animate-fade-in-up">
+          <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>
                 Report {format(parseISO(dataInizio), 'dd/MM/yyyy')} — {format(parseISO(dataFine), 'dd/MM/yyyy')}
@@ -874,7 +874,7 @@ const InterrogazioneTab: React.FC = () => {
             </div>
             <button
               onClick={exportCSV}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all hover:opacity-80"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-ui hover:opacity-80"
               style={{ background: 'var(--glass-border)', color: 'var(--color-text-primary)' }}
             >
               <Download size={15} />
@@ -883,7 +883,7 @@ const InterrogazioneTab: React.FC = () => {
           </div>
 
           {/* ======== SEZIONE 1: RIEPILOGO KPI ======== */}
-          <div className="rounded-2xl p-5 animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '50ms' }}>
+          <div className="rounded-2xl p-5" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '50ms' }}>
             <SectionHeader icon={BarChart3} title="Riepilogo Generale" />
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
               {[
@@ -905,7 +905,7 @@ const InterrogazioneTab: React.FC = () => {
                   <div key={kpi.label} className="p-3 rounded-xl" style={{ background: `${kpi.color}08`, border: `1px solid ${kpi.color}15` }}>
                     <div className="flex items-center gap-1.5 mb-1">
                       <KIcon size={12} style={{ color: kpi.color }} />
-                      <span className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</span>
+                      <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</span>
                     </div>
                     <p className="text-lg font-bold tabular-nums" style={{ color: 'var(--color-text-primary)' }}>{kpi.value}</p>
                   </div>
@@ -916,7 +916,7 @@ const InterrogazioneTab: React.FC = () => {
 
           {/* ======== SEZIONE 2: PRODUTTIVITA OPERATRICI ======== */}
           {result.produttivita_operatrici.length > 0 && (
-            <div className="rounded-2xl overflow-hidden animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
+            <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '100ms' }}>
               <div className="p-5 pb-0">
                 <SectionHeader icon={UserCheck} title="Produttivit\u00E0 Operatrici" badge={result.produttivita_operatrici.length} />
               </div>
@@ -925,7 +925,7 @@ const InterrogazioneTab: React.FC = () => {
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--glass-border)' }}>
                       {['Operatrice', 'App. Totali', 'Completati', 'Fatturato', 'Ticket Medio', 'Ore Lavorate'].map(col => (
-                        <th key={col} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
+                        <th key={col} className="px-4 py-3 text-left text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
                       ))}
                     </tr>
                   </thead>
@@ -942,7 +942,7 @@ const InterrogazioneTab: React.FC = () => {
                     ))}
                     {/* Totals row */}
                     <tr style={{ borderTop: '2px solid var(--glass-border)' }}>
-                      <td className="px-4 py-3 font-bold text-xs uppercase" style={{ color: 'var(--color-text-muted)' }}>Totale</td>
+                      <td className="px-4 py-3 font-bold text-xs" style={{ color: 'var(--color-text-muted)' }}>Totale</td>
                       <td className="px-4 py-3 tabular-nums font-bold" style={{ color: 'var(--color-text-primary)' }}>{result.produttivita_operatrici.reduce((s, o) => s + o.totale_appuntamenti, 0)}</td>
                       <td className="px-4 py-3 tabular-nums font-bold" style={{ color: 'var(--color-text-primary)' }}>{result.produttivita_operatrici.reduce((s, o) => s + o.appuntamenti_completati, 0)}</td>
                       <td className="px-4 py-3 tabular-nums font-bold" style={{ color: 'var(--color-text-primary)' }}>{formatCurrency(result.produttivita_operatrici.reduce((s, o) => s + o.ricavo_totale, 0))}</td>
@@ -957,7 +957,7 @@ const InterrogazioneTab: React.FC = () => {
 
           {/* ======== SEZIONE 3: RICAVI PER CATEGORIA ======== */}
           {result.ricavi_per_categoria.length > 0 && (
-            <div className="rounded-2xl p-5 animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '150ms' }}>
+            <div className="rounded-2xl p-5" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '150ms' }}>
               <SectionHeader icon={Layers} title="Ricavi per Categoria" badge={result.ricavi_per_categoria.length} />
               <div className="space-y-3">
                 {result.ricavi_per_categoria.map(cat => (
@@ -969,7 +969,7 @@ const InterrogazioneTab: React.FC = () => {
                           className="h-full rounded-lg flex items-center px-2"
                           style={{ width: `${Math.max(cat.percentuale, 3)}%`, background: 'var(--color-primary)', minWidth: '40px' }}
                         >
-                          <span className="text-[10px] font-bold text-white whitespace-nowrap">{cat.percentuale.toFixed(1)}%</span>
+                          <span className="text-xs font-bold text-white whitespace-nowrap">{cat.percentuale.toFixed(1)}%</span>
                         </div>
                       </div>
                     </div>
@@ -986,7 +986,7 @@ const InterrogazioneTab: React.FC = () => {
           {/* ======== SEZIONE 4: TOP TRATTAMENTI + TOP CLIENTI ======== */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Top Trattamenti */}
-            <div className="rounded-2xl overflow-hidden animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '200ms' }}>
+            <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '200ms' }}>
               <div className="p-5 pb-0">
                 <SectionHeader icon={Scissors} title="Top Trattamenti" badge={result.top_trattamenti.length} />
               </div>
@@ -998,7 +998,7 @@ const InterrogazioneTab: React.FC = () => {
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--glass-border)' }}>
                         {['Trattamento', 'N.', 'Fatturato', 'Media'].map(col => (
-                          <th key={col} className="px-4 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
+                          <th key={col} className="px-4 py-2.5 text-left text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
                         ))}
                       </tr>
                     </thead>
@@ -1007,10 +1007,10 @@ const InterrogazioneTab: React.FC = () => {
                         <tr key={t.trattamento_id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="transition-colors" onMouseEnter={e => (e.currentTarget.style.background = 'var(--glass-border)')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2">
-                              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0" style={{ background: i < 3 ? 'var(--color-primary)' : 'var(--glass-border)', color: i < 3 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
+                              <span className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0" style={{ background: i < 3 ? 'var(--color-primary)' : 'var(--glass-border)', color: i < 3 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
                               <div className="min-w-0">
                                 <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{t.trattamento_nome}</p>
-                                {t.categoria_nome && <p className="text-[10px] truncate" style={{ color: 'var(--color-text-muted)' }}>{t.categoria_nome}</p>}
+                                {t.categoria_nome && <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>{t.categoria_nome}</p>}
                               </div>
                             </div>
                           </td>
@@ -1026,7 +1026,7 @@ const InterrogazioneTab: React.FC = () => {
             </div>
 
             {/* Top Clienti */}
-            <div className="rounded-2xl overflow-hidden animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '250ms' }}>
+            <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '250ms' }}>
               <div className="p-5 pb-0">
                 <SectionHeader icon={Crown} title="Top Clienti" badge={result.top_clienti.length} />
               </div>
@@ -1038,7 +1038,7 @@ const InterrogazioneTab: React.FC = () => {
                     <thead>
                       <tr style={{ borderBottom: '1px solid var(--glass-border)' }}>
                         {['Cliente', 'N.', 'Fatturato', 'Media'].map(col => (
-                          <th key={col} className="px-4 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
+                          <th key={col} className="px-4 py-2.5 text-left text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
                         ))}
                       </tr>
                     </thead>
@@ -1047,7 +1047,7 @@ const InterrogazioneTab: React.FC = () => {
                         <tr key={c.cliente_id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="transition-colors" onMouseEnter={e => (e.currentTarget.style.background = 'var(--glass-border)')} onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2">
-                              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0" style={{ background: i < 3 ? 'var(--color-secondary, var(--color-primary))' : 'var(--glass-border)', color: i < 3 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
+                              <span className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0" style={{ background: i < 3 ? 'var(--color-secondary, var(--color-primary))' : 'var(--glass-border)', color: i < 3 ? 'white' : 'var(--color-text-muted)' }}>{i + 1}</span>
                               <span className="font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{c.cognome} {c.nome}</span>
                             </div>
                           </td>
@@ -1064,7 +1064,7 @@ const InterrogazioneTab: React.FC = () => {
           </div>
 
           {/* ======== SEZIONE 5: DETTAGLIO APPUNTAMENTI ======== */}
-          <div className="rounded-2xl overflow-hidden animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '300ms' }}>
+          <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', animationDelay: '300ms' }}>
             <div className="p-5 pb-0">
               <SectionHeader icon={FileText} title="Dettaglio Appuntamenti" badge={result.dettaglio_appuntamenti.length} />
             </div>
@@ -1076,7 +1076,7 @@ const InterrogazioneTab: React.FC = () => {
                   <thead>
                     <tr style={{ borderBottom: '1px solid var(--glass-border)' }}>
                       {['Data', 'Cliente', 'Trattamento', 'Categoria', 'Operatrice', 'Durata', 'Stato', 'Prezzo'].map(col => (
-                        <th key={col} className="px-3 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
+                        <th key={col} className="px-3 py-2.5 text-left text-xs font-semibold whitespace-nowrap" style={{ color: 'var(--color-text-muted)' }}>{col}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1088,13 +1088,13 @@ const InterrogazioneTab: React.FC = () => {
                         <td className="px-3 py-2.5" style={{ color: 'var(--color-text-secondary)' }}>{row.trattamento_nome}</td>
                         <td className="px-3 py-2.5">
                           {row.categoria_trattamento ? (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}>{row.categoria_trattamento}</span>
+                            <span className="px-1.5 py-0.5 rounded text-xs font-medium" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}>{row.categoria_trattamento}</span>
                           ) : <span style={{ color: 'var(--color-text-muted)' }}>—</span>}
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'var(--color-text-secondary)' }}>{row.operatrice_cognome} {row.operatrice_nome}</td>
                         <td className="px-3 py-2.5 tabular-nums text-xs" style={{ color: 'var(--color-text-muted)' }}>{row.durata_minuti > 0 ? `${row.durata_minuti} min` : '—'}</td>
                         <td className="px-3 py-2.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style={{ background: `${statoColor(row.stato)}15`, color: statoColor(row.stato) }}>{statoLabel(row.stato)}</span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: `${statoColor(row.stato)}15`, color: statoColor(row.stato) }}>{statoLabel(row.stato)}</span>
                         </td>
                         <td className="px-3 py-2.5 tabular-nums font-medium text-right" style={{ color: 'var(--color-text-primary)' }}>{formatCurrency(row.prezzo)}</td>
                       </tr>
@@ -1102,7 +1102,7 @@ const InterrogazioneTab: React.FC = () => {
                   </tbody>
                   <tfoot>
                     <tr style={{ borderTop: '2px solid var(--glass-border)' }}>
-                      <td colSpan={7} className="px-3 py-3 font-bold text-xs uppercase" style={{ color: 'var(--color-text-muted)' }}>
+                      <td colSpan={7} className="px-3 py-3 font-bold text-xs" style={{ color: 'var(--color-text-muted)' }}>
                         Totale ({result.dettaglio_appuntamenti.length} righe)
                       </td>
                       <td className="px-3 py-3 tabular-nums font-bold text-right" style={{ color: 'var(--color-text-primary)' }}>
@@ -1112,7 +1112,7 @@ const InterrogazioneTab: React.FC = () => {
                   </tfoot>
                 </table>
                 {result.dettaglio_appuntamenti.length >= 1000 && (
-                  <div className="px-4 py-2.5 text-center text-[10px]" style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>Limite: 1000 righe. Per periodi molto lunghi, restringere i filtri.</div>
+                  <div className="px-4 py-2.5 text-center text-xs" style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>Limite: 1000 righe. Per periodi molto lunghi, restringere i filtri.</div>
                 )}
               </div>
             )}
@@ -1122,7 +1122,7 @@ const InterrogazioneTab: React.FC = () => {
 
       {/* EMPTY STATE */}
       {!loading && !result && (
-        <div className="rounded-2xl p-12 text-center animate-fade-in-up" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
+        <div className="rounded-2xl p-12 text-center" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
           <Search size={40} style={{ color: 'var(--color-text-muted)', margin: '0 auto 16px' }} />
           <p className="text-lg font-medium mb-2" style={{ color: 'var(--color-text-primary)' }}>Seleziona un periodo e premi "Genera Report"</p>
           <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Puoi filtrare per clienti e trattamenti specifici</p>

@@ -58,13 +58,13 @@ export function CampagnaDetailModal({ isOpen, onClose, campagna, onDelete, onSen
           {/* Stato badge */}
           <div className="flex items-center gap-3">
             <span
-              className="px-2.5 py-1 rounded-full text-[10px] font-bold"
+              className="px-2.5 py-1 rounded-full text-xs font-bold"
               style={{ background: stato.bg, color: stato.text }}
             >
               {stato.label}
             </span>
             <span
-              className="px-2 py-0.5 rounded text-[10px] font-medium text-white"
+              className="px-2 py-0.5 rounded text-xs font-medium text-white"
               style={{ background: campagna.canale === 'whatsapp' ? '#25D366' : 'var(--color-primary)' }}
             >
               {campagna.canale === 'whatsapp' ? 'WhatsApp' : 'Email'}
@@ -76,17 +76,17 @@ export function CampagnaDetailModal({ isOpen, onClose, campagna, onDelete, onSen
             <div className="rounded-xl p-3 text-center" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
               <Users size={16} className="mx-auto mb-1" style={{ color: 'var(--color-primary)' }} />
               <p className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>{campagna.totale_destinatari}</p>
-              <p className="text-[9px]" style={{ color: 'var(--color-text-muted)' }}>Destinatari</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Destinatari</p>
             </div>
             <div className="rounded-xl p-3 text-center" style={{ background: 'color-mix(in srgb, var(--color-success) 8%, transparent)' }}>
               <Check size={16} className="mx-auto mb-1" style={{ color: 'var(--color-success)' }} />
               <p className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>{campagna.inviati}</p>
-              <p className="text-[9px]" style={{ color: 'var(--color-text-muted)' }}>Inviati</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Inviati</p>
             </div>
             <div className="rounded-xl p-3 text-center" style={{ background: 'color-mix(in srgb, var(--color-danger) 8%, transparent)' }}>
               <AlertCircle size={16} className="mx-auto mb-1" style={{ color: 'var(--color-danger)' }} />
               <p className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>{campagna.errori}</p>
-              <p className="text-[9px]" style={{ color: 'var(--color-text-muted)' }}>Errori</p>
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Errori</p>
             </div>
           </div>
 
@@ -98,7 +98,7 @@ export function CampagnaDetailModal({ isOpen, onClose, campagna, onDelete, onSen
           {/* Messaggio preview */}
           {campagna.messaggio_personalizzato && (
             <div className="rounded-xl p-3" style={{ background: 'color-mix(in srgb, var(--color-primary) 5%, transparent)', border: '1px solid var(--glass-border)' }}>
-              <p className="text-[10px] font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>Messaggio</p>
+              <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>Messaggio</p>
               <p className="text-xs whitespace-pre-wrap line-clamp-4" style={{ color: 'var(--color-text-secondary)' }}>
                 {campagna.messaggio_personalizzato}
               </p>

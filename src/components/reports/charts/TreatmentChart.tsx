@@ -31,7 +31,7 @@ export const TreatmentChart: React.FC<TreatmentChartProps> = ({ data, loading })
     <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-100 dark:border-gray-700">
       <div className="flex items-center gap-2 mb-6">
         <Scissors size={16} className="text-gray-400" />
-        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
           Top Trattamenti
         </h3>
       </div>
@@ -61,7 +61,7 @@ export const TreatmentChart: React.FC<TreatmentChartProps> = ({ data, loading })
                 </div>
                 <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gray-900 dark:bg-white rounded-full transition-all duration-500"
+                    className="h-full bg-gray-900 dark:bg-white rounded-full transition-ui duration-500"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>

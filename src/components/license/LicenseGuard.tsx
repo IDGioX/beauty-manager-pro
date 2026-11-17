@@ -39,7 +39,7 @@ export const LicenseGuard: React.FC<LicenseGuardProps> = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary-500 to-purple-600">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-base)]">
         <div className="text-center">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mb-4">
             <Key size={40} className="text-white animate-pulse" />

@@ -141,21 +141,21 @@ export const ConsultaGiorno: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-gray-400">
               <Calendar size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Appuntamenti</span>
+              <span className="text-xs font-medium">Appuntamenti</span>
             </div>
             <p className="text-3xl font-bold tracking-tight">{appuntamentiFiltrati.length}</p>
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-gray-400">
               <Users size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Clienti</span>
+              <span className="text-xs font-medium">Clienti</span>
             </div>
             <p className="text-3xl font-bold tracking-tight">{clientiUnici}</p>
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-gray-400">
               <DollarSign size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Incasso</span>
+              <span className="text-xs font-medium">Incasso</span>
             </div>
             <p className="text-3xl font-bold tracking-tight">€{totaleIncasso.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</p>
           </div>

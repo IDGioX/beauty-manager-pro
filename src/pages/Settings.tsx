@@ -549,14 +549,14 @@ export function Settings() {
               </div>
               <button
                 onClick={() => { navigator.clipboard.writeText(restoreLogModal).then(() => showToast('Log copiato', 'success')); }}
-                className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-white"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-white"
                 style={{ background: 'rgba(255,255,255,0.1)' }}
               >
                 Copia
               </button>
             </div>
             <div className="px-6 py-4 max-h-[60vh] overflow-y-auto">
-              <pre className="text-[11px] font-mono whitespace-pre-wrap" style={{ color: 'var(--color-text-primary)', background: 'var(--glass-border)', padding: 12, borderRadius: 8 }}>
+              <pre className="text-xs font-mono whitespace-pre-wrap" style={{ color: 'var(--color-text-primary)', background: 'var(--glass-border)', padding: 12, borderRadius: 8 }}>
                 {restoreLogModal}
               </pre>
             </div>
@@ -574,7 +574,7 @@ export function Settings() {
           <nav className="space-y-1">
             {tabGroups.map((group, gi) => (
               <div key={group.label} className={gi > 0 ? 'mt-4' : ''}>
-                <p className="text-[9px] uppercase tracking-wider font-semibold px-3 mb-1" style={{ color: 'var(--color-text-muted)' }}>{group.label}</p>
+                <p className="text-xs font-semibold px-3 mb-1" style={{ color: 'var(--color-text-muted)' }}>{group.label}</p>
                 {group.tabs.map(tab => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.id;
@@ -582,7 +582,7 @@ export function Settings() {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-ui text-left"
                       style={{
                         background: isActive ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent',
                         color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
@@ -600,11 +600,11 @@ export function Settings() {
 
         {/* Contenuto tab — scrollabile */}
         <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
-          <div className="animate-fade-in-up">
+          <div className="">
           {activeTab === 'account' && (
             <div className="space-y-6">
               <div
-                className="rounded-2xl p-6 card-hover-lift"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'var(--card-bg)',
                   border: '1px solid var(--glass-border)',
@@ -907,7 +907,7 @@ export function Settings() {
           {activeTab === 'azienda' && (
             <div className="space-y-6">
               <div
-                className="rounded-2xl p-6 card-hover-lift"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'var(--card-bg)',
                   border: '1px solid var(--glass-border)',
@@ -1024,23 +1024,23 @@ export function Settings() {
                         {o.attivo && (
                           <div className="flex items-center gap-2 flex-1 flex-wrap">
                             {/* Mattina */}
-                            <span className="text-[9px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Matt.</span>
+                            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Matt.</span>
                             <input type="time" value={o.mattina_inizio || ''} onChange={e => updateOrarioField(o.giorno, 'mattina_inizio', e.target.value || null)}
-                              className="px-2 py-1 rounded-lg text-[11px] w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
-                            <span className="text-[9px]" style={{ color: 'var(--color-text-muted)' }}>-</span>
+                              className="px-2 py-1 rounded-lg text-xs w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
+                            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>-</span>
                             <input type="time" value={o.mattina_fine || ''} onChange={e => updateOrarioField(o.giorno, 'mattina_fine', e.target.value || null)}
-                              className="px-2 py-1 rounded-lg text-[11px] w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
+                              className="px-2 py-1 rounded-lg text-xs w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
 
                             {/* Separatore */}
                             <div className="w-px h-4 mx-1" style={{ background: 'var(--glass-border)' }} />
 
                             {/* Pomeriggio */}
-                            <span className="text-[9px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Pom.</span>
+                            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Pom.</span>
                             <input type="time" value={o.pomeriggio_inizio || ''} onChange={e => updateOrarioField(o.giorno, 'pomeriggio_inizio', e.target.value || null)}
-                              className="px-2 py-1 rounded-lg text-[11px] w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
-                            <span className="text-[9px]" style={{ color: 'var(--color-text-muted)' }}>-</span>
+                              className="px-2 py-1 rounded-lg text-xs w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
+                            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>-</span>
                             <input type="time" value={o.pomeriggio_fine || ''} onChange={e => updateOrarioField(o.giorno, 'pomeriggio_fine', e.target.value || null)}
-                              className="px-2 py-1 rounded-lg text-[11px] w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
+                              className="px-2 py-1 rounded-lg text-xs w-[90px]" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)' }} />
                           </div>
                         )}
                         {!o.attivo && (
@@ -1062,7 +1062,7 @@ export function Settings() {
           {activeTab === 'license' && (
             <div className="space-y-6">
               <div
-                className="rounded-2xl p-6 card-hover-lift"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'var(--card-bg)',
                   border: '1px solid var(--glass-border)',
@@ -1091,7 +1091,7 @@ export function Settings() {
           {activeTab === 'users' && (
             <div className="space-y-6">
               <div
-                className="rounded-2xl p-6 card-hover-lift"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'var(--card-bg)',
                   border: '1px solid var(--glass-border)',
@@ -1120,7 +1120,7 @@ export function Settings() {
           {activeTab === 'smtp' && (
             <div className="space-y-6">
               <div
-                className="rounded-2xl p-6 card-hover-lift"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'var(--card-bg)',
                   border: '1px solid var(--glass-border)',
@@ -1162,7 +1162,7 @@ export function Settings() {
                         className="sr-only peer"
                       />
                       <div
-                        className="w-11 h-6 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"
+                        className="w-11 h-6 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-ui"
                         style={{
                           background: smtpForm.enabled ? 'var(--color-primary)' : 'var(--color-text-muted)',
                         }}
@@ -1320,7 +1320,7 @@ export function Settings() {
             <div className="space-y-6">
               {/* Sezione Backup & Ripristino */}
               <div
-                className="rounded-2xl p-6 card-hover-lift"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'var(--card-bg)',
                   border: '1px solid var(--glass-border)',
@@ -1431,7 +1431,7 @@ export function Settings() {
                       {backups.map((backup) => (
                         <div
                           key={backup.file_path}
-                          className="rounded-xl p-4 transition-shadow hover:shadow-md"
+                          className="rounded-xl p-4 transition-shadow"
                           style={{
                             background: 'var(--card-hover)',
                             border: '1px solid var(--glass-border)',
@@ -1524,7 +1524,7 @@ export function Settings() {
           {activeTab === 'updates' && (
             <div className="space-y-6">
               <div
-                className="rounded-2xl p-6 card-hover-lift"
+                className="rounded-2xl p-6"
                 style={{
                   background: 'var(--card-bg)',
                   border: '1px solid var(--glass-border)',
@@ -1599,7 +1599,7 @@ export function Settings() {
                         style={{ background: 'var(--glass-border)' }}
                       >
                         <div
-                          className="h-full rounded-full transition-all duration-300"
+                          className="h-full rounded-full transition-ui duration-300"
                           style={{
                             width: `${updateProgress.percentage}%`,
                             background: 'var(--color-primary)',

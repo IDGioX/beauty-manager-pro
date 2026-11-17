@@ -120,7 +120,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <button
               onClick={() => setFormato('excel')}
-              className={`p-4 border-2 rounded-lg transition-all ${
+              className={`p-4 border-2 rounded-lg transition-ui ${
                 formato === 'excel'
                   ? 'border-green-500'
                   : ''
@@ -141,7 +141,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
             <button
               onClick={() => setFormato('pdf')}
-              className={`p-4 border-2 rounded-lg transition-all ${
+              className={`p-4 border-2 rounded-lg transition-ui ${
                 formato === 'pdf'
                   ? 'border-blue-500'
                   : ''

@@ -273,7 +273,7 @@ const RenewPanel: React.FC<{
           onClick={() => onSelectPlan(plan.id)}
           disabled={loading}
           className={`
-            p-3 rounded-lg border-2 transition-all text-left text-sm
+            p-3 rounded-lg border-2 transition-ui text-left text-sm
             ${selectedPlan === plan.id
               ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
               : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'

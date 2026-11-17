@@ -69,7 +69,7 @@ export function Insights() {
         <button
           onClick={loadData}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-ui"
           style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', color: 'var(--color-text-secondary)' }}
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
@@ -89,7 +89,7 @@ export function Insights() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all flex-1 justify-center"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-ui flex-1 justify-center"
               style={{
                 background: isActive ? 'var(--card-bg)' : 'transparent',
                 color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
@@ -201,7 +201,7 @@ function TabClienti({ data }: { data: InsightsData }) {
           <div key={seg.id}>
             <button
               onClick={() => setExpandedSegment(expandedSegment === seg.id ? null : seg.id)}
-              className="w-full flex items-center justify-between p-4 rounded-2xl transition-all"
+              className="w-full flex items-center justify-between p-4 rounded-2xl transition-ui"
               style={{
                 background: 'var(--card-bg)',
                 border: expandedSegment === seg.id ? `1px solid color-mix(in srgb, ${seg.color} 30%, transparent)` : '1px solid var(--glass-border)',
@@ -418,7 +418,7 @@ function OccupazioneHeatmap({ slots }: { slots: InsightsData['occupazione'] }) {
         <div className="grid gap-1 mb-1" style={{ gridTemplateColumns: '60px repeat(10, 1fr)' }}>
           <div />
           {fasce.map(f => (
-            <div key={f} className="text-center text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            <div key={f} className="text-center text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
               {f}
             </div>
           ))}
@@ -435,7 +435,7 @@ function OccupazioneHeatmap({ slots }: { slots: InsightsData['occupazione'] }) {
               return (
                 <div
                   key={f}
-                  className="rounded-md aspect-[2/1] flex items-center justify-center text-[10px] font-medium transition-all cursor-default"
+                  className="rounded-md aspect-[2/1] flex items-center justify-center text-xs font-medium transition-ui cursor-default"
                   style={{
                     background: val > 0
                       ? `color-mix(in srgb, var(--color-primary) ${Math.round(intensity * 60 + 5)}%, var(--card-bg))`
@@ -485,11 +485,11 @@ function MargineBar({ margine, maxRicavo }: { margine: InsightsData['margini_tra
           style={{ width: `${costoWidth}%`, background: 'color-mix(in srgb, var(--color-danger) 20%, transparent)' }}
         />
         <div className="absolute inset-0 flex items-center justify-between px-2">
-          <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+          <span className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
             {margine.ricavo_totale.toFixed(0)}€ ricavo
           </span>
           {margine.costo_prodotti > 0 && (
-            <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
               {margine.costo_prodotti.toFixed(0)}€ costi
             </span>
           )}
@@ -521,11 +521,11 @@ function MonthlyChart({ months }: { months: InsightsData['confronto_mesi'] }) {
 
           return (
             <div key={m.mese} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
-              <span className="text-[10px] font-bold" style={{ color: 'var(--color-text-primary)' }}>
+              <span className="text-xs font-bold" style={{ color: 'var(--color-text-primary)' }}>
                 {m.ricavo >= 1000 ? `${(m.ricavo / 1000).toFixed(1)}k` : `${m.ricavo.toFixed(0)}€`}
               </span>
               <div
-                className="w-full rounded-t-lg transition-all"
+                className="w-full rounded-t-lg transition-ui"
                 style={{
                   height: `${Math.max(height, 2)}%`,
                   background: i === months.length - 1
@@ -533,7 +533,7 @@ function MonthlyChart({ months }: { months: InsightsData['confronto_mesi'] }) {
                     : 'color-mix(in srgb, var(--color-primary) 30%, transparent)',
                 }}
               />
-              <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                 {formatMonth(m.mese)}
               </span>
             </div>

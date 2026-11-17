@@ -188,7 +188,7 @@ export function ProdottiUsatiSection({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <SectionIcon size={16} className="text-gray-400" />
-          <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
             {sectionTitle}
           </span>
         </div>

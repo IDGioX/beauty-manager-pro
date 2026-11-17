@@ -570,7 +570,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                   <div className="max-h-[60vh] overflow-y-auto">
                     {/* Da risolvere */}
                     <div className="px-6 py-4">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider mb-3 flex items-center gap-2" style={{ color: 'var(--color-warning)' }}>
+                      <p className="text-xs font-semibold mb-3 flex items-center gap-2" style={{ color: 'var(--color-warning)' }}>
                         <AlertTriangle size={12} /> Da risolvere ({pendingAppuntamenti.length})
                       </p>
                       <div className="space-y-3">
@@ -586,14 +586,14 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                               <div className="flex items-start justify-between">
                                 <div>
                                   <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
-                                    {app.omaggio && <span className="text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded mr-1.5" style={{ background: 'color-mix(in srgb, var(--color-success) 15%, transparent)', color: 'var(--color-success)' }}>OMG</span>}
+                                    {app.omaggio && <span className="text-xs font-bold px-1.5 py-0.5 rounded mr-1.5" style={{ background: 'color-mix(in srgb, var(--color-success) 15%, transparent)', color: 'var(--color-success)' }}>OMG</span>}
                                     {app.cliente_nome} {app.cliente_cognome}
                                   </p>
                                   <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
                                     {ora} · {app.trattamento_nome} · {app.operatrice_nome} {app.operatrice_cognome}
                                   </p>
                                 </div>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: 'color-mix(in srgb, var(--color-warning) 15%, transparent)', color: 'var(--color-warning)' }}>
+                                <span className="text-xs px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: 'color-mix(in srgb, var(--color-warning) 15%, transparent)', color: 'var(--color-warning)' }}>
                                   {app.stato}
                                 </span>
                               </div>
@@ -601,8 +601,8 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                               {/* Badge pacchetto */}
                               {sedutaInfo && (
                                 <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg" style={{ background: 'color-mix(in srgb, var(--color-primary) 6%, transparent)' }}>
-                                  <span className="text-[10px] font-semibold" style={{ color: 'var(--color-primary)' }}>📦</span>
-                                  <span className="text-[11px]" style={{ color: 'var(--color-text-primary)' }}>
+                                  <span className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>📦</span>
+                                  <span className="text-xs" style={{ color: 'var(--color-text-primary)' }}>
                                     Seduta {sedutaInfo.numero_seduta}/{sedutaInfo.sedute_totali} — {sedutaInfo.pacchetto_nome}
                                   </span>
                                 </div>
@@ -610,7 +610,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
 
                               {/* Prezzo */}
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] shrink-0" style={{ color: 'var(--color-text-muted)' }}>Prezzo €</span>
+                                <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>Prezzo €</span>
                                 {sedutaInfo ? (
                                   <span className="text-xs font-medium" style={{ color: 'var(--color-success)' }}>€0 — pacchetto</span>
                                 ) : (
@@ -621,7 +621,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                                       style={{ background: 'var(--input-bg, var(--card-bg))', border: prezzoVal ? '1px solid var(--glass-border)' : '1px solid color-mix(in srgb, var(--color-warning) 40%, transparent)', color: 'var(--color-text-primary)', outline: 'none', maxWidth: 120 }}
                                       placeholder="Da inserire" />
                                     {!prezzoVal && (
-                                      <span className="text-[9px] font-medium" style={{ color: 'var(--color-warning)' }}>mancante</span>
+                                      <span className="text-xs font-medium" style={{ color: 'var(--color-warning)' }}>mancante</span>
                                     )}
                                   </>
                                 )}
@@ -667,10 +667,10 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                       <div className="px-6 pb-4">
                         <button onClick={() => setShowCompletati(!showCompletati)}
                           className="w-full flex items-center justify-between py-2 text-left" style={{ borderTop: '1px solid var(--glass-border)' }}>
-                          <span className="text-[10px] font-semibold uppercase tracking-wider flex items-center gap-2 pt-2" style={{ color: 'var(--color-success)' }}>
+                          <span className="text-xs font-semibold flex items-center gap-2 pt-2" style={{ color: 'var(--color-success)' }}>
                             <Check size={12} /> Completati ({completati.length})
                           </span>
-                          <span className="text-[10px] pt-2" style={{ color: 'var(--color-text-muted)' }}>{showCompletati ? 'nascondi' : 'mostra'}</span>
+                          <span className="text-xs pt-2" style={{ color: 'var(--color-text-muted)' }}>{showCompletati ? 'nascondi' : 'mostra'}</span>
                         </button>
                         {showCompletati && (
                           <div className="space-y-1 mt-2">
@@ -693,7 +693,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                     {/* Annullati/No Show */}
                     {annullati.length > 0 && (
                       <div className="px-6 pb-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider mb-2 flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
+                        <p className="text-xs font-semibold mb-2 flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
                           <XCircle size={12} /> Annullati / No Show ({annullati.length})
                         </p>
                         <div className="space-y-1">
@@ -703,7 +703,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                               <div key={app.id} className="flex items-center gap-3 px-3 py-1.5 rounded-lg text-xs" style={{ opacity: 0.6 }}>
                                 <span style={{ color: 'var(--color-text-muted)' }}>{ora}</span>
                                 <span className="font-medium flex-1" style={{ color: 'var(--color-text-primary)' }}>{app.cliente_nome} {app.cliente_cognome}</span>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-danger) 15%, transparent)', color: 'var(--color-danger)' }}>{app.stato}</span>
+                                <span className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-danger) 15%, transparent)', color: 'var(--color-danger)' }}>{app.stato}</span>
                               </div>
                             );
                           })}
@@ -744,7 +744,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
 
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
         {/* Header con controlli */}
-        <div className="mb-4 flex items-center justify-between animate-fade-in-up">
+        <div className="mb-4 flex items-center justify-between">
           <div>
             <h2
               className="text-xl font-semibold capitalize"
@@ -768,7 +768,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
             >
               <button
                 onClick={() => setViewMode('day')}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-all"
+                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-ui"
                 style={{
                   background: viewMode === 'day' ? 'var(--color-primary)' : 'transparent',
                   color: viewMode === 'day' ? 'white' : 'var(--color-text-secondary)',
@@ -778,7 +778,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
               </button>
               <button
                 onClick={() => setViewMode('week')}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-all"
+                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-ui"
                 style={{
                   background: viewMode === 'week' ? 'var(--color-primary)' : 'transparent',
                   color: viewMode === 'week' ? 'white' : 'var(--color-text-secondary)',
@@ -788,7 +788,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
               </button>
               <button
                 onClick={() => setViewMode('month')}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-all"
+                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-ui"
                 style={{
                   background: viewMode === 'month' ? 'var(--color-primary)' : 'transparent',
                   color: viewMode === 'month' ? 'white' : 'var(--color-text-secondary)',
@@ -1088,15 +1088,15 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
 
                 return (
                   <div className="fc-event-main-frame" style={{ overflow: 'hidden', height: '100%', padding: '2px 4px', position: 'relative' }}>
-                    <div className="fc-event-time" style={{ fontSize: '10px', fontWeight: 600, opacity: 0.85 }}>{arg.timeText}</div>
-                    <div style={{ fontSize: '11px', fontWeight: 600, lineHeight: 1.2, textDecoration: isCancelled ? 'line-through' : undefined, opacity: isCancelled ? 0.6 : 1 }}>
+                    <div className="fc-event-time" style={{ fontSize: 12, fontWeight: 600, opacity: 0.85 }}>{arg.timeText}</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.2, textDecoration: isCancelled ? 'line-through' : undefined, opacity: isCancelled ? 0.6 : 1 }}>
                       {isCancelled ? '✕ ' : ''}{clienteName}
                     </div>
                     {trattamentiList.length > 0 && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px', marginTop: '2px' }}>
                         {trattamentiList.map((t, i) => (
                           <span key={i} style={{
-                            fontSize: '9px', lineHeight: 1, padding: '1px 4px', borderRadius: '3px',
+                            fontSize: 12, lineHeight: 1, padding: '1px 4px', borderRadius: '3px',
                             background: 'rgba(255,255,255,0.2)', whiteSpace: 'nowrap',
                           }}>{t}</span>
                         ))}
@@ -1105,7 +1105,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                     {isOmaggio && (
                       <span style={{
                         position: 'absolute', top: 2, right: 3,
-                        fontSize: '8px', fontWeight: 800, letterSpacing: '0.5px',
+                        fontSize: 12, fontWeight: 800, letterSpacing: '0.5px',
                         padding: '1px 4px', borderRadius: '3px',
                         background: 'rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.9)',
                       }}>OMG</span>

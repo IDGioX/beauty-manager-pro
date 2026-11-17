@@ -134,7 +134,7 @@ export function WhatsNewModal({ isOpen, onClose, releaseInfo }: WhatsNewModalPro
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-lg mx-4 rounded-2xl overflow-hidden shadow-2xl animate-fade-in-up"
+        className="relative w-full max-w-lg mx-4 rounded-2xl overflow-hidden shadow-2xl"
         style={{
           background: 'var(--card-bg)',
           border: '1px solid var(--glass-border)',

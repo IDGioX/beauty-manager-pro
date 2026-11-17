@@ -700,6 +700,12 @@ html, body {
   }
 
   .tabular { font-variant-numeric: tabular-nums; }
+  /* Al posto di transition-all: solo ciò che cambia davvero, anche le barre che si allungano */
+  .transition-ui {
+    transition-property: background-color, border-color, color, box-shadow, opacity, width, height, scale;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
 }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

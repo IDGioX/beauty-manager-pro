@@ -154,7 +154,7 @@ export const Login: React.FC = () => {
           <div
             className="relative p-8 text-center"
             style={{
-              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)'
+              background: 'var(--color-primary)'
             }}
           >
             <motion.div
@@ -407,7 +407,7 @@ export const Login: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="text-center text-xs mt-8 tracking-wide"
+          className="text-center text-xs mt-8"
           style={{ color: 'var(--color-text-muted)' }}
         >
           Beauty Manager Pro {appVersion ? `v${appVersion}` : ''}

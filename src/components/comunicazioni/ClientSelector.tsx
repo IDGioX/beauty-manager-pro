@@ -91,7 +91,7 @@ export function ClientSelector({ canale, selectedClientIds, onSelectionChange }:
         </div>
         <div className="flex items-center gap-2">
           <span
-            className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
+            className="px-2 py-0.5 rounded-full text-xs font-bold text-white"
             style={{ background: 'var(--color-primary)' }}
           >
             {selectedClientIds.length} selezionati
@@ -126,7 +126,7 @@ export function ClientSelector({ canale, selectedClientIds, onSelectionChange }:
           </label>
           <div className="flex gap-2">
             <div className="flex-1">
-              <label className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Giorni ultima visita (min)</label>
+              <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Giorni ultima visita (min)</label>
               <input
                 type="number"
                 min={0}
@@ -138,7 +138,7 @@ export function ClientSelector({ canale, selectedClientIds, onSelectionChange }:
               />
             </div>
             <div className="flex-1">
-              <label className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Giorni ultima visita (max)</label>
+              <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Giorni ultima visita (max)</label>
               <input
                 type="number"
                 min={0}
@@ -237,7 +237,7 @@ export function ClientSelector({ canale, selectedClientIds, onSelectionChange }:
 
                 {/* Avatar */}
                 <div
-                  className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-[10px] font-bold"
+                  className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold"
                   style={{ background: getAvatarColor(client.nome + client.cognome) }}
                 >
                   {initials}
@@ -249,7 +249,7 @@ export function ClientSelector({ canale, selectedClientIds, onSelectionChange }:
                     {client.nome} {client.cognome}
                   </p>
                   {contact && (
-                    <p className="text-[11px] truncate" style={{ color: 'var(--color-text-muted)' }}>
+                    <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
                       {contact}
                     </p>
                   )}

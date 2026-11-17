@@ -258,7 +258,7 @@ export function CampagnaSendModal({ isOpen, onClose, campagna, onCompleted, auto
             )}
             <div>
               <h2 className="font-bold text-sm text-white truncate max-w-[260px]">{campagna.nome}</h2>
-              <p className="text-[10px] text-white/50">
+              <p className="text-xs text-white/50">
                 {phase === 'sending' ? `${sent + errors}/${total} inviati` : `${selectedClientIds.length} destinatari`}
               </p>
             </div>
@@ -306,12 +306,12 @@ export function CampagnaSendModal({ isOpen, onClose, campagna, onCompleted, auto
           <>
             {/* Progress */}
             <div className="px-6 py-3">
-              <div className="flex justify-between text-[10px] mb-1" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="flex justify-between text-xs mb-1" style={{ color: 'var(--color-text-muted)' }}>
                 <span>{sent + errors} / {total}</span>
                 <span>{Math.round(progress)}%</span>
               </div>
               <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--glass-border)' }}>
-                <div className="h-full rounded-full transition-all duration-300" style={{ width: `${progress}%`, background: 'var(--color-primary)' }} />
+                <div className="h-full rounded-full transition-ui duration-300" style={{ width: `${progress}%`, background: 'var(--color-primary)' }} />
               </div>
               {status === 'completed' && (
                 <div className="flex gap-4 mt-2">
@@ -351,9 +351,9 @@ export function CampagnaSendModal({ isOpen, onClose, campagna, onCompleted, auto
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{client.nome} {client.cognome}</p>
-                      {result.error && <p className="text-[10px] truncate" style={{ color: 'var(--color-danger, #ef4444)' }}>{result.error}</p>}
+                      {result.error && <p className="text-xs truncate" style={{ color: 'var(--color-danger, #ef4444)' }}>{result.error}</p>}
                     </div>
-                    <span className="text-[10px] shrink-0" style={{ color: 'var(--color-text-muted)' }}>
+                    <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>
                       {campagna.canale === 'whatsapp' ? (client.cellulare || '') : (client.email || '')}
                     </span>
                   </div>

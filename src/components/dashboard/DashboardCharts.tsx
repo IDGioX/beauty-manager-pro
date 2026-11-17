@@ -73,9 +73,9 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ animationDelay: '0.15s' }}>
       {/* 1. Fatturato Ultimi 7 Giorni */}
-      <div style={cardStyle} className="card-hover-lift">
+      <div style={cardStyle} className="">
         <div style={titleStyle}>
           <TrendingUp size={16} style={{ color: 'var(--color-primary)' }} />
           Fatturato 7 Giorni
@@ -93,12 +93,12 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
                 </defs>
                 <XAxis
                   dataKey="giorno"
-                  tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
+                  tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
+                  tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `${v}€`}
@@ -133,7 +133,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
       </div>
 
       {/* 2. Appuntamenti per Stato - Donut */}
-      <div style={cardStyle} className="card-hover-lift">
+      <div style={cardStyle} className="">
         <div style={titleStyle}>
           <PieIcon size={16} style={{ color: 'var(--color-primary)' }} />
           Appuntamenti Oggi
@@ -210,7 +210,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
       </div>
 
       {/* 3. Appuntamenti Settimanali - Bar Chart */}
-      <div style={cardStyle} className="card-hover-lift">
+      <div style={cardStyle} className="">
         <div style={titleStyle}>
           <BarChart3 size={16} style={{ color: 'var(--color-primary)' }} />
           Appuntamenti 7 Giorni
@@ -222,12 +222,12 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
               <BarChart data={chartData.appuntamenti_giornalieri} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                 <XAxis
                   dataKey="giorno"
-                  tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
+                  tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
+                  tick={{ fill: 'var(--color-text-muted)', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   allowDecimals={false}

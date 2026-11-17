@@ -137,7 +137,7 @@ export function ProdottoModal({
         <div className="space-y-4">
           <div className="flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
             <Package size={16} />
-            <span className="text-xs font-medium uppercase tracking-wide">
+            <span className="text-xs font-medium">
               Informazioni Prodotto
             </span>
           </div>
@@ -226,7 +226,7 @@ export function ProdottoModal({
         <div className="pt-6 space-y-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
             <Box size={16} />
-            <span className="text-xs font-medium uppercase tracking-wide">
+            <span className="text-xs font-medium">
               Unità e Quantità
             </span>
           </div>
@@ -292,7 +292,7 @@ export function ProdottoModal({
         <div className="pt-6 space-y-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
             <Euro size={16} />
-            <span className="text-xs font-medium uppercase tracking-wide">
+            <span className="text-xs font-medium">
               Prezzo
             </span>
           </div>
@@ -320,7 +320,7 @@ export function ProdottoModal({
         <div className="pt-6 space-y-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
             <Calendar size={16} />
-            <span className="text-xs font-medium uppercase tracking-wide">
+            <span className="text-xs font-medium">
               Scadenza e Note
             </span>
           </div>

@@ -177,7 +177,7 @@ const TrattamentiMultiSelect: React.FC<{
         ref={dropdownRef}
         className="fixed rounded-xl shadow-2xl overflow-hidden"
         style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width, zIndex: 150,
-          background: 'var(--bg-base, #fff)', border: '2px solid var(--color-primary, #6366f1)' }}
+          background: 'var(--bg-base, #fff)', border: '2px solid var(--color-primary)' }}
       >
         <div className="max-h-52 overflow-y-auto">
           {available.length === 0 ? (
@@ -220,7 +220,7 @@ const TrattamentiMultiSelect: React.FC<{
       <div ref={triggerRef}>
         <div
           onClick={openDropdown}
-          className={`w-full rounded-xl cursor-pointer transition-all duration-200 ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
+          className={`w-full rounded-xl cursor-pointer transition-ui duration-200 ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
           style={{
             background: 'var(--input-bg, var(--card-bg))',
             border: isOpen ? '2px solid var(--color-primary)' : '2px solid var(--glass-border)',
@@ -239,9 +239,9 @@ const TrattamentiMultiSelect: React.FC<{
                 >
                   <Scissors size={12} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
                   <span className="text-xs font-medium flex-1 truncate" style={{ color: 'var(--color-text-primary)' }}>{t.nome}</span>
-                  <span className="text-[10px] shrink-0" style={{ color: 'var(--color-text-muted)' }}>{t.durata_minuti} min</span>
+                  <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>{t.durata_minuti} min</span>
                   {t.prezzo_listino != null && t.prezzo_listino > 0 && (
-                    <span className="text-[10px] font-medium shrink-0" style={{ color: 'var(--color-text-secondary)' }}>€{t.prezzo_listino.toFixed(2)}</span>
+                    <span className="text-xs font-medium shrink-0" style={{ color: 'var(--color-text-secondary)' }}>€{t.prezzo_listino.toFixed(2)}</span>
                   )}
                   <button
                     type="button"
@@ -978,7 +978,7 @@ export const AppuntamentoModal: React.FC = () => {
       <button
         type="button"
         onClick={() => handleNavigateTo(page, entityId)}
-        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium transition-all"
+        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-ui"
         style={{
           color: 'var(--color-primary)',
           background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)',
@@ -1021,7 +1021,7 @@ export const AppuntamentoModal: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <User size={16} style={{ color: 'var(--color-text-muted)' }} />
-              <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Cliente</span>
+              <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Cliente</span>
               <QuickNavButton page="clienti" entityId={clienteId} title="Apri anagrafica cliente" />
               <QuickNavButton page="pacchetti" entityId={clienteId} title="Vai ai pacchetti del cliente" />
             </div>
@@ -1263,12 +1263,12 @@ export const AppuntamentoModal: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Package size={16} style={{ color: 'var(--color-primary)' }} />
-                  <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Pacchetto</span>
+                  <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Pacchetto</span>
                 </div>
                 {/* Toggle collega */}
                 {!sedutaLinkata && (
                   <button type="button" onClick={() => handleToggleCollega(!collegaPacchetto)}
-                    className="flex items-center gap-2 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors"
+                    className="flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors"
                     style={{
                       background: collegaPacchetto ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'var(--glass-border)',
                       color: collegaPacchetto ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -1287,7 +1287,7 @@ export const AppuntamentoModal: React.FC = () => {
                       <span className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
                         Seduta {sedutaLinkata.numero_seduta} di {sedutaLinkata.sedute_totali}
                       </span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded font-medium"
+                      <span className="text-xs px-1.5 py-0.5 rounded font-medium"
                         style={{ background: sedutaLinkata.stato_seduta === 'completata' ? 'color-mix(in srgb, var(--color-success) 15%, transparent)' : 'color-mix(in srgb, var(--color-primary) 15%, transparent)', color: sedutaLinkata.stato_seduta === 'completata' ? 'var(--color-success)' : 'var(--color-primary)' }}>
                         {sedutaLinkata.stato_seduta === 'completata' ? 'Completata' : 'Pianificata'}
                       </span>
@@ -1296,33 +1296,33 @@ export const AppuntamentoModal: React.FC = () => {
 
                     {/* Progress sedute */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Sedute</span>
+                      <span className="text-xs w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Sedute</span>
                       <div className="flex items-center gap-1 flex-1">
                         {Array.from({ length: sedutaLinkata.sedute_totali }, (_, i) => (
                           <div key={i} className="w-2 h-2 rounded-full" style={{ background: i < sedutaLinkata.sedute_completate ? 'var(--color-success)' : 'var(--glass-border)' }} />
                         ))}
-                        <span className="text-[10px] ml-1" style={{ color: 'var(--color-text-muted)' }}>{sedutaLinkata.sedute_completate}/{sedutaLinkata.sedute_totali}</span>
+                        <span className="text-xs ml-1" style={{ color: 'var(--color-text-muted)' }}>{sedutaLinkata.sedute_completate}/{sedutaLinkata.sedute_totali}</span>
                       </div>
                     </div>
 
                     {/* Progress pagamento */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Pagato</span>
+                      <span className="text-xs w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Pagato</span>
                       <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--glass-border)' }}>
                         <div className="h-full rounded-full" style={{ width: `${payPct}%`, background: payPct >= 100 ? 'var(--color-success)' : 'var(--color-primary)' }} />
                       </div>
-                      <span className="text-[10px] shrink-0" style={{ color: 'var(--color-text-muted)' }}>{formatPrice(sedutaLinkata.importo_pagato)} / {formatPrice(sedutaLinkata.importo_totale)}</span>
+                      <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>{formatPrice(sedutaLinkata.importo_pagato)} / {formatPrice(sedutaLinkata.importo_totale)}</span>
                     </div>
 
                     {/* Prezzo appuntamento */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Prezzo</span>
+                      <span className="text-xs w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Prezzo</span>
                       <span className="text-xs font-medium" style={{ color: 'var(--color-success)' }}>€0 — incluso nel pacchetto</span>
                     </div>
 
                     {sedutaLinkata.stato_seduta === 'pianificata' && (
                       <button type="button" onClick={() => { setCollegaPacchetto(false); setWasUnlinked(true); setSedutaLinkata(null); setPrezzoApplicato(prezzoPrePacchettoRef.current); setTrattamentoIds(trattamentoIdsPrePacchettoRef.current); setTrattamentiPacchetto([]); setSelectedTrattamentiPkgIds([]); }}
-                        className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                        className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                         Scollega dal pacchetto
                       </button>
                     )}
@@ -1418,27 +1418,27 @@ export const AppuntamentoModal: React.FC = () => {
 
                         {/* Progress sedute */}
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Sedute</span>
+                          <span className="text-xs w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Sedute</span>
                           <div className="flex items-center gap-1 flex-1">
                             {Array.from({ length: Math.min(selectedPkg.sedute_totali, 15) }, (_, i) => (
                               <div key={i} className="w-2 h-2 rounded-full" style={{ background: i < selectedPkg.sedute_completate ? 'var(--color-success)' : i === selectedPkg.sedute_completate ? 'var(--color-primary)' : 'var(--glass-border)' }} />
                             ))}
-                            <span className="text-[10px] ml-1" style={{ color: 'var(--color-text-muted)' }}>{selectedPkg.sedute_completate}/{selectedPkg.sedute_totali}</span>
+                            <span className="text-xs ml-1" style={{ color: 'var(--color-text-muted)' }}>{selectedPkg.sedute_completate}/{selectedPkg.sedute_totali}</span>
                           </div>
                         </div>
 
                         {/* Progress pagamento */}
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Pagato</span>
+                          <span className="text-xs w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Pagato</span>
                           <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--glass-border)' }}>
                             <div className="h-full rounded-full" style={{ width: `${payPct}%`, background: payPct >= 100 ? 'var(--color-success)' : 'var(--color-primary)' }} />
                           </div>
-                          <span className="text-[10px] shrink-0" style={{ color: 'var(--color-text-muted)' }}>{formatPrice(selectedPkg.importo_pagato)} / {formatPrice(selectedPkg.importo_totale)}</span>
+                          <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>{formatPrice(selectedPkg.importo_pagato)} / {formatPrice(selectedPkg.importo_totale)}</span>
                         </div>
 
                         {/* Prezzo */}
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Prezzo</span>
+                          <span className="text-xs w-12 shrink-0" style={{ color: 'var(--color-text-muted)' }}>Prezzo</span>
                           <span className="text-xs font-medium" style={{ color: 'var(--color-success)' }}>€0 — incluso nel pacchetto</span>
                         </div>
                       </div>
@@ -1454,7 +1454,7 @@ export const AppuntamentoModal: React.FC = () => {
         <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2">
             <Scissors size={16} style={{ color: 'var(--color-text-muted)' }} />
-            <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Servizio</span>
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Servizio</span>
           </div>
           <div className="space-y-3">
             <div>
@@ -1494,7 +1494,7 @@ export const AppuntamentoModal: React.FC = () => {
         <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2">
             <Calendar size={16} style={{ color: 'var(--color-text-muted)' }} />
-            <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Orario</span>
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Orario</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
@@ -1532,7 +1532,7 @@ export const AppuntamentoModal: React.FC = () => {
         <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2">
             <Euro size={16} style={{ color: 'var(--color-text-muted)' }} />
-            <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Dettagli</span>
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Dettagli</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1559,7 +1559,7 @@ export const AppuntamentoModal: React.FC = () => {
                     setOmaggio(next);
                     if (next) setPrezzoApplicato('0');
                   }}
-                  className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide transition-all"
+                  className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold transition-ui"
                   style={{
                     background: omaggio ? 'color-mix(in srgb, var(--color-success) 15%, transparent)' : 'transparent',
                     color: omaggio ? 'var(--color-success)' : 'var(--color-text-muted)',

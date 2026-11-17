@@ -330,7 +330,7 @@ export function Comunicazioni() {
     return (
       <div
         key={template.id}
-        className="group rounded-2xl overflow-hidden transition-all hover:shadow-lg hover:-translate-y-0.5"
+        className="group rounded-2xl overflow-hidden transition-ui"
         style={{
           background: 'var(--card-bg)',
           border: '1px solid var(--glass-border)',
@@ -365,7 +365,7 @@ export function Comunicazioni() {
               <Edit2 size={14} />
             </button>
             {confirmDeleteTemplateId === template.id ? (
-              <span className="flex items-center gap-1 text-[10px] font-medium">
+              <span className="flex items-center gap-1 text-xs font-medium">
                 <button
                   onClick={() => handleDeleteTemplate(template.id)}
                   className="px-1.5 py-0.5 rounded text-white"
@@ -438,7 +438,7 @@ export function Comunicazioni() {
     const color = isWA ? '#25D366' : 'var(--color-accent)';
     return (
       <div
-        className="rounded-2xl border-2 border-dashed flex flex-col items-center justify-center p-6 cursor-pointer transition-all hover:border-solid group min-h-[140px]"
+        className="rounded-2xl border-2 border-dashed flex flex-col items-center justify-center p-6 cursor-pointer transition-ui hover:border-solid group min-h-[140px]"
         style={{ borderColor: `color-mix(in srgb, ${color} 25%, transparent)` }}
         onClick={() => { setTemplateForm(f => ({ ...f, canale })); openTemplateModal(); }}
       >
@@ -498,7 +498,7 @@ export function Comunicazioni() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="animate-fade-in-up">
+      <div className="">
         <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
           Comunicazioni
         </h1>
@@ -509,7 +509,7 @@ export function Comunicazioni() {
 
       {/* TAB BAR PRINCIPALE */}
       <div
-        className="flex gap-1 p-1 rounded-xl animate-fade-in-up"
+        className="flex gap-1 p-1 rounded-xl"
         style={{ background: 'var(--glass-border)', animationDelay: '50ms' }}
       >
         {([
@@ -520,7 +520,7 @@ export function Comunicazioni() {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-ui"
             style={{
               background: activeTab === tab.key ? 'var(--card-bg)' : 'transparent',
               color: activeTab === tab.key ? tab.color : 'var(--color-text-muted)',
@@ -530,7 +530,7 @@ export function Comunicazioni() {
             <tab.Icon size={16} />
             {tab.label}
             {tab.badge && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold text-white" style={{ background: tab.color }}>
+              <span className="text-xs px-1.5 py-0.5 rounded-full font-bold text-white" style={{ background: tab.color }}>
                 {tab.badge}
               </span>
             )}
@@ -540,14 +540,14 @@ export function Comunicazioni() {
 
       {/* TAB: CAMPAGNE */}
       {activeTab === 'campagne' && (
-        <div className="animate-fade-in-up">
+        <div className="">
           <CampagneTab templates={templates} showToast={showToast} />
         </div>
       )}
 
       {/* TAB: COMPLEANNI */}
       {activeTab === 'compleanni' && (
-        <div className="animate-fade-in-up space-y-4">
+        <div className=" space-y-4">
           {birthdaysToday.length === 0 && upcomingBirthdays.length === 0 ? (
             <div className="rounded-2xl p-8 text-center" style={{ background: 'color-mix(in srgb, var(--color-warning) 4%, transparent)', border: '1px solid var(--glass-border)' }}>
               <Cake size={32} className="mx-auto mb-3 opacity-30" style={{ color: 'var(--color-warning)' }} />
@@ -600,7 +600,7 @@ export function Comunicazioni() {
             <div className="px-6 py-4 flex items-center justify-between" style={{ background: 'var(--sidebar-bg)' }}>
               <div>
                 <h2 className="font-bold text-sm text-white">Auguri a {birthdayCliente.nome} {birthdayCliente.cognome}</h2>
-                <p className="text-[10px] text-white/50">Scegli il messaggio da inviare</p>
+                <p className="text-xs text-white/50">Scegli il messaggio da inviare</p>
               </div>
               <button onClick={() => setBirthdayCliente(null)} className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors">
                 <X size={18} />
@@ -614,7 +614,7 @@ export function Comunicazioni() {
                     <button
                       key={t.id}
                       onClick={() => { setBirthdayTemplateId(t.id); setBirthdayCustomMsg(''); }}
-                      className="w-full p-3 rounded-xl text-left transition-all"
+                      className="w-full p-3 rounded-xl text-left transition-ui"
                       style={{
                         background: birthdayTemplateId === t.id ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : 'transparent',
                         border: `1px solid ${birthdayTemplateId === t.id ? 'var(--color-primary)' : 'var(--glass-border)'}`,
@@ -622,11 +622,11 @@ export function Comunicazioni() {
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{t.nome}</span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded font-medium" style={{ background: t.canale === 'whatsapp' ? 'color-mix(in srgb, #25D366 15%, transparent)' : 'color-mix(in srgb, var(--color-accent) 15%, transparent)', color: t.canale === 'whatsapp' ? '#25D366' : 'var(--color-accent)' }}>
+                        <span className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: t.canale === 'whatsapp' ? 'color-mix(in srgb, #25D366 15%, transparent)' : 'color-mix(in srgb, var(--color-accent) 15%, transparent)', color: t.canale === 'whatsapp' ? '#25D366' : 'var(--color-accent)' }}>
                           {t.canale === 'whatsapp' ? 'WhatsApp' : 'Email'}
                         </span>
                       </div>
-                      <p className="text-[11px] line-clamp-3" style={{ color: 'var(--color-text-muted)' }}>{preview}</p>
+                      <p className="text-xs line-clamp-3" style={{ color: 'var(--color-text-muted)' }}>{preview}</p>
                     </button>
                   );
                 })
@@ -638,7 +638,7 @@ export function Comunicazioni() {
 
               {/* Messaggio personalizzato */}
               <div className="pt-2" style={{ borderTop: '1px solid var(--glass-border)' }}>
-                <p className="text-[10px] font-medium mb-1.5" style={{ color: 'var(--color-text-muted)' }}>Oppure scrivi un messaggio personalizzato</p>
+                <p className="text-xs font-medium mb-1.5" style={{ color: 'var(--color-text-muted)' }}>Oppure scrivi un messaggio personalizzato</p>
                 <textarea
                   value={birthdayCustomMsg}
                   onChange={e => { setBirthdayCustomMsg(e.target.value); setBirthdayTemplateId(''); }}
@@ -665,23 +665,23 @@ export function Comunicazioni() {
       )}
 
       {/* TAB: TEMPLATES */}
-      {activeTab === 'templates' && (<div className="space-y-4 animate-fade-in-up">
+      {activeTab === 'templates' && (<div className="space-y-4">
 
       {/* Sub-tab WhatsApp / Email */}
       <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'color-mix(in srgb, var(--color-primary) 6%, transparent)' }}>
-        <button onClick={() => setTemplateSubTab('whatsapp')} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: templateSubTab === 'whatsapp' ? 'var(--card-bg)' : 'transparent', color: templateSubTab === 'whatsapp' ? '#25D366' : 'var(--color-text-muted)' }}>
+        <button onClick={() => setTemplateSubTab('whatsapp')} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-ui" style={{ background: templateSubTab === 'whatsapp' ? 'var(--card-bg)' : 'transparent', color: templateSubTab === 'whatsapp' ? '#25D366' : 'var(--color-text-muted)' }}>
           <MessageCircle size={14} /> WhatsApp ({whatsappTemplates.length})
         </button>
-        <button onClick={() => setTemplateSubTab('email')} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-all" style={{ background: templateSubTab === 'email' ? 'var(--card-bg)' : 'transparent', color: templateSubTab === 'email' ? 'var(--color-accent)' : 'var(--color-text-muted)' }}>
+        <button onClick={() => setTemplateSubTab('email')} className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-ui" style={{ background: templateSubTab === 'email' ? 'var(--card-bg)' : 'transparent', color: templateSubTab === 'email' ? 'var(--color-accent)' : 'var(--color-text-muted)' }}>
           <Mail size={14} /> Email ({emailTemplates.length})
         </button>
       </div>
 
       {/* TYPE FILTER */}
-      <div className="flex flex-wrap items-center gap-2 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
+      <div className="flex flex-wrap items-center gap-2" style={{ animationDelay: '120ms' }}>
         <button
           onClick={() => setSelectedTipo('')}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+          className="px-3 py-1.5 rounded-lg text-xs font-medium transition-ui"
           style={{
             background: !selectedTipo ? 'var(--color-primary)' : 'var(--glass-border)',
             color: !selectedTipo ? 'white' : 'var(--color-text-secondary)',
@@ -696,7 +696,7 @@ export function Comunicazioni() {
             <button
               key={t.value}
               onClick={() => setSelectedTipo(selectedTipo === t.value ? '' : t.value)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-ui"
               style={{
                 background: selectedTipo === t.value ? 'var(--color-primary)' : 'var(--glass-border)',
                 color: selectedTipo === t.value ? 'white' : 'var(--color-text-secondary)',
@@ -710,7 +710,7 @@ export function Comunicazioni() {
       </div>
 
       {/* TAB CONTENT */}
-      <div className="animate-fade-in-up" style={{ animationDelay: '150ms' }}>
+      <div className="" style={{ animationDelay: '150ms' }}>
         {/* Action bar */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -778,7 +778,7 @@ export function Comunicazioni() {
                   key={t.value}
                   type="button"
                   onClick={() => setTemplateForm({ ...templateForm, tipo: t.value })}
-                  className="flex flex-col items-center gap-2 p-4 rounded-xl text-center transition-all"
+                  className="flex flex-col items-center gap-2 p-4 rounded-xl text-center transition-ui"
                   style={{
                     background: isSelected
                       ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)'
@@ -902,7 +902,7 @@ export function Comunicazioni() {
                   key={p.tag}
                   type="button"
                   onClick={() => insertPlaceholder(p.tag)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all hover:scale-105"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-ui"
                   style={{
                     background: copiedPlaceholder === p.tag ? 'var(--color-primary)' : 'var(--card-bg)',
                     color: copiedPlaceholder === p.tag ? 'white' : 'var(--color-text-primary)',

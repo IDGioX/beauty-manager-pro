@@ -70,7 +70,7 @@ const AnimatedEuro: React.FC<{ value: number; delay?: number }> = ({ value, dela
 
 const SectionHeader: React.FC<{ title: string; icon: React.ReactNode; delay?: number }> = ({ title, icon, delay = 0 }) => (
   <div
-    className="flex items-center gap-2 mb-4 animate-fade-in-up"
+    className="flex items-center gap-2 mb-4"
     style={{ animationDelay: `${delay}ms` }}
   >
     <div
@@ -80,7 +80,7 @@ const SectionHeader: React.FC<{ title: string; icon: React.ReactNode; delay?: nu
       {icon}
     </div>
     <h2
-      className="text-sm font-semibold uppercase tracking-wider"
+      className="text-sm font-semibold"
       style={{ color: 'var(--color-text-secondary)' }}
     >
       {title}
@@ -175,7 +175,7 @@ const CustomizePanelItem: React.FC<{
         }}
       >
         <div
-          className="w-3.5 h-3.5 rounded-full absolute top-[2px] transition-all duration-200"
+          className="w-3.5 h-3.5 rounded-full absolute top-[2px] transition-ui duration-200"
           style={{
             background: 'white',
             left: section.visible ? '16px' : '2px',
@@ -203,7 +203,7 @@ const CustomizePanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   return (
     <div
       ref={panelRef}
-      className="absolute right-0 top-full mt-2 z-50 rounded-xl overflow-hidden animate-fade-in-up"
+      className="absolute right-0 top-full mt-2 z-50 rounded-xl overflow-hidden"
       style={{
         background: 'var(--card-bg)',
         border: '1px solid var(--glass-border)',
@@ -222,7 +222,7 @@ const CustomizePanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       </div>
       <div className="px-2 py-1 flex items-center gap-1.5" style={{ borderBottom: '1px solid var(--glass-border)' }}>
         <GripVertical size={12} style={{ color: 'var(--color-text-muted)' }} />
-        <span className="text-[10px] uppercase tracking-wide font-medium" style={{ color: 'var(--color-text-muted)' }}>
+        <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
           Trascina per riordinare
         </span>
       </div>
@@ -315,11 +315,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* APPUNTAMENTI OGGI */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="relative overflow-hidden rounded-2xl p-5 animate-fade-in-up cursor-pointer group card-hover-lift"
+            className="relative overflow-hidden rounded-2xl p-5 cursor-pointer group"
             style={{ ...cardStyle, animationDelay: '100ms' }}
             onClick={() => onNavigate?.('agenda')}
           >
-            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-primary-dark))' }} />
+            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--color-primary)' }} />
             <div className="flex items-start justify-between mb-3">
               <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
                 Appuntamenti Oggi
@@ -327,7 +327,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
               </p>
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent)' }}
+                style={{ background: 'var(--color-primary)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent)' }}
               >
                 <Calendar size={20} className="text-white" />
               </div>
@@ -367,10 +367,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* FATTURATO OGGI */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="relative overflow-hidden rounded-2xl p-5 animate-fade-in-up card-hover-lift"
+            className="relative overflow-hidden rounded-2xl p-5"
             style={{ ...cardStyle, animationDelay: '150ms' }}
           >
-            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'linear-gradient(90deg, var(--color-success), color-mix(in srgb, var(--color-success) 70%, black))' }} />
+            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--color-success)' }} />
             <div className="flex items-start justify-between mb-3">
               <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
                 Fatturato Oggi
@@ -378,7 +378,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
               </p>
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, var(--color-success), color-mix(in srgb, var(--color-success) 70%, black))', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-success) 30%, transparent)' }}
+                style={{ background: 'var(--color-success)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-success) 30%, transparent)' }}
               >
                 <Euro size={20} className="text-white" />
               </div>
@@ -409,11 +409,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* PROSSIMO CLIENTE */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="relative overflow-hidden rounded-2xl p-5 animate-fade-in-up cursor-pointer group card-hover-lift"
+            className="relative overflow-hidden rounded-2xl p-5 cursor-pointer group"
             style={{ ...cardStyle, animationDelay: '200ms' }}
             onClick={() => data?.prossimo_appuntamento && onOpenAppuntamento?.(data.prossimo_appuntamento.id)}
           >
-            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'linear-gradient(90deg, var(--color-secondary), var(--color-secondary-dark))' }} />
+            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--color-secondary)' }} />
             <div className="flex items-start justify-between mb-3">
               <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
                 Prossimo Cliente
@@ -421,7 +421,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
               </p>
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: 'linear-gradient(135deg, var(--color-secondary), var(--color-secondary-dark))', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-secondary) 30%, transparent)' }}
+                style={{ background: 'var(--color-secondary)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-secondary) 30%, transparent)' }}
               >
                 <Clock size={20} className="text-white" />
               </div>
@@ -465,11 +465,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
           const satPct = data?.saturazione_oggi_percentuale ?? 0;
           return (
             <div
-              className="relative overflow-hidden rounded-2xl p-5 animate-fade-in-up cursor-pointer group card-hover-lift"
+              className="relative overflow-hidden rounded-2xl p-5 cursor-pointer group"
               style={{ ...cardStyle, animationDelay: '250ms' }}
               onClick={() => onNavigate?.('agenda')}
             >
-              <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, var(--color-warning), color-mix(in srgb, var(--color-warning) 70%, black))` }} />
+              <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `var(--color-warning)` }} />
               <div className="flex items-start justify-between mb-3">
                 <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
                   Saturazione
@@ -477,7 +477,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
                 </p>
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: 'linear-gradient(135deg, var(--color-warning), color-mix(in srgb, var(--color-warning) 70%, black))', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-warning) 30%, transparent)' }}
+                  style={{ background: 'var(--color-warning)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-warning) 30%, transparent)' }}
                 >
                   <Target size={20} className="text-white" />
                 </div>
@@ -487,7 +487,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
               </p>
               {/* Barra saturazione */}
               <div className="h-1.5 rounded-full overflow-hidden mt-1" style={{ background: 'var(--glass-border)' }}>
-                <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(100, satPct)}%`, background: satPct > 80 ? 'var(--color-danger)' : satPct > 50 ? 'var(--color-warning)' : 'var(--color-success)' }} />
+                <div className="h-full rounded-full transition-ui" style={{ width: `${Math.min(100, satPct)}%`, background: satPct > 80 ? 'var(--color-danger)' : satPct > 50 ? 'var(--color-warning)' : 'var(--color-success)' }} />
               </div>
             </div>
           );
@@ -519,7 +519,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* CLIENTI DA RICONTATTARE */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-4 animate-fade-in-up cursor-pointer card-hover-lift"
+            className="rounded-2xl p-4 cursor-pointer"
             style={{ ...cardStyle, animationDelay: '350ms' }}
             onClick={() => onNavigate?.('clienti')}
           >
@@ -543,7 +543,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* COMPLEANNI OGGI */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-4 animate-fade-in-up card-hover-lift"
+            className="rounded-2xl p-4"
             style={{ ...cardStyle, animationDelay: '400ms' }}
           >
             <div className="flex items-center gap-3">
@@ -578,7 +578,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* NO-SHOW DA RECUPERARE */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-4 animate-fade-in-up cursor-pointer card-hover-lift"
+            className="rounded-2xl p-4 cursor-pointer"
             style={{ ...cardStyle, animationDelay: '450ms' }}
             onClick={() => onNavigate?.('clienti')}
           >
@@ -602,7 +602,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* PRODOTTI SOTTO SCORTA */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-4 animate-fade-in-up cursor-pointer card-hover-lift"
+            className="rounded-2xl p-4 cursor-pointer"
             style={{ ...cardStyle, animationDelay: '500ms' }}
             onClick={() => onNavigate?.('magazzino')}
           >
@@ -638,7 +638,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* FATTURATO MESE */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-5 animate-fade-in-up card-hover-lift"
+            className="rounded-2xl p-5"
             style={{ ...cardStyle, animationDelay: '600ms' }}
           >
             <div className="flex items-center justify-between mb-3">
@@ -660,10 +660,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
                 <div>
                   <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 8%, transparent)' }}>
                     <div
-                      className="h-full rounded-full transition-all duration-1000"
+                      className="h-full rounded-full transition-ui duration-1000"
                       style={{
                         width: `${Math.min(pctMonth, 100)}%`,
-                        background: 'linear-gradient(90deg, var(--color-success), color-mix(in srgb, var(--color-success) 70%, black))',
+                        background: 'var(--color-success)',
                       }}
                     />
                   </div>
@@ -686,7 +686,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* NUOVI CLIENTI */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-5 animate-fade-in-up card-hover-lift"
+            className="rounded-2xl p-5"
             style={{ ...cardStyle, animationDelay: '650ms' }}
           >
             <div className="flex items-center justify-between mb-3">
@@ -708,7 +708,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* SCONTRINO MEDIO */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-5 animate-fade-in-up card-hover-lift"
+            className="rounded-2xl p-5"
             style={{ ...cardStyle, animationDelay: '700ms' }}
           >
             <div className="flex items-center justify-between mb-3">
@@ -730,7 +730,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
         {/* SATURAZIONE AGENDA */}
         {loading ? <SkeletonCard /> : (
           <div
-            className="rounded-2xl p-5 animate-fade-in-up card-hover-lift"
+            className="rounded-2xl p-5"
             style={{ ...cardStyle, animationDelay: '750ms' }}
           >
             <div className="flex items-center justify-between mb-3">
@@ -749,7 +749,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
             <div>
               <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 8%, transparent)' }}>
                 <div
-                  className="h-full rounded-full transition-all duration-1000"
+                  className="h-full rounded-full transition-ui duration-1000"
                   style={{
                     width: `${Math.min(data?.saturazione_oggi_percentuale ?? 0, 100)}%`,
                     background: (data?.saturazione_oggi_percentuale ?? 0) > 80
@@ -772,7 +772,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
 
   const renderTrattamentiTop = () => (
     <div
-      className="rounded-2xl p-6 animate-fade-in-up card-hover-lift"
+      className="rounded-2xl p-6"
       style={{ ...cardStyle, animationDelay: '800ms' }}
     >
       <div className="flex items-center justify-between mb-5">
@@ -804,14 +804,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
                 </div>
                 <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 6%, transparent)' }}>
                   <div
-                    className="h-full rounded-full transition-all duration-700"
+                    className="h-full rounded-full transition-ui duration-700"
                     style={{
                       width: `${pct}%`,
                       background: i === 0
-                        ? 'linear-gradient(90deg, var(--color-accent), var(--color-accent-dark))'
+                        ? 'var(--color-accent)'
                         : i === 1
-                          ? 'linear-gradient(90deg, var(--color-secondary), var(--color-secondary-dark))'
-                          : 'linear-gradient(90deg, var(--color-primary), var(--color-primary-dark))',
+                          ? 'var(--color-secondary)'
+                          : 'var(--color-primary)',
                     }}
                   />
                 </div>
@@ -842,7 +842,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
 
   const renderProssimiAppuntamenti = () => (
     <div
-      className="rounded-2xl p-6 animate-fade-in-up card-hover-lift"
+      className="rounded-2xl p-6"
       style={{ ...cardStyle, animationDelay: '850ms' }}
     >
       <div className="flex items-center justify-between mb-5">
@@ -876,7 +876,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
               <div
                 key={app.id}
                 onClick={() => onOpenAppuntamento?.(app.id)}
-                className="flex items-center gap-3 p-3 rounded-xl transition-all duration-200 cursor-pointer group hover:scale-[1.01]"
+                className="flex items-center gap-3 p-3 rounded-xl transition-ui duration-200 cursor-pointer group"
                 style={{
                   background: isFirst
                     ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)'
@@ -888,14 +888,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
                   className="min-w-[56px] text-center py-1.5 px-2 rounded-lg"
                   style={{
                     background: isFirst
-                      ? 'linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))'
+                      ? 'var(--color-primary)'
                       : 'color-mix(in srgb, var(--color-text-primary) 5%, transparent)',
                   }}
                 >
                   <div className="text-base font-bold" style={{ color: isFirst ? 'white' : 'var(--color-text-primary)' }}>
                     {ora}
                   </div>
-                  <div className="text-[10px]" style={{ color: isFirst ? 'rgba(255,255,255,0.8)' : 'var(--color-text-muted)' }}>
+                  <div className="text-xs" style={{ color: isFirst ? 'rgba(255,255,255,0.8)' : 'var(--color-text-muted)' }}>
                     {giorno}
                   </div>
                 </div>
@@ -914,7 +914,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
                     {app.operatrice_nome}
                   </div>
                   <div
-                    className="text-[10px] font-medium mt-0.5 px-2 py-0.5 rounded-full inline-block"
+                    className="text-xs font-medium mt-0.5 px-2 py-0.5 rounded-full inline-block"
                     style={{
                       background: 'color-mix(in srgb, var(--color-accent) 15%, transparent)',
                       color: 'var(--color-accent-dark)',
@@ -960,7 +960,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
       {/* ============================================ */}
       {/* HEADER */}
       {/* ============================================ */}
-      <div className="flex items-end justify-between animate-fade-in-up">
+      <div className="flex items-end justify-between">
         <div>
           <h1
             className="text-3xl font-bold tracking-tight"
@@ -976,7 +976,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
           <div className="relative">
             <button
               onClick={() => setCustomizing(!isCustomizing)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all hover:scale-105"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-ui"
               style={{
                 background: isCustomizing
                   ? 'color-mix(in srgb, var(--color-primary) 20%, transparent)'
@@ -985,13 +985,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
               title="Personalizza dashboard"
             >
               <Settings2 size={16} style={{ color: 'var(--color-primary)' }} />
-              <span className="text-[10px] font-medium hidden lg:inline" style={{ color: 'var(--color-primary)' }}>Personalizza</span>
+              <span className="text-xs font-medium hidden lg:inline" style={{ color: 'var(--color-primary)' }}>Personalizza</span>
             </button>
             {isCustomizing && <CustomizePanel onClose={() => setCustomizing(false)} />}
           </div>
           <button
             onClick={loadData}
-            className="p-2 rounded-xl transition-all hover:scale-105"
+            className="p-2 rounded-xl transition-ui"
             style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)' }}
             title="Aggiorna dati"
           >

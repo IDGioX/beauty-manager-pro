@@ -105,16 +105,16 @@ export const WeekViewCalendar: React.FC<WeekViewCalendarProps> = ({
               {/* Header del giorno */}
               <button
                 onClick={() => onDateClick(day)}
-                className="p-4 text-center transition-all hover:opacity-80"
+                className="p-4 text-center transition-ui hover:opacity-80"
                 style={{
                   background: isTodayDate
-                    ? 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)'
+                    ? 'var(--color-primary)'
                     : 'transparent',
                   borderBottom: '1px solid var(--glass-border)',
                 }}
               >
                 <div
-                  className="text-xs font-medium uppercase tracking-wider mb-1"
+                  className="text-xs font-medium mb-1"
                   style={{
                     color: isTodayDate ? 'rgba(255,255,255,0.7)' : 'var(--color-text-muted)',
                   }}
@@ -139,7 +139,7 @@ export const WeekViewCalendar: React.FC<WeekViewCalendarProps> = ({
                     <button
                       key={app.id}
                       onClick={() => onAppuntamentoClick(app)}
-                      className="w-full rounded-lg p-2.5 text-left transition-all hover:scale-[1.02] hover:shadow-md"
+                      className="w-full rounded-lg p-2.5 text-left transition-ui"
                       style={{
                         background: `color-mix(in srgb, ${color} 12%, var(--card-bg))`,
                         borderLeft: `4px solid ${color}`,

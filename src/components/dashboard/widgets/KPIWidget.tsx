@@ -29,7 +29,7 @@ export const KPIWidget: React.FC<KPIWidgetProps> = ({
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Icon size={14} className="text-gray-400" />
-          <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
             {title}
           </span>
         </div>

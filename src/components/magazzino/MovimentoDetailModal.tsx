@@ -162,7 +162,7 @@ export function MovimentoDetailModal({
 
           {/* Prodotto */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-muted)' }}>
               Prodotto
             </h3>
             <div className="flex items-center gap-3 p-3 rounded-lg" style={{ background: 'var(--input-bg, var(--card-bg))', border: '1px solid var(--glass-border)' }}>
@@ -180,7 +180,7 @@ export function MovimentoDetailModal({
 
           {/* Dettagli */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-muted)' }}>
               Dettagli
             </h3>
             <div className="grid grid-cols-2 gap-3">
@@ -261,7 +261,7 @@ export function MovimentoDetailModal({
           {/* Note */}
           {movimento.note && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-muted)' }}>
                 Note
               </h3>
               <p className="p-3 rounded-lg text-sm" style={{ background: 'var(--input-bg, var(--card-bg))', border: '1px solid var(--glass-border)', color: 'var(--color-text-secondary)' }}>
@@ -273,7 +273,7 @@ export function MovimentoDetailModal({
           {/* Azione di navigazione */}
           {navigationAction && navigationAction.available && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-muted)' }}>
                 {movimento.appuntamento_id ? 'Appuntamento Collegato' : 'Origine Movimento'}
               </h3>
               <Button

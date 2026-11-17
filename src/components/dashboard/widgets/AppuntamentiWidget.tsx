@@ -53,7 +53,7 @@ export const AppuntamentiWidget: React.FC = () => {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Calendar size={16} className="text-gray-400" />
-          <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
             Prossimi Appuntamenti
           </h3>
         </div>

@@ -140,7 +140,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
         {/* Progress bar */}
         <div className="h-1" style={{ background: 'var(--glass-border)' }}>
           <div
-            className="h-full transition-all duration-300"
+            className="h-full transition-ui duration-300"
             style={{ width: `${(step / 3) * 100}%`, background: 'var(--color-primary)' }}
           />
         </div>
@@ -153,12 +153,12 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
               {/* Canale selector inline */}
               <div className="flex gap-2">
                 <button onClick={() => { setCanale('whatsapp'); setTemplateId(''); }}
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium transition-ui"
                   style={{ background: canale === 'whatsapp' ? 'color-mix(in srgb, #25D366 12%, transparent)' : 'var(--card-bg)', border: `1.5px solid ${canale === 'whatsapp' ? '#25D366' : 'var(--glass-border)'}`, color: canale === 'whatsapp' ? '#25D366' : 'var(--color-text-muted)' }}>
                   <MessageCircle size={15} /> WhatsApp
                 </button>
                 <button onClick={() => { setCanale('email'); setTemplateId(''); }}
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium transition-ui"
                   style={{ background: canale === 'email' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'var(--card-bg)', border: `1.5px solid ${canale === 'email' ? 'var(--color-primary)' : 'var(--glass-border)'}`, color: canale === 'email' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>
                   <Mail size={15} /> Email
                 </button>
@@ -202,14 +202,14 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                       <button
                         key={t.id}
                         onClick={() => setTemplateId(t.id)}
-                        className="w-full p-3 rounded-xl text-left transition-all"
+                        className="w-full p-3 rounded-xl text-left transition-ui"
                         style={{
                           background: templateId === t.id ? 'color-mix(in srgb, var(--color-primary) 10%, transparent)' : 'transparent',
                           border: `1px solid ${templateId === t.id ? 'var(--color-primary)' : 'var(--glass-border)'}`,
                         }}
                       >
                         <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{t.nome}</p>
-                        <p className="text-[11px] mt-1 line-clamp-2" style={{ color: 'var(--color-text-muted)' }}>{t.corpo}</p>
+                        <p className="text-xs mt-1 line-clamp-2" style={{ color: 'var(--color-text-muted)' }}>{t.corpo}</p>
                       </button>
                     ))
                   )}
@@ -222,7 +222,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                     >
                       <div className="flex items-center gap-1.5 mb-2">
                         <Eye size={12} style={{ color: 'var(--color-primary)' }} />
-                        <span className="text-[10px] font-medium" style={{ color: 'var(--color-primary)' }}>Anteprima</span>
+                        <span className="text-xs font-medium" style={{ color: 'var(--color-primary)' }}>Anteprima</span>
                       </div>
                       <p className="text-xs whitespace-pre-wrap" style={{ color: 'var(--color-text-secondary)' }}>
                         {selectedTemplate.corpo}
@@ -234,7 +234,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                 <div className="space-y-3">
                   {/* Nome campagna */}
                   <div>
-                    <label className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Nome campagna</label>
+                    <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Nome campagna</label>
                     <input
                       value={nome}
                       onChange={e => setNome(e.target.value)}
@@ -247,7 +247,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                   {/* Oggetto email */}
                   {canale === 'email' && (
                     <div>
-                      <label className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Oggetto email</label>
+                      <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Oggetto email</label>
                       <input
                         value={oggettoEmail}
                         onChange={e => setOggettoEmail(e.target.value)}
@@ -260,7 +260,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
 
                   {/* Messaggio */}
                   <div>
-                    <label className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>Messaggio</label>
+                    <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Messaggio</label>
                     <textarea
                       ref={msgTextareaRef}
                       value={messaggioPersonalizzato}
@@ -278,7 +278,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                       <button
                         key={p.tag}
                         onClick={() => insertPlaceholder(p.tag)}
-                        className="px-2 py-1 rounded text-[10px] font-medium transition-colors"
+                        className="px-2 py-1 rounded text-xs font-medium transition-colors"
                         style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', color: 'var(--color-primary)' }}
                       >
                         {p.tag} {p.label}
@@ -318,7 +318,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                 <div className="flex justify-between items-center">
                   <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Canale</span>
                   <span
-                    className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
+                    className="px-2 py-0.5 rounded-full text-xs font-bold text-white"
                     style={{ background: canale === 'whatsapp' ? '#25D366' : 'var(--color-primary)' }}
                   >
                     {canale === 'whatsapp' ? 'WhatsApp' : 'Email'}
@@ -343,7 +343,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                 className="rounded-xl p-3"
                 style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}
               >
-                <p className="text-[10px] font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>Anteprima messaggio</p>
+                <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>Anteprima messaggio</p>
                 <p className="text-xs whitespace-pre-wrap line-clamp-5" style={{ color: 'var(--color-text-secondary)' }}>
                   {getMessage()}
                 </p>
@@ -356,7 +356,7 @@ export function CampagnaWizard({ isOpen, onClose, onCreated, templates, showToas
                   style={{ background: 'color-mix(in srgb, var(--color-warning) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-warning) 20%, transparent)' }}
                 >
                   <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--color-warning)' }} />
-                  <p className="text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
+                  <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
                     Verranno aperti {selectedClientIds.length} link WhatsApp. Dovrai inviare ogni messaggio manualmente.
                     {selectedClientIds.length > 50 && ' Questa operazione potrebbe richiedere diversi minuti.'}
                   </p>

@@ -69,7 +69,7 @@ export const ClientProfileView: React.FC<ClientProfileViewProps> = ({ profile })
         <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-2 mb-2">
             <Calendar size={14} className="text-gray-400" />
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
               Visite
             </span>
           </div>
@@ -81,7 +81,7 @@ export const ClientProfileView: React.FC<ClientProfileViewProps> = ({ profile })
         <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-2 mb-2">
             <DollarSign size={14} className="text-gray-400" />
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
               Totale
             </span>
           </div>
@@ -93,7 +93,7 @@ export const ClientProfileView: React.FC<ClientProfileViewProps> = ({ profile })
         <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-2 mb-2">
             <TrendingUp size={14} className="text-gray-400" />
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
               Media
             </span>
           </div>
@@ -105,7 +105,7 @@ export const ClientProfileView: React.FC<ClientProfileViewProps> = ({ profile })
         <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-100 dark:border-gray-700">
           <div className="flex items-center gap-2 mb-2">
             <Clock size={14} className="text-gray-400" />
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
               Ultima
             </span>
           </div>

@@ -175,7 +175,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
             disabled={!day}
             className={`
               aspect-square flex items-center justify-center text-xs rounded-lg
-              transition-all disabled:cursor-default
+              transition-ui disabled:cursor-default
             `}
             style={{
               background: isSelected(day)

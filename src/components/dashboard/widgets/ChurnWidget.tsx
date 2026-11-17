@@ -53,7 +53,7 @@ export const ChurnWidget: React.FC = () => {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <AlertTriangle size={16} className="text-gray-400" />
-          <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
             Clienti a Rischio
           </h3>
         </div>
@@ -69,7 +69,7 @@ export const ChurnWidget: React.FC = () => {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.3, delay: index * 0.05 }}
-            className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
+            className={`p-4 rounded-xl border-2 transition-ui cursor-pointer ${
               cliente.livelloRischio === 'alto'
                 ? 'border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20'
                 : 'border-orange-200 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-900/10 hover:bg-orange-100 dark:hover:bg-orange-900/20'

@@ -456,7 +456,7 @@ export const Pacchetti: React.FC<{
             <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--glass-border)' }}>
               <button
                 onClick={() => switchView('catalogo')}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all"
+                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-ui"
                 style={{
                   background: viewMode === 'catalogo' ? 'var(--card-bg)' : 'transparent',
                   color: viewMode === 'catalogo' ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -464,11 +464,11 @@ export const Pacchetti: React.FC<{
                 }}
               >
                 <Package size={13} /> Catalogo
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium" style={{ background: viewMode === 'catalogo' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: viewMode === 'catalogo' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>{pacchetti.length}</span>
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-medium" style={{ background: viewMode === 'catalogo' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: viewMode === 'catalogo' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>{pacchetti.length}</span>
               </button>
               <button
                 onClick={() => switchView('per_cliente')}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all"
+                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-ui"
                 style={{
                   background: viewMode === 'per_cliente' ? 'var(--card-bg)' : 'transparent',
                   color: viewMode === 'per_cliente' ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -477,7 +477,7 @@ export const Pacchetti: React.FC<{
               >
                 <Users size={13} /> Per Cliente
                 {clientiConPacchetti.length > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full font-medium" style={{ background: viewMode === 'per_cliente' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: viewMode === 'per_cliente' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>{clientiConPacchetti.length}</span>
+                  <span className="text-xs px-1.5 py-0.5 rounded-full font-medium" style={{ background: viewMode === 'per_cliente' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: viewMode === 'per_cliente' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>{clientiConPacchetti.length}</span>
                 )}
               </button>
             </div>
@@ -506,7 +506,7 @@ export const Pacchetti: React.FC<{
               <div className="flex gap-1 shrink-0">
                 {(['tutti', 'attivi', ...(countInattivi > 0 ? ['inattivi'] : [])] as const).map(f => (
                   <button key={f} onClick={() => setFilterAttivo(f as any)}
-                    className="px-2 py-1.5 rounded-lg text-[10px] font-medium transition-all"
+                    className="px-2 py-1.5 rounded-lg text-xs font-medium transition-ui"
                     style={{
                       background: filterAttivo === f ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent',
                       color: filterAttivo === f ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -624,12 +624,12 @@ export const Pacchetti: React.FC<{
 
             {/* Footer count */}
             {viewMode === 'catalogo' && filtered.length > 0 && (
-              <div className="px-3 py-2 text-[11px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="px-3 py-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 {filtered.length} pacchett{filtered.length === 1 ? 'o' : 'i'} — {countAttivi} attiv{countAttivi === 1 ? 'o' : 'i'}
               </div>
             )}
             {viewMode === 'per_cliente' && clientiConPacchetti.length > 0 && (
-              <div className="px-3 py-2 text-[11px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="px-3 py-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 {clientiConPacchetti.length} client{clientiConPacchetti.length === 1 ? 'e' : 'i'} con pacchetti
               </div>
             )}
@@ -730,7 +730,7 @@ export const Pacchetti: React.FC<{
               <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>
                 Importo
                 <button type="button" onClick={() => setAssegnaForm(f => ({ ...f, importo_personalizzato: !f.importo_personalizzato }))}
-                  className="ml-2 text-[10px] font-normal px-1.5 py-0.5 rounded"
+                  className="ml-2 text-xs font-normal px-1.5 py-0.5 rounded"
                   style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                   {assegnaForm.importo_personalizzato ? 'Usa listino' : 'Personalizza'}
                 </button>
@@ -755,7 +755,7 @@ export const Pacchetti: React.FC<{
           {/* Preview */}
           {assegnaPreview && (
             <div className="rounded-xl p-3 space-y-1.5" style={{ background: 'color-mix(in srgb, var(--color-primary) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--color-primary) 15%, transparent)' }}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Riepilogo</p>
+              <p className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Riepilogo</p>
               <div className="flex items-center gap-2">
                 <Package size={14} style={{ color: 'var(--color-primary)' }} />
                 <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{assegnaPreview.nome}</span>
@@ -809,9 +809,9 @@ const ProgressDots: React.FC<{ completate: number; totali: number; sedute?: Pacc
     return (
       <div className="flex items-center gap-2">
         <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--glass-border)' }}>
-          <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: 'var(--color-success)' }} />
+          <div className="h-full rounded-full transition-ui" style={{ width: `${pct}%`, background: 'var(--color-success)' }} />
         </div>
-        <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>{completate}/{totali}</span>
+        <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{completate}/{totali}</span>
       </div>
     );
   }
@@ -828,7 +828,7 @@ const ProgressDots: React.FC<{ completate: number; totali: number; sedute?: Pacc
           }} />
         );
       })}
-      <span className="text-[10px] font-medium ml-1" style={{ color: 'var(--color-text-muted)' }}>{completate}/{totali}</span>
+      <span className="text-xs font-medium ml-1" style={{ color: 'var(--color-text-muted)' }}>{completate}/{totali}</span>
     </div>
   );
 };
@@ -945,27 +945,27 @@ const ClientePacchettiPanel: React.FC<{
         return (
           <div className="px-5 pb-3 flex items-center gap-1.5 flex-wrap">
             <button onClick={() => onFilterChange('tutti')}
-              className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all"
+              className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-ui"
               style={{ background: filterStato === 'tutti' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: filterStato === 'tutti' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>
               Tutti <span className="opacity-70">{pks.length}</span>
             </button>
             {countPkgAttivi > 0 && (
               <button onClick={() => onFilterChange('attivo')}
-                className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all"
+                className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-ui"
                 style={{ background: filterStato === 'attivo' ? 'color-mix(in srgb, var(--color-success) 12%, transparent)' : 'transparent', color: filterStato === 'attivo' ? 'var(--color-success)' : 'var(--color-text-muted)' }}>
                 Attivi <span className="opacity-70">{countPkgAttivi}</span>
               </button>
             )}
             {countPkgCompletati > 0 && (
               <button onClick={() => onFilterChange('completato')}
-                className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all"
+                className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-ui"
                 style={{ background: filterStato === 'completato' ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent', color: filterStato === 'completato' ? 'var(--color-primary)' : 'var(--color-text-muted)' }}>
                 Completati <span className="opacity-70">{countPkgCompletati}</span>
               </button>
             )}
             {countPkgAnnullati > 0 && (
               <button onClick={() => onFilterChange('annullato')}
-                className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all"
+                className="px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-ui"
                 style={{ background: filterStato === 'annullato' ? 'color-mix(in srgb, var(--color-text-muted) 12%, transparent)' : 'transparent', color: 'var(--color-text-muted)' }}>
                 Annullati <span className="opacity-70">{countPkgAnnullati}</span>
               </button>
@@ -993,8 +993,8 @@ const ClientePacchettiPanel: React.FC<{
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>{pc.pacchetto_nome}</span>
-                      <span className="text-[8px] px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: stato.bg, color: stato.color }}>{stato.label}</span>
-                      <span className="text-[8px] px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', color: 'var(--color-primary)' }}>
+                      <span className="text-xs px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: stato.bg, color: stato.color }}>{stato.label}</span>
+                      <span className="text-xs px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', color: 'var(--color-primary)' }}>
                         {pc.tipo_pagamento === 'anticipo' ? 'Anticipo' : pc.tipo_pagamento === 'per_seduta' ? 'Per seduta' : 'Dilazionato'}
                       </span>
                     </div>
@@ -1015,8 +1015,8 @@ const ClientePacchettiPanel: React.FC<{
                       <span className="text-sm font-bold" style={{ color: payPct >= 100 ? 'var(--color-success)' : 'var(--color-text-primary)' }}>
                         {formatPrice(pc.importo_pagato)}
                       </span>
-                      <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}> / {formatPrice(pc.importo_totale)}</span>
-                      <p className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                      <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}> / {formatPrice(pc.importo_totale)}</span>
+                      <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                         {pc.sedute_completate}/{pc.sedute_totali} sed.
                         {pc.importo_rimanente <= 0 && pc.importo_totale > 0 && <span style={{ color: 'var(--color-success)' }}> · Saldato</span>}
                       </p>
@@ -1032,7 +1032,7 @@ const ClientePacchettiPanel: React.FC<{
                   <div className="flex items-center gap-1 justify-end pt-1.5">
                     {!isEditingThis && pc.stato !== 'annullato' && pc.stato !== 'completato' && (
                       <button onClick={() => startEditPkg(pc)}
-                        className="px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors"
+                        className="px-2 py-0.5 rounded-md text-xs font-medium transition-colors"
                         style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                         <Edit2 size={10} className="inline mr-1" />Modifica
                       </button>
@@ -1080,7 +1080,7 @@ const ClientePacchettiPanel: React.FC<{
                   {(pc.tipo_pagamento === 'anticipo' || pc.tipo_pagamento === 'dilazionato') && pc.stato === 'attivo' && (
                     <div className="space-y-1.5">
                       {(pagamentiMap.get(pc.id) || []).map(pag => (
-                        <div key={pag.id} className="flex items-center gap-2 px-2.5 py-1 rounded-md text-[10px]"
+                        <div key={pag.id} className="flex items-center gap-2 px-2.5 py-1 rounded-md text-xs"
                           style={{ background: 'color-mix(in srgb, var(--color-success) 4%, transparent)' }}>
                           <span style={{ color: 'var(--color-text-muted)' }}>{new Date(pag.created_at).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}</span>
                           <span className="font-medium" style={{ color: pag.tipo === 'anticipo' ? 'var(--color-primary)' : 'var(--color-success)' }}>
@@ -1106,12 +1106,12 @@ const ClientePacchettiPanel: React.FC<{
                                 setQuickPayPkgId(null); setQuickPayAmount('');
                               }
                             }}
-                              className="text-[10px] font-medium px-2 py-1 rounded-md" style={{ background: 'var(--color-success)', color: 'white' }}>OK</button>
+                              className="text-xs font-medium px-2 py-1 rounded-md" style={{ background: 'var(--color-success)', color: 'white' }}>OK</button>
                             <button onClick={() => setQuickPayPkgId(null)} className="p-0.5" style={{ color: 'var(--color-text-muted)' }}><X size={12} /></button>
                           </div>
                         ) : (
                           <button onClick={() => setQuickPayPkgId(pc.id)}
-                            className="text-[10px] font-medium px-2.5 py-1 rounded-md transition-colors"
+                            className="text-xs font-medium px-2.5 py-1 rounded-md transition-colors"
                             style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                             {pc.tipo_pagamento === 'anticipo' && (pagamentiMap.get(pc.id) || []).length === 0 ? '+ Anticipo' : '+ Pagamento'}
                           </button>
@@ -1123,7 +1123,7 @@ const ClientePacchettiPanel: React.FC<{
                   {/* Edit form (inline) */}
                   {isEditingThis ? (
                     <div className="space-y-3 pt-2" style={{ borderTop: '1px solid var(--glass-border)' }}>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Modifica assegnazione</p>
+                      <p className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Modifica assegnazione</p>
                       <Input label="Importo totale" type="number" min={0} step={0.01}
                         value={editImporto || ''} onChange={e => setEditImporto(parseFloat(e.target.value) || 0)} />
                       <Textarea label="Note" value={editNote} onChange={e => setEditNote(e.target.value)} rows={2} />
@@ -1140,7 +1140,7 @@ const ClientePacchettiPanel: React.FC<{
 
                       {/* Sedute — stato da appuntamento, link diretto */}
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-muted)' }}>Sedute</p>
+                        <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-text-muted)' }}>Sedute</p>
                         <div className="space-y-1.5">
                           {pkgSedute.map(s => {
                             const done = s.stato === 'completata';
@@ -1174,12 +1174,12 @@ const ClientePacchettiPanel: React.FC<{
 
                                   {/* Data appuntamento o prevista */}
                                   {s.appuntamento_data && (
-                                    <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                                    <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                                       {new Date(s.appuntamento_data).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}
                                     </span>
                                   )}
                                   {!s.appuntamento_data && s.data_prevista && (
-                                    <span className="text-[10px] italic" style={{ color: 'var(--color-text-muted)' }}>
+                                    <span className="text-xs italic" style={{ color: 'var(--color-text-muted)' }}>
                                       prev. {new Date(s.data_prevista).toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}
                                     </span>
                                   )}
@@ -1188,14 +1188,14 @@ const ClientePacchettiPanel: React.FC<{
 
                                   {/* Badge stato appuntamento */}
                                   {hasApp && appStatoInfo && (
-                                    <span className="text-[9px] font-medium px-1.5 py-0.5 rounded" style={{ background: appStatoInfo.bg, color: appStatoInfo.color }}>
+                                    <span className="text-xs font-medium px-1.5 py-0.5 rounded" style={{ background: appStatoInfo.bg, color: appStatoInfo.color }}>
                                       {appStatoInfo.label}
                                     </span>
                                   )}
 
                                   {/* Badge pagato */}
                                   {s.importo_pagato > 0 && (
-                                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded" style={{ background: 'color-mix(in srgb, var(--color-success) 12%, transparent)', color: 'var(--color-success)' }}>
+                                    <span className="text-xs font-medium px-1.5 py-0.5 rounded" style={{ background: 'color-mix(in srgb, var(--color-success) 12%, transparent)', color: 'var(--color-success)' }}>
                                       {formatPrice(s.importo_pagato)}
                                     </span>
                                   )}
@@ -1215,7 +1215,7 @@ const ClientePacchettiPanel: React.FC<{
 
                                   {/* Non prenotata */}
                                   {!hasApp && !done && !saltata && (
-                                    <span className="text-[9px]" style={{ color: 'var(--color-text-muted)' }}>Non prenotata</span>
+                                    <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Non prenotata</span>
                                   )}
                                 </div>
 
@@ -1227,7 +1227,7 @@ const ClientePacchettiPanel: React.FC<{
                                     <div className="mt-1.5 pl-6 flex items-center gap-2">
                                       {isPayEditing ? (
                                         <>
-                                          <span className="text-[10px] shrink-0" style={{ color: 'var(--color-text-muted)' }}>€</span>
+                                          <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>€</span>
                                           <input type="number" step="0.01" min="0"
                                             value={payInput?.importo || ''}
                                             onChange={e => onPayInputChange({ id: s.id, importo: parseFloat(e.target.value) || 0 })}
@@ -1236,12 +1236,12 @@ const ClientePacchettiPanel: React.FC<{
                                             style={{ background: 'var(--input-bg, var(--card-bg))', border: '1px solid var(--glass-border)', color: 'var(--color-text-primary)', outline: 'none', width: 80 }}
                                             autoFocus />
                                           <button onClick={() => { const amt = payInput?.importo || 0; if (amt > 0) onRegistraPagamentoSeduta(s.id, amt); onPayInputChange(null); }}
-                                            className="text-[10px] font-medium px-2 py-1 rounded-md" style={{ background: 'var(--color-success)', color: 'white' }}>OK</button>
+                                            className="text-xs font-medium px-2 py-1 rounded-md" style={{ background: 'var(--color-success)', color: 'white' }}>OK</button>
                                           <button onClick={() => onPayInputChange(null)} className="p-0.5" style={{ color: 'var(--color-text-muted)' }}><X size={12} /></button>
                                         </>
                                       ) : (
                                         <button onClick={() => onPayInputChange({ id: s.id, importo: s.importo_pagato || prezzoPerSeduta })}
-                                          className="text-[10px] font-medium px-2 py-0.5 rounded-md transition-colors"
+                                          className="text-xs font-medium px-2 py-0.5 rounded-md transition-colors"
                                           style={{ color: s.importo_pagato > 0 ? 'var(--color-success)' : 'var(--color-primary)', background: s.importo_pagato > 0 ? 'color-mix(in srgb, var(--color-success) 8%, transparent)' : 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                                           {s.importo_pagato > 0 ? formatPrice(s.importo_pagato) : 'Registra'}
                                         </button>
@@ -1290,13 +1290,13 @@ const PacchettoDetailPanel: React.FC<{
 
   const Field = ({ label, value }: { label: string; value: string | number | null | undefined }) => (
     <div>
-      <label className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
+      <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
       <p className="text-sm mt-0.5" style={{ color: value ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>{value || '—'}</p>
     </div>
   );
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <div className="mt-6 mb-3">
-      <h4 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
+      <h4 className="text-xs font-semibold mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
       {children}
     </div>
   );
@@ -1352,16 +1352,16 @@ const PacchettoDetailPanel: React.FC<{
           <div>
             <h2 className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{p.nome}</h2>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{
+              <span className="text-xs px-1.5 py-0.5 rounded font-medium" style={{
                 background: p.attivo ? 'color-mix(in srgb, var(--color-success) 15%, transparent)' : 'var(--glass-border)',
                 color: p.attivo ? 'var(--color-success)' : 'var(--color-text-muted)'
               }}>
                 {p.attivo ? 'Attivo' : 'Disattivato'}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', color: 'var(--color-primary)' }}>
+              <span className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', color: 'var(--color-primary)' }}>
                 {p.num_sedute} sedut{p.num_sedute === 1 ? 'a' : 'e'}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', color: 'var(--color-primary)' }}>
+              <span className="text-xs px-1.5 py-0.5 rounded font-medium" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', color: 'var(--color-primary)' }}>
                 {formatPrice(p.prezzo_totale)}
               </span>
             </div>
@@ -1413,7 +1413,7 @@ const PacchettoDetailPanel: React.FC<{
             )}
 
             {/* Meta footer */}
-            <div className="mt-8 pt-4 flex items-center gap-4 text-[10px]" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
+            <div className="mt-8 pt-4 flex items-center gap-4 text-xs" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
               {p.created_at && <span>Creato: {new Date(p.created_at).toLocaleDateString('it-IT')}</span>}
               {p.updated_at && <span>Aggiornato: {new Date(p.updated_at).toLocaleDateString('it-IT')}</span>}
             </div>

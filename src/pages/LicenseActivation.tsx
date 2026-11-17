@@ -70,7 +70,7 @@ export const LicenseActivation: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-500 to-purple-600 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[var(--bg-base)] flex items-center justify-center p-4">
       <div className="max-w-lg w-full">
         {/* Header */}
         <div className="text-center mb-8">
@@ -104,7 +104,7 @@ export const LicenseActivation: React.FC = () => {
                     onClick={() => setSelectedPlan(plan.id)}
                     disabled={loading}
                     className={`
-                      relative p-4 rounded-xl border-2 transition-all text-left
+                      relative p-4 rounded-xl border-2 transition-ui text-left
                       ${selectedPlan === plan.id
                         ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20 shadow-md'
                         : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'

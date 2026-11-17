@@ -135,7 +135,7 @@ export const FirstUserRegistration: React.FC = () => {
           <div
             className="relative p-8 text-center"
             style={{
-              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)'
+              background: 'var(--color-primary)'
             }}
           >
             <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-4">
@@ -145,8 +145,8 @@ export const FirstUserRegistration: React.FC = () => {
             <p className="text-white/90 text-sm">Configura il tuo account</p>
             {/* Step indicator */}
             <div className="flex items-center justify-center gap-2 mt-4">
-              <div className={`w-2.5 h-2.5 rounded-full transition-all ${step === 1 ? 'bg-white scale-110' : 'bg-white/40'}`} />
-              <div className={`w-2.5 h-2.5 rounded-full transition-all ${step === 2 ? 'bg-white scale-110' : 'bg-white/40'}`} />
+              <div className={`w-2.5 h-2.5 rounded-full transition-ui ${step === 1 ? 'bg-white scale-110' : 'bg-white/40'}`} />
+              <div className={`w-2.5 h-2.5 rounded-full transition-ui ${step === 2 ? 'bg-white scale-110' : 'bg-white/40'}`} />
             </div>
           </div>
 
@@ -217,7 +217,7 @@ export const FirstUserRegistration: React.FC = () => {
                   {/* Divider + Restore */}
                   <div className="flex items-center gap-3 mt-5">
                     <div className="flex-1 h-px" style={{ background: 'var(--glass-border)' }} />
-                    <span className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>oppure</span>
+                    <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>oppure</span>
                     <div className="flex-1 h-px" style={{ background: 'var(--glass-border)' }} />
                   </div>
 
@@ -225,7 +225,7 @@ export const FirstUserRegistration: React.FC = () => {
                     type="button"
                     onClick={handleRestoreFromBackup}
                     disabled={isRestoring || isLoading}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl transition-all disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl transition-ui disabled:opacity-50"
                     style={{
                       background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)',
                       border: '1px solid var(--glass-border)',

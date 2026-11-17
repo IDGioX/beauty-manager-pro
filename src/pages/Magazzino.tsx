@@ -116,7 +116,7 @@ function AnagraficaProdottoTab({
 
   if (isEditing) {
     return (
-      <div className="space-y-5 animate-fade-in-up">
+      <div className="space-y-5">
         <div className="grid grid-cols-1 gap-4">
           <Input label="Nome *" value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} />
           <Select label="Categoria" value={form.categoria_id} onChange={e => setForm({ ...form, categoria_id: e.target.value })}>
@@ -135,7 +135,7 @@ function AnagraficaProdottoTab({
         <Textarea label="Descrizione" value={form.descrizione} onChange={e => setForm({ ...form, descrizione: e.target.value })} rows={2} />
 
         <div className="pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-          <p className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--color-text-muted)' }}>Unità e Quantità</p>
+          <p className="text-xs font-medium mb-3" style={{ color: 'var(--color-text-muted)' }}>Unità e Quantità</p>
           <div className="grid grid-cols-2 gap-4">
             <Select label="Unità di Misura" value={form.unita_misura} onChange={e => setForm({ ...form, unita_misura: e.target.value })}>
               {UNITA_MISURA_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -147,7 +147,7 @@ function AnagraficaProdottoTab({
         </div>
 
         <div className="pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-          <p className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--color-text-muted)' }}>Prezzo e Scadenza</p>
+          <p className="text-xs font-medium mb-3" style={{ color: 'var(--color-text-muted)' }}>Prezzo e Scadenza</p>
           <div className="grid grid-cols-2 gap-4">
             <Input label="Prezzo Vendita" type="number" step="0.01" value={form.prezzo_vendita ?? ''} onChange={e => setForm({ ...form, prezzo_vendita: e.target.value ? parseFloat(e.target.value) : undefined })} />
             <Input label="Data Scadenza" type="date" value={form.data_scadenza} onChange={e => setForm({ ...form, data_scadenza: e.target.value })} />
@@ -171,19 +171,19 @@ function AnagraficaProdottoTab({
   const umLabel = UNITA_MISURA_OPTIONS.find(o => o.value === prodotto.unita_misura)?.label || prodotto.unita_misura;
   const Field = ({ label, value }: { label: string; value: React.ReactNode }) => (
     <div>
-      <label className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
+      <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
       <p className="text-sm mt-0.5" style={{ color: value && value !== '—' ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>{value || '—'}</p>
     </div>
   );
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <div className="mt-6 mb-3">
-      <h4 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
+      <h4 className="text-xs font-semibold mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
       {children}
     </div>
   );
 
   return (
-    <div className="space-y-4 animate-fade-in-up">
+    <div className="space-y-4">
       {/* Info Base */}
       <div className="grid grid-cols-2 gap-4">
         <Field label="Nome" value={prodotto.nome} />
@@ -216,7 +216,7 @@ function AnagraficaProdottoTab({
       {prodotto.note && <Field label="Note" value={prodotto.note} />}
 
       {/* Meta */}
-      <div className="pt-4 flex items-center gap-4 text-[10px]" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
+      <div className="pt-4 flex items-center gap-4 text-xs" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
         <span>Creato {formatDateTime(prodotto.created_at)}</span>
         <span>Aggiornato {formatDateTime(prodotto.updated_at)}</span>
       </div>
@@ -303,16 +303,16 @@ function ProdottoDetailPanel({
             {prodotto.nome}
           </h2>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold font-mono" style={{ background: 'var(--glass-border)', color: 'var(--color-text-muted)' }}>
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold font-mono" style={{ background: 'var(--glass-border)', color: 'var(--color-text-muted)' }}>
               {prodotto.codice}
             </span>
             {prodotto.categoria_nome && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>
                 {prodotto.categoria_nome}
               </span>
             )}
             {!prodotto.attivo && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: 'rgba(156, 163, 175, 0.15)', color: '#9ca3af' }}>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: 'rgba(156, 163, 175, 0.15)', color: '#9ca3af' }}>
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#9ca3af' }} />
                 Inattivo
               </span>
@@ -487,7 +487,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
         <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--glass-border)' }}>
           {tabs.map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all"
+              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-ui"
               style={{
                 background: activeTab === tab.id ? 'var(--card-bg)' : 'transparent',
                 color: activeTab === tab.id ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -496,7 +496,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
               {tab.icon}
               {tab.label}
               {tab.id === 'articoli' && totalAlerts > 0 && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'color-mix(in srgb, #f59e0b 15%, transparent)', color: '#f59e0b' }}>{totalAlerts}</span>
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'color-mix(in srgb, #f59e0b 15%, transparent)', color: '#f59e0b' }}>{totalAlerts}</span>
               )}
             </button>
           ))}
@@ -530,40 +530,40 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
               {/* Filters */}
               <div className="filter-chips">
                   <button onClick={() => setFilterSottoScorta(!filterSottoScorta)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
                     style={{ background: filterSottoScorta ? '#ef4444' : 'var(--glass-border)', color: filterSottoScorta ? 'white' : 'var(--color-text-secondary)' }}>
                     <AlertTriangle size={11} />Sotto scorta
                   </button>
                   <button onClick={() => setFilterInScadenza(!filterInScadenza)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
                     style={{ background: filterInScadenza ? '#f59e0b' : 'var(--glass-border)', color: filterInScadenza ? 'white' : 'var(--color-text-secondary)' }}>
                     <Clock size={11} />In scadenza
                   </button>
                   <button onClick={() => setShowInattivi(!showInattivi)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
                     style={{ background: showInattivi ? 'var(--color-primary)' : 'var(--glass-border)', color: showInattivi ? 'white' : 'var(--color-text-secondary)' }}>
                     {showInattivi ? <Eye size={11} /> : <EyeOff size={11} />}{showInattivi ? 'Tutti' : 'Solo attivi'}
                   </button>
                   {/* Categorie dropdown */}
                   <div className="relative">
                     <button onClick={() => setShowCategorieFilter(!showCategorieFilter)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
                       style={{ background: selectedCategoria ? 'var(--color-primary)' : 'var(--glass-border)', color: selectedCategoria ? 'white' : 'var(--color-text-secondary)' }}>
                       <Filter size={11} />Categorie
-                      {selectedCategoria && <span className="px-1 py-0.5 rounded text-[9px]" style={{ background: 'rgba(255,255,255,0.25)' }}>1</span>}
+                      {selectedCategoria && <span className="px-1 py-0.5 rounded text-xs" style={{ background: 'rgba(255,255,255,0.25)' }}>1</span>}
                     </button>
                     {showCategorieFilter && (
                       <>
                         <div className="fixed inset-0 z-40" onClick={() => setShowCategorieFilter(false)} />
                         <div className="absolute left-0 mt-2 w-64 rounded-xl shadow-xl z-50 overflow-hidden" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)' }}>
                           <div className="px-3 py-2 flex justify-between items-center" style={{ borderBottom: '1px solid var(--glass-border)' }}>
-                            <span className="font-medium text-[10px] uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Filtra per Categoria</span>
+                            <span className="font-medium text-xs" style={{ color: 'var(--color-text-muted)' }}>Filtra per Categoria</span>
                             <button onClick={() => setShowCategorieFilter(false)} className="p-1 rounded" style={{ color: 'var(--color-text-muted)' }}><X size={13} /></button>
                           </div>
                           <div className="p-1.5 max-h-52 overflow-y-auto">
                             <button onClick={() => { setSelectedCategoria(''); setShowCategorieFilter(false); }}
                               className="w-full text-left px-3 py-1.5 text-xs rounded-lg transition-colors"
-                              style={{ background: !selectedCategoria ? 'rgba(var(--color-primary-rgb, 99, 102, 241), 0.08)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: !selectedCategoria ? 600 : 400 }}>
+                              style={{ background: !selectedCategoria ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: !selectedCategoria ? 600 : 400 }}>
                               Tutte le categorie
                             </button>
                             <div className="my-1" style={{ borderTop: '1px solid var(--glass-border)' }} />
@@ -572,7 +572,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                               return (
                                 <button key={cat.id} onClick={() => { setSelectedCategoria(sel ? '' : cat.id); setShowCategorieFilter(false); }}
                                   className="w-full text-left px-3 py-1.5 text-xs rounded-lg transition-colors"
-                                  style={{ background: sel ? 'rgba(var(--color-primary-rgb, 99, 102, 241), 0.08)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: sel ? 600 : 400 }}>
+                                  style={{ background: sel ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)' : 'transparent', color: 'var(--color-text-primary)', fontWeight: sel ? 600 : 400 }}>
                                   {cat.nome}
                                 </button>
                               );
@@ -580,7 +580,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                           </div>
                           <div className="p-1.5" style={{ borderTop: '1px solid var(--glass-border)' }}>
                             <button onClick={() => { setShowCategorieFilter(false); setIsCategorieModalOpen(true); }}
-                              className="w-full flex items-center gap-2 px-3 py-1.5 text-[11px] rounded-lg transition-colors" style={{ color: 'var(--color-text-muted)' }}>
+                              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg transition-colors" style={{ color: 'var(--color-text-muted)' }}>
                               <Settings size={12} />Gestisci Categorie
                             </button>
                           </div>
@@ -596,7 +596,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                       const allCollapsed = allCatIds.every(id => collapsedCategories.has(id));
                       updateCollapsed(allCollapsed ? new Set() : new Set(allCatIds));
                     }}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
                     style={{ color: 'var(--color-text-muted)', background: 'var(--glass-border)' }}
                   >
                     <ChevronsUpDown size={11} />Comprimi
@@ -615,7 +615,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                   </div>
                 ) : prodotti.length === 0 ? (
                   <div className="p-12 text-center">
-                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                       <Package size={24} style={{ color: 'var(--color-text-muted)' }} />
                     </div>
                     <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Nessun prodotto trovato</p>
@@ -648,7 +648,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                         style={{ opacity: prodotto.attivo ? 1 : 0.5 }}
                       >
                         <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                          style={{ background: isScorta || isScaduto ? 'rgba(239, 68, 68, 0.08)' : isScadenza ? 'rgba(245, 158, 11, 0.08)' : 'rgba(99, 102, 241, 0.06)' }}>
+                          style={{ background: isScorta || isScaduto ? 'rgba(239, 68, 68, 0.08)' : isScadenza ? 'rgba(245, 158, 11, 0.08)' : 'color-mix(in srgb, var(--color-primary) 6%, transparent)' }}>
                           {isScorta || isScaduto || isScadenza
                             ? <AlertTriangle size={14} style={{ color: isScaduto || isScorta ? '#ef4444' : '#f59e0b' }} />
                             : <Package size={14} style={{ color: 'var(--color-primary)' }} />
@@ -658,7 +658,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                           <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{prodotto.nome}</p>
                           <div className="flex items-center gap-2 mt-0.5">
                             {(prodotto.marca || prodotto.linea) && (
-                              <span className="text-[10px] truncate" style={{ color: 'var(--color-text-muted)' }}>
+                              <span className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
                                 {[prodotto.marca, prodotto.linea].filter(Boolean).join(' · ')}
                               </span>
                             )}
@@ -666,10 +666,10 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                         </div>
                         <div className="text-right shrink-0">
                           <p className="text-sm font-semibold" style={{ color: isScorta ? '#ef4444' : 'var(--color-text-primary)' }}>
-                            {prodotto.giacenza} <span className="text-[10px] font-normal" style={{ color: 'var(--color-text-muted)' }}>{prodotto.unita_misura}</span>
+                            {prodotto.giacenza} <span className="text-xs font-normal" style={{ color: 'var(--color-text-muted)' }}>{prodotto.unita_misura}</span>
                           </p>
                           {prodotto.prezzo_vendita != null && (
-                            <p className="text-[10px] mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{formatPrice(prodotto.prezzo_vendita)}</p>
+                            <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{formatPrice(prodotto.prezzo_vendita)}</p>
                           )}
                         </div>
                       </button>
@@ -692,8 +692,8 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
                             onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
                           >
                             <ChevronRight size={13} style={{ color: 'var(--color-text-muted)', transform: isCollapsed ? 'rotate(0deg)' : 'rotate(90deg)', transition: 'transform 150ms', flexShrink: 0 }} />
-                            <span className="text-[11px] font-semibold uppercase tracking-wide flex-1" style={{ color: 'var(--color-text-secondary)' }}>{group.nome}</span>
-                            <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>{group.prodotti.length}</span>
+                            <span className="text-xs font-semibold flex-1" style={{ color: 'var(--color-text-secondary)' }}>{group.nome}</span>
+                            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{group.prodotti.length}</span>
                           </button>
                           {!isCollapsed && (
                           <div className="mt-0.5 space-y-0.5">
@@ -710,7 +710,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
 
               {/* Footer count */}
               {prodotti.length > 0 && (
-                <div className="px-5 py-2 flex items-center justify-between text-[11px] font-medium shrink-0"
+                <div className="px-5 py-2 flex items-center justify-between text-xs font-medium shrink-0"
                   style={{ color: 'var(--color-text-muted)', borderTop: '1px solid var(--glass-border)' }}>
                   <span>{prodotti.length} prodott{prodotti.length === 1 ? 'o' : 'i'} — {prodotti.reduce((a, p) => a + p.giacenza, 0)} pezzi</span>
                   <span>€ {valoreInventario.toFixed(2)}</span>
@@ -720,7 +720,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
 
             {/* ═══════════════ RIGHT: DETAIL PANEL ═══════════════ */}
             {selectedProdotto && (
-              <div className="flex-1 min-w-0 min-h-0 flex flex-col border-l overflow-hidden animate-fade-in-up" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
+              <div className="flex-1 min-w-0 min-h-0 flex flex-col border-l overflow-hidden" style={{ borderColor: 'var(--glass-border)', background: 'var(--card-bg)' }}>
                 <ProdottoDetailPanel
                   prodotto={selectedProdotto}
                   categorie={categorie}

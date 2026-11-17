@@ -320,7 +320,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
                 <button
                   key={seg.key}
                   onClick={() => setSegment(seg.key)}
-                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium whitespace-nowrap transition-all"
+                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-ui"
                   style={{
                     background: segment === seg.key ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent',
                     color: segment === seg.key ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -346,7 +346,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
               </div>
             ) : filteredClienti.length === 0 ? (
               <div className="p-12 text-center">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                   <Users size={24} style={{ color: 'var(--color-text-muted)' }} />
                 </div>
                 <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>Nessun cliente trovato</p>
@@ -389,7 +389,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
                             {cliente.cognome} {cliente.nome}
                           </p>
                           {isNewC && (
-                            <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+                            <span className="shrink-0 px-1.5 py-0.5 rounded text-xs font-bold" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
                               Nuovo
                             </span>
                           )}
@@ -421,7 +421,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
             )}
             {/* Footer count */}
             {filteredClienti.length > 0 && (
-              <div className="px-3 py-2 text-[11px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="px-3 py-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 {filteredClienti.length} client{filteredClienti.length === 1 ? 'e' : 'i'}
               </div>
             )}
@@ -460,7 +460,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
       <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); resetForm(); }} title="Nuovo Cliente" size="lg">
         <form onSubmit={handleCreateOrUpdate} className="space-y-4">
           <div className="space-y-3">
-            <div className="flex items-center gap-2"><Users size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Anagrafica</span></div>
+            <div className="flex items-center gap-2"><Users size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Anagrafica</span></div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <Input label="Nome *" value={formData.nome} onChange={e => setFormData({ ...formData, nome: e.target.value })} required />
               <Input label="Cognome *" value={formData.cognome} onChange={e => setFormData({ ...formData, cognome: e.target.value })} required />
@@ -468,7 +468,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
             </div>
           </div>
           <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <div className="flex items-center gap-2"><Phone size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Contatti</span></div>
+            <div className="flex items-center gap-2"><Phone size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Contatti</span></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Input label="Cellulare" type="tel" value={formData.cellulare} onChange={e => setFormData({ ...formData, cellulare: e.target.value })} />
               <Input label="Email" type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
@@ -479,13 +479,13 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
             <Textarea label="Note" value={formData.note || ''} onChange={e => setFormData({ ...formData, note: e.target.value })} rows={2} placeholder="Note aggiuntive..." />
           </div>
           <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <div className="flex items-center gap-2"><Shield size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Consensi</span></div>
+            <div className="flex items-center gap-2"><Shield size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Consensi</span></div>
             <div className="grid grid-cols-2 gap-2">
               {([
                 { key: 'consenso_whatsapp' as const, label: 'WhatsApp' },
                 { key: 'consenso_email' as const, label: 'Email' },
               ]).map(c => (
-                <label key={c.key} className="flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition-colors" style={{ background: formData[c.key] ? 'rgba(var(--color-primary-rgb, 99, 102, 241), 0.08)' : 'transparent', border: '1px solid var(--glass-border)' }}>
+                <label key={c.key} className="flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition-colors" style={{ background: formData[c.key] ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)' : 'transparent', border: '1px solid var(--glass-border)' }}>
                   <input type="checkbox" checked={formData[c.key]} onChange={e => setFormData({ ...formData, [c.key]: e.target.checked })} className="rounded" />
                   <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{c.label}</span>
                 </label>
@@ -558,7 +558,7 @@ const ClientDetailPanel: React.FC<DetailPanelProps> = ({
           </button>
           <div className="flex items-center gap-1">
             {!isEditing && (
-              <button onClick={onStartEdit} className="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
+              <button onClick={onStartEdit} className="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                 <Edit2 size={13} className="inline mr-1" />Modifica
               </button>
             )}
@@ -620,13 +620,13 @@ const ClientDetailPanel: React.FC<DetailPanelProps> = ({
                 <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{age} anni</span>
               )}
               {bdDays !== null && bdDays <= 14 && bdDays >= 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#d97706' }}>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: 'rgba(251, 191, 36, 0.15)', color: '#d97706' }}>
                   <Cake size={10} />
                   {bdDays === 0 ? 'Oggi!' : `tra ${bdDays} gg`}
                 </span>
               )}
               {isNewClient(cliente.created_at) && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
                   <Sparkles size={10} />Nuovo
                 </span>
               )}
@@ -759,13 +759,13 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
       {/* ── KPI Grid ── */}
       <div className="grid grid-cols-4 gap-2">
         {[
-          { label: 'Visite', value: String(s.totale_appuntamenti), color: '#6366f1' },
+          { label: 'Visite', value: String(s.totale_appuntamenti), color: 'var(--color-primary)' },
           { label: 'Speso totale', value: `€${s.spesa_totale.toLocaleString('it-IT', { maximumFractionDigits: 0 })}`, color: '#10b981' },
           { label: 'Media/visita', value: s.spesa_media > 0 ? `€${s.spesa_media.toLocaleString('it-IT', { maximumFractionDigits: 0 })}` : '—', color: '#f59e0b' },
           { label: 'Cliente da', value: clienteDa || '—', color: '#8b5cf6' },
         ].map((kpi, i) => (
           <div key={i} className="p-2.5 rounded-xl" style={{ background: 'var(--glass-border)' }}>
-            <p className="text-[10px] font-medium uppercase tracking-wider mb-1" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</p>
+            <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</p>
             <p className="text-base font-bold" style={{ color: kpi.color }}>{kpi.value}</p>
           </div>
         ))}
@@ -790,13 +790,13 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
       {/* ── Trend Spesa (mini bar chart) ── */}
       {profile.spesa_per_mese.length > 1 && (
         <div>
-          <h4 className="text-[10px] font-medium uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-muted)' }}>Trend Spesa</h4>
+          <h4 className="text-xs font-medium mb-2" style={{ color: 'var(--color-text-muted)' }}>Trend Spesa</h4>
           <div className="rounded-xl p-3" style={{ background: 'var(--glass-border)' }}>
             <ResponsiveContainer width="100%" height={110}>
               <BarChart data={profile.spesa_per_mese.map(m => ({ mese: MESI_BREVI[m.mese - 1], spesa: m.spesa, app: m.appuntamenti }))}>
-                <XAxis dataKey="mese" tick={{ fontSize: 9, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="mese" tick={{ fontSize: 12, fill: 'var(--color-text-muted)' }} axisLine={false} tickLine={false} />
                 <RechartsTooltip
-                  contentStyle={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', borderRadius: '8px', fontSize: '11px' }}
+                  contentStyle={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', borderRadius: '8px', fontSize: 12 }}
                   formatter={(value: any) => [`€${Number(value || 0).toFixed(0)}`, 'Spesa']}
                 />
                 <Bar dataKey="spesa" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
@@ -809,7 +809,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
       {/* ── Trattamenti Preferiti (top 5) ── */}
       {profile.trattamenti_frequenti.length > 0 && (
         <div>
-          <h4 className="text-[10px] font-medium uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-muted)' }}>Trattamenti Preferiti</h4>
+          <h4 className="text-xs font-medium mb-2" style={{ color: 'var(--color-text-muted)' }}>Trattamenti Preferiti</h4>
           <div className="space-y-1.5">
             {(showAllTratt ? profile.trattamenti_frequenti : profile.trattamenti_frequenti.slice(0, 3)).map((t, i) => (
               <div key={i} className="p-2.5 rounded-lg" style={{ background: 'var(--glass-border)' }}>
@@ -818,14 +818,14 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
                     <Scissors size={12} style={{ color: 'var(--color-primary)' }} />
                     <span className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>{t.trattamento_nome}</span>
                     {t.categoria_nome && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)', color: 'var(--color-text-muted)' }}>
+                      <span className="text-xs px-1.5 py-0.5 rounded font-medium shrink-0" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)', color: 'var(--color-text-muted)' }}>
                         {t.categoria_nome}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-bold" style={{ color: 'var(--color-primary)' }}>{t.count}x</span>
-                    <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>€{t.spesa_totale.toLocaleString('it-IT', { maximumFractionDigits: 0 })}</span>
+                    <span className="text-xs font-bold" style={{ color: 'var(--color-primary)' }}>{t.count}x</span>
+                    <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>€{t.spesa_totale.toLocaleString('it-IT', { maximumFractionDigits: 0 })}</span>
                   </div>
                 </div>
                 <div className="h-1 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)' }}>
@@ -848,7 +848,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
 
       {/* ── Storico Appuntamenti ── */}
       <div>
-        <h4 className="text-[10px] font-medium uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-muted)' }}>
+        <h4 className="text-xs font-medium mb-2" style={{ color: 'var(--color-text-muted)' }}>
           Storico Appuntamenti {profile.appuntamenti.length > 0 && <span style={{ color: 'var(--color-primary)' }}>({profile.appuntamenti.length})</span>}
         </h4>
         {profile.appuntamenti.length === 0 ? (
@@ -863,7 +863,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
                   completato:  { stripe: '#10b981', bg: 'rgba(16,185,129,0.10)',  color: '#10b981', label: 'Completato', icon: '✓' },
                   annullato:   { stripe: '#ef4444', bg: 'rgba(239,68,68,0.08)',   color: '#ef4444', label: 'Annullato',  icon: '✕' },
                   no_show:     { stripe: '#d97706', bg: 'rgba(245,158,11,0.08)',  color: '#d97706', label: 'No-show',    icon: '!' },
-                  prenotato:   { stripe: '#6366f1', bg: 'rgba(99,102,241,0.06)',  color: '#6366f1', label: 'Prenotato',  icon: '◦' },
+                  prenotato:   { stripe: 'var(--color-primary)', bg: 'color-mix(in srgb, var(--color-primary) 6%, transparent)',  color: 'var(--color-primary)', label: 'Prenotato',  icon: '◦' },
                   confermato:  { stripe: '#8b5cf6', bg: 'rgba(139,92,246,0.06)',  color: '#8b5cf6', label: 'Confermato', icon: '●' },
                   in_corso:    { stripe: '#3b82f6', bg: 'rgba(59,130,246,0.08)',  color: '#3b82f6', label: 'In corso',   icon: '▸' },
                   programmato: { stripe: '#64748b', bg: 'rgba(100,116,139,0.06)', color: '#64748b', label: 'Programmato', icon: '○' },
@@ -880,14 +880,14 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
                     <div className="p-2.5">
                       {/* Row 1: Status + Date + Price */}
                       <div className="flex items-center gap-2 mb-1.5">
-                        <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold" style={{ background: sc.stripe, color: 'white' }}>
+                        <span className="text-xs px-1.5 py-0.5 rounded font-semibold" style={{ background: sc.stripe, color: 'white' }}>
                           {sc.label}
                         </span>
-                        <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+                        <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                           {format(parseISO(app.data_ora_inizio), 'd MMM yyyy', { locale: it })} · {format(parseISO(app.data_ora_inizio), 'HH:mm')}
                         </span>
                         {app.omaggio && (
-                          <span className="text-[8px] px-1 py-0.5 rounded font-bold" style={{ background: 'rgba(168,85,247,0.2)', color: '#a855f7' }}>OMAGGIO</span>
+                          <span className="text-xs px-1 py-0.5 rounded font-bold" style={{ background: 'rgba(168,85,247,0.2)', color: '#a855f7' }}>OMAGGIO</span>
                         )}
                         <span className="ml-auto text-sm font-bold shrink-0" style={{ color: isCancelled ? 'var(--color-text-muted)' : 'var(--color-text-primary)', textDecoration: isCancelled ? 'line-through' : undefined }}>
                           {app.omaggio ? '—' : `€${(app.prezzo_applicato || 0).toLocaleString('it-IT', { maximumFractionDigits: 0 })}`}
@@ -901,7 +901,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
                           {app.trattamento_nome}
                         </p>
                         {app.operatrice_nome && (
-                          <span className="text-[10px] shrink-0 ml-auto" style={{ color: 'var(--color-text-muted)' }}>
+                          <span className="text-xs shrink-0 ml-auto" style={{ color: 'var(--color-text-muted)' }}>
                             {app.operatrice_nome} {app.operatrice_cognome || ''}
                           </span>
                         )}
@@ -909,7 +909,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
 
                       {/* Row 3: Note (if any) */}
                       {app.note_prenotazione && (
-                        <p className="mt-1.5 text-[10px] truncate" style={{ color: 'var(--color-text-muted)' }} title={app.note_prenotazione}>
+                        <p className="mt-1.5 text-xs truncate" style={{ color: 'var(--color-text-muted)' }} title={app.note_prenotazione}>
                           {app.note_prenotazione}
                         </p>
                       )}
@@ -937,7 +937,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
       {/* ── Articoli Acquistati ── */}
       {!movLoading && prodotti.length > 0 && (
         <div>
-          <h4 className="text-[10px] font-medium uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-muted)' }}>
+          <h4 className="text-xs font-medium mb-2" style={{ color: 'var(--color-text-muted)' }}>
             Prodotti Acquistati <span style={{ color: 'var(--color-primary)' }}>({prodotti.length})</span>
           </h4>
           <div className="space-y-1.5">
@@ -946,7 +946,7 @@ const PanoramicaTab: React.FC<{ profile: ClienteCompleteProfile | null; loading:
                 <Package size={13} style={{ color: 'var(--color-primary)' }} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm truncate" style={{ color: 'var(--color-text-primary)' }}>{p.nome}</p>
-                  <p className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                     x{p.quantita} · {format(parseISO(p.ultimo), 'dd MMM yyyy', { locale: it })}
                   </p>
                 </div>
@@ -1001,7 +1001,7 @@ const AnagraficaTab: React.FC<{
         <div className="space-y-3">
           {fields.map((f, i) => (
             <div key={i}>
-              <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{f.label}</label>
+              <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{f.label}</label>
               <p className="text-sm mt-0.5" style={{ color: f.value ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>
                 {f.value || '—'}
               </p>
@@ -1011,13 +1011,13 @@ const AnagraficaTab: React.FC<{
 
         {/* Consensi */}
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Consensi</label>
+          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Consensi</label>
           <div className="flex flex-wrap gap-1.5 mt-1.5">
             {[
               { label: 'WhatsApp', active: cliente.consenso_whatsapp },
               { label: 'Email', active: cliente.consenso_email },
             ].map(c => (
-              <span key={c.label} className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium" style={{
+              <span key={c.label} className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium" style={{
                 background: c.active ? 'rgba(16, 185, 129, 0.1)' : 'var(--glass-border)',
                 color: c.active ? '#10b981' : 'var(--color-text-muted)',
               }}>
@@ -1030,10 +1030,10 @@ const AnagraficaTab: React.FC<{
 
         {/* Meta */}
         <div className="pt-3 space-y-1" style={{ borderTop: '1px solid var(--glass-border)' }}>
-          <p className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
             Creato il {new Date(cliente.created_at).toLocaleDateString('it-IT')}
           </p>
-          <p className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
             Ultimo aggiornamento {new Date(cliente.updated_at).toLocaleDateString('it-IT')}
           </p>
         </div>
@@ -1057,7 +1057,7 @@ const AnagraficaTab: React.FC<{
       <Textarea label="Note" value={formData.note || ''} onChange={e => setFormData({ ...formData, note: e.target.value })} rows={2} />
 
       <div>
-        <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Consensi</label>
+        <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Consensi</label>
         <div className="grid grid-cols-2 gap-2 mt-1.5">
           {([
             { key: 'consenso_whatsapp' as const, label: 'WhatsApp' },
@@ -1149,7 +1149,7 @@ const SchedaEsteticaTab: React.FC<{
     return (
       <form onSubmit={handleSave} className="space-y-4">
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Tipo di Pelle</label>
+          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Tipo di Pelle</label>
           <select
             value={form.tipo_pelle}
             onChange={e => setForm({ ...form, tipo_pelle: e.target.value })}
@@ -1161,22 +1161,22 @@ const SchedaEsteticaTab: React.FC<{
         </div>
 
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Allergie</label>
+          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Allergie</label>
           <Textarea value={form.allergie} onChange={e => setForm({ ...form, allergie: e.target.value })} rows={2} placeholder="Es: nichel, profumi..." />
         </div>
 
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Patologie</label>
+          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Patologie</label>
           <Textarea value={form.patologie} onChange={e => setForm({ ...form, patologie: e.target.value })} rows={2} placeholder="Es: dermatite, psoriasi..." />
         </div>
 
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Note Estetiche</label>
+          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Note Estetiche</label>
           <Textarea value={form.note_estetiche} onChange={e => setForm({ ...form, note_estetiche: e.target.value })} rows={3} placeholder="Annotazioni estetiche generali..." />
         </div>
 
         <div>
-          <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Fonte Acquisizione</label>
+          <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Fonte Acquisizione</label>
           <Input value={form.fonte_acquisizione} onChange={e => setForm({ ...form, fonte_acquisizione: e.target.value })} placeholder="Es: passaparola, Instagram..." />
         </div>
 
@@ -1221,7 +1221,7 @@ const SchedaEsteticaTab: React.FC<{
           <div key={i} className="p-3 rounded-xl" style={{ background: 'var(--glass-border)' }}>
             <div className="flex items-center gap-2 mb-1.5">
               <span style={{ color: 'var(--color-text-muted)' }}>{f.icon}</span>
-              <span className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{f.label}</span>
+              <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{f.label}</span>
             </div>
             <p className="text-sm" style={{ color: 'var(--color-text-primary)' }}>{f.value}</p>
           </div>

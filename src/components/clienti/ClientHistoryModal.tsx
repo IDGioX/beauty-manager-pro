@@ -76,7 +76,7 @@ export const ClientHistoryModal: React.FC<ClientHistoryModalProps> = ({
               <div className="flex items-center gap-2 mb-1">
                 <Calendar size={14} style={{ color: 'var(--color-text-muted)' }} />
                 <span
-                  className="text-xs font-medium uppercase tracking-wide"
+                  className="text-xs font-medium"
                   style={{ color: 'var(--color-text-muted)' }}
                 >
                   Visite
@@ -97,7 +97,7 @@ export const ClientHistoryModal: React.FC<ClientHistoryModalProps> = ({
               <div className="flex items-center gap-2 mb-1">
                 <Euro size={14} style={{ color: 'var(--color-text-muted)' }} />
                 <span
-                  className="text-xs font-medium uppercase tracking-wide"
+                  className="text-xs font-medium"
                   style={{ color: 'var(--color-text-muted)' }}
                 >
                   Totale
@@ -118,7 +118,7 @@ export const ClientHistoryModal: React.FC<ClientHistoryModalProps> = ({
               <div className="flex items-center gap-2 mb-1">
                 <TrendingUp size={14} style={{ color: 'var(--color-text-muted)' }} />
                 <span
-                  className="text-xs font-medium uppercase tracking-wide"
+                  className="text-xs font-medium"
                   style={{ color: 'var(--color-text-muted)' }}
                 >
                   Media
@@ -139,7 +139,7 @@ export const ClientHistoryModal: React.FC<ClientHistoryModalProps> = ({
               <div className="flex items-center gap-2 mb-1">
                 <Clock size={14} style={{ color: 'var(--color-text-muted)' }} />
                 <span
-                  className="text-xs font-medium uppercase tracking-wide"
+                  className="text-xs font-medium"
                   style={{ color: 'var(--color-text-muted)' }}
                 >
                   Ultima visita

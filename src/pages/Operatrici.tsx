@@ -18,7 +18,7 @@ const SPEC_COLORS = [
   { bg: 'rgba(236, 72, 153, 0.1)', text: '#ec4899' },
   { bg: 'rgba(6, 182, 212, 0.1)', text: '#06b6d4' },
   { bg: 'rgba(239, 68, 68, 0.1)', text: '#ef4444' },
-  { bg: 'rgba(99, 102, 241, 0.1)', text: '#6366f1' },
+  { bg: 'color-mix(in srgb, var(--color-primary) 10%, transparent)', text: 'var(--color-primary)' },
 ];
 const getSpecColor = (s: string) => {
   let h = 0;
@@ -41,7 +41,7 @@ const SpecBadge: React.FC<{ spec: string; size?: 'sm' | 'md' }> = ({ spec, size 
   const c = getSpecColor(spec);
   return (
     <span
-      className={`inline-flex items-center font-medium ${size === 'sm' ? 'px-1.5 py-0.5 rounded text-[9px]' : 'px-2 py-0.5 rounded-md text-[10px]'}`}
+      className={`inline-flex items-center font-medium ${size === 'sm' ? 'px-1.5 py-0.5 rounded text-xs' : 'px-2 py-0.5 rounded-md text-xs'}`}
       style={{ background: c.bg, color: c.text }}
     >
       {spec}
@@ -305,7 +305,7 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
                 <button
                   key={seg.key}
                   onClick={() => setSegment(seg.key)}
-                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-medium whitespace-nowrap transition-all"
+                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-ui"
                   style={{
                     background: segment === seg.key ? 'color-mix(in srgb, var(--color-primary) 12%, transparent)' : 'transparent',
                     color: segment === seg.key ? 'var(--color-primary)' : 'var(--color-text-muted)',
@@ -330,7 +330,7 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
               </div>
             ) : filteredOperatrici.length === 0 ? (
               <div className="p-12 text-center">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3" style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                   <Users size={24} style={{ color: 'var(--color-text-muted)' }} />
                 </div>
                 <p className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>Nessun operatore trovato</p>
@@ -368,11 +368,11 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
                             <>
                               {specs.slice(0, 3).map((s, i) => <SpecBadge key={i} spec={s} size="sm" />)}
                               {specs.length > 3 && (
-                                <span className="text-[9px] font-medium" style={{ color: 'var(--color-text-muted)' }}>+{specs.length - 3}</span>
+                                <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>+{specs.length - 3}</span>
                               )}
                             </>
                           ) : op.telefono ? (
-                            <span className="text-[11px] truncate" style={{ color: 'var(--color-text-muted)' }}>{op.telefono}</span>
+                            <span className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>{op.telefono}</span>
                           ) : null}
                         </div>
                       </div>
@@ -388,7 +388,7 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
             )}
             {/* Footer count */}
             {filteredOperatrici.length > 0 && (
-              <div className="px-3 py-2 text-[11px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="px-3 py-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 {filteredOperatrici.length} operator{filteredOperatrici.length === 1 ? 'e' : 'i'}
               </div>
             )}
@@ -427,17 +427,17 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
             </div>
           </div>
           <div className="space-y-2 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Colore Agenda</span>
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Colore Agenda</span>
             <div className="flex gap-2 flex-wrap">
               {defaultColors.map(color => (
                 <button key={color} type="button" onClick={() => setFormData({ ...formData, colore_agenda: color })}
-                  className={`w-8 h-8 rounded-lg border-2 transition-all ${formData.colore_agenda === color ? 'scale-110 shadow-md' : 'border-transparent hover:scale-105'}`}
+                  className={`w-8 h-8 rounded-lg border-2 transition-ui ${formData.colore_agenda === color ? 'scale-110 shadow-md' : 'border-transparent'}`}
                   style={{ backgroundColor: color, borderColor: formData.colore_agenda === color ? 'var(--color-text-primary)' : 'transparent' }} />
               ))}
             </div>
           </div>
           <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <span className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Contatti</span>
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Contatti</span>
             <div className="grid grid-cols-2 gap-3">
               <Input label="Telefono" type="tel" value={formData.telefono} onChange={e => setFormData({ ...formData, telefono: e.target.value })} disabled={loading} />
               <Input label="Email" type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} disabled={loading} />
@@ -497,7 +497,7 @@ const OperatriceDetailPanel: React.FC<DetailPanelProps> = ({
           </button>
           <div className="flex items-center gap-1">
             {!isEditing && (
-              <button onClick={onStartEdit} className="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
+              <button onClick={onStartEdit} className="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors" style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
                 <Edit2 size={13} className="inline mr-1" />Modifica
               </button>
             )}
@@ -555,7 +555,7 @@ const OperatriceDetailPanel: React.FC<DetailPanelProps> = ({
               {operatrice.nome} {operatrice.cognome}
             </h2>
             <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold font-mono" style={{ background: 'var(--glass-border)', color: 'var(--color-text-muted)' }}>
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold font-mono" style={{ background: 'var(--glass-border)', color: 'var(--color-text-muted)' }}>
                 {operatrice.codice}
               </span>
               {specs.map((s, i) => <SpecBadge key={i} spec={s} size="md" />)}
@@ -617,13 +617,13 @@ const AnagraficaTab: React.FC<{
     // View mode
     const Field = ({ label, value }: { label: string; value: string | number | null | undefined }) => (
       <div>
-        <label className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
+        <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>{label}</label>
         <p className="text-sm mt-0.5" style={{ color: value ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>{value || '—'}</p>
       </div>
     );
     const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
       <div className="mt-6 mb-3">
-        <h4 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
+        <h4 className="text-xs font-semibold mb-3" style={{ color: 'var(--color-text-muted)' }}>{title}</h4>
         {children}
       </div>
     );
@@ -647,7 +647,7 @@ const AnagraficaTab: React.FC<{
         <Section title="Professionale">
           <div className="space-y-4">
             <div>
-              <label className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Specializzazioni</label>
+              <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Specializzazioni</label>
               {specs.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                   {specs.map((s, i) => <SpecBadge key={i} spec={s} size="md" />)}
@@ -657,7 +657,7 @@ const AnagraficaTab: React.FC<{
               )}
             </div>
             <div>
-              <label className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Colore Agenda</label>
+              <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Colore Agenda</label>
               <div className="flex items-center gap-2 mt-1.5">
                 <div className="w-6 h-6 rounded-lg" style={{ background: operatrice.colore_agenda, border: '1px solid rgba(0,0,0,0.1)' }} />
               </div>
@@ -667,7 +667,7 @@ const AnagraficaTab: React.FC<{
         </Section>
 
         {/* Meta */}
-        <div className="pt-4 flex items-center gap-4 text-[10px]" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
+        <div className="pt-4 flex items-center gap-4 text-xs" style={{ borderTop: '1px solid var(--glass-border)', color: 'var(--color-text-muted)' }}>
           <span>Creato {new Date(operatrice.created_at).toLocaleDateString('it-IT')}</span>
           <span>Aggiornato {new Date(operatrice.updated_at).toLocaleDateString('it-IT')}</span>
         </div>
@@ -690,11 +690,11 @@ const AnagraficaTab: React.FC<{
       <Textarea label="Note" value={formData.note} onChange={e => setFormData({ ...formData, note: e.target.value })} rows={2} disabled={loading} />
 
       <div>
-        <label className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Colore Agenda</label>
+        <label className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Colore Agenda</label>
         <div className="flex gap-2 flex-wrap mt-1.5">
           {defaultColors.map(color => (
             <button key={color} type="button" onClick={() => setFormData({ ...formData, colore_agenda: color })}
-              className={`w-8 h-8 rounded-lg border-2 transition-all ${formData.colore_agenda === color ? 'scale-110 shadow-md' : 'border-transparent hover:scale-105'}`}
+              className={`w-8 h-8 rounded-lg border-2 transition-ui ${formData.colore_agenda === color ? 'scale-110 shadow-md' : 'border-transparent'}`}
               style={{ backgroundColor: color, borderColor: formData.colore_agenda === color ? 'var(--color-text-primary)' : 'transparent' }} />
           ))}
         </div>
