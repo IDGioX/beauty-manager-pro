@@ -175,11 +175,10 @@ const TrattamentiMultiSelect: React.FC<{
     return ReactDOM.createPortal(
       <div
         ref={dropdownRef}
-        className="fixed rounded-xl shadow-2xl overflow-hidden"
-        style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width, zIndex: 150,
-          background: 'var(--bg-base, #fff)', border: '2px solid var(--color-primary)' }}
+        className="glass-thick fixed rounded-2xl overflow-hidden animate-glass-in"
+        style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width, zIndex: 150, transformOrigin: 'top center' }}
       >
-        <div className="max-h-52 overflow-y-auto">
+        <div role="listbox" className="max-h-60 overflow-y-auto p-1.5">
           {available.length === 0 ? (
             <div className="px-4 py-5 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
               {search ? 'Nessun risultato' : 'Tutti i trattamenti selezionati'}
@@ -188,21 +187,20 @@ const TrattamentiMultiSelect: React.FC<{
             available.map(t => (
               <div
                 key={t.id}
+                role="option"
+                aria-selected={false}
                 onClick={() => add(t.id)}
-                className="px-4 py-2.5 cursor-pointer transition-colors flex items-center gap-3"
-                style={{ color: 'var(--color-text-primary)' }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'var(--glass-border)'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                className="px-3 py-2 rounded-lg cursor-pointer flex items-center gap-3 hover:bg-[var(--fill-1)]"
               >
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-sm truncate">{t.nome}</div>
                 </div>
-                <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>
+                <span className="text-xs shrink-0 tabular" style={{ color: 'var(--color-text-muted)' }}>
                   {t.durata_minuti} min
                 </span>
                 {t.prezzo_listino != null && t.prezzo_listino > 0 && (
-                  <span className="text-xs shrink-0 font-medium" style={{ color: 'var(--color-text-secondary)' }}>
-                    €{t.prezzo_listino.toFixed(2)}
+                  <span className="text-[13px] shrink-0 font-medium tabular w-16 text-right">
+                    {t.prezzo_listino.toFixed(2)} €
                   </span>
                 )}
               </div>
@@ -219,14 +217,14 @@ const TrattamentiMultiSelect: React.FC<{
       {/* Trigger / Input area */}
       <div ref={triggerRef}>
         <div
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-label="Trattamenti"
+          tabIndex={disabled ? -1 : 0}
           onClick={openDropdown}
-          className={`w-full rounded-xl cursor-pointer transition-ui duration-200 ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
-          style={{
-            background: 'var(--input-bg, var(--card-bg))',
-            border: isOpen ? '2px solid var(--color-primary)' : '2px solid var(--glass-border)',
-            padding: selectedIds.length > 0 ? '8px 12px' : '0 12px',
-            minHeight: '42px',
-          }}
+          onKeyDown={(e) => { if (!isOpen && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) { e.preventDefault(); openDropdown(); } }}
+          className={`field cursor-pointer ${isOpen ? 'is-open' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+          style={{ padding: selectedIds.length > 0 ? '6px 8px' : undefined }}
         >
           {/* Selected treatments list */}
           {selectedIds.length > 0 && (
@@ -235,23 +233,20 @@ const TrattamentiMultiSelect: React.FC<{
                 <div
                   key={t.id}
                   className="flex items-center gap-2 py-1.5 px-2 rounded-lg"
-                  style={{ background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}
+                  style={{ background: 'var(--fill-2)' }}
                 >
-                  <Scissors size={12} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
-                  <span className="text-xs font-medium flex-1 truncate" style={{ color: 'var(--color-text-primary)' }}>{t.nome}</span>
-                  <span className="text-xs shrink-0" style={{ color: 'var(--color-text-muted)' }}>{t.durata_minuti} min</span>
+                  <span className="text-[13px] font-medium flex-1 truncate">{t.nome}</span>
+                  <span className="text-xs shrink-0 tabular" style={{ color: 'var(--color-text-muted)' }}>{t.durata_minuti} min</span>
                   {t.prezzo_listino != null && t.prezzo_listino > 0 && (
-                    <span className="text-xs font-medium shrink-0" style={{ color: 'var(--color-text-secondary)' }}>€{t.prezzo_listino.toFixed(2)}</span>
+                    <span className="text-[13px] font-medium shrink-0 tabular">{t.prezzo_listino.toFixed(2)} €</span>
                   )}
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); remove(t.id); }}
-                    className="p-0.5 rounded-md transition-colors shrink-0"
-                    style={{ color: 'var(--color-text-muted)' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; e.currentTarget.style.background = 'rgba(239,68,68,0.1)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-text-muted)'; e.currentTarget.style.background = 'transparent'; }}
+                    className="icon-button w-6 h-6 shrink-0 hover:!text-[var(--color-danger)]"
+                    aria-label={`Togli ${t.nome}`}
                   >
-                    <X size={12} />
+                    <X size={13} />
                   </button>
                 </div>
               ))}
@@ -268,10 +263,10 @@ const TrattamentiMultiSelect: React.FC<{
               onKeyDown={handleInputKeyDown}
               placeholder={selectedIds.length > 0 ? 'Aggiungi...' : 'Cerca trattamento...'}
               className="w-full bg-transparent text-sm outline-none"
-              style={{ color: 'var(--color-text-primary)', height: '26px' }}
+              style={{ color: 'var(--color-text-primary)', height: '22px' }}
             />
           ) : (
-            <div className="flex items-center gap-2" style={{ height: selectedIds.length > 0 ? undefined : '38px' }}>
+            <div className="flex items-center gap-2" style={{ minHeight: selectedIds.length > 0 ? undefined : '20px' }}>
               {selectedIds.length === 0 && (
                 <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Cerca trattamento...</span>
               )}
@@ -338,7 +333,7 @@ export const AppuntamentoModal: React.FC = () => {
   const [trattamentoIds, setTrattamentoIds] = useState<string[]>([]);
   const [dataOraInizio, setDataOraInizio] = useState('');
   const [dataOraFine, setDataOraFine] = useState('');
-  const [stato, setStato] = useState<'prenotato' | 'in_corso' | 'completato' | 'annullato' | 'no_show'>('prenotato');
+  const [stato, setStato] = useState<'prenotato' | 'confermato' | 'in_corso' | 'completato' | 'annullato' | 'no_show'>('prenotato');
   const [note, setNote] = useState('');
   const [prezzoApplicato, setPrezzoApplicato] = useState<string>('');
   const [omaggio, setOmaggio] = useState(false);
@@ -978,14 +973,8 @@ export const AppuntamentoModal: React.FC = () => {
       <button
         type="button"
         onClick={() => handleNavigateTo(page, entityId)}
-        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium transition-ui"
-        style={{
-          color: 'var(--color-primary)',
-          background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)',
-          border: '1px solid color-mix(in srgb, var(--color-primary) 15%, transparent)',
-        }}
-        onMouseEnter={e => { e.currentTarget.style.background = 'color-mix(in srgb, var(--color-primary) 18%, transparent)'; e.currentTarget.style.transform = 'scale(1.03)'; }}
-        onMouseLeave={e => { e.currentTarget.style.background = 'color-mix(in srgb, var(--color-primary) 8%, transparent)'; e.currentTarget.style.transform = 'scale(1)'; }}
+        className="inline-flex items-center gap-1 h-6 px-2 rounded-full text-xs font-medium hover:bg-[var(--fill-1)] transition-colors"
+        style={{ color: 'var(--color-primary)', background: 'var(--fill-2)' }}
         title={title}
       >
         {cfg?.icon || <ExternalLink size={12} />}
@@ -998,19 +987,16 @@ export const AppuntamentoModal: React.FC = () => {
     <Modal
       isOpen={isModalOpen}
       onClose={closeModal}
-      title={modalMode === 'create' ? 'Nuovo Appuntamento' : 'Modifica Appuntamento'}
+      title={modalMode === 'create' ? 'Nuovo appuntamento' : 'Appuntamento'}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div
             id="appuntamento-error"
-            className="p-3 rounded-lg text-sm"
-            style={{
-              background: 'color-mix(in srgb, rgb(239, 68, 68) 10%, transparent)',
-              color: 'rgb(220, 38, 38)',
-              border: '1px solid color-mix(in srgb, rgb(239, 68, 68) 20%, transparent)',
-            }}
+            role="alert"
+            className="px-3.5 py-2.5 rounded-xl text-sm font-medium"
+            style={{ background: 'color-mix(in srgb, var(--color-danger) 12%, var(--card-bg))', color: 'var(--color-danger)' }}
           >
             {error}
           </div>
@@ -1021,7 +1007,7 @@ export const AppuntamentoModal: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <User size={16} style={{ color: 'var(--color-text-muted)' }} />
-              <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Cliente</span>
+              <span className="text-[13px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Cliente</span>
               <QuickNavButton page="clienti" entityId={clienteId} title="Apri anagrafica cliente" />
               <QuickNavButton page="pacchetti" entityId={clienteId} title="Vai ai pacchetti del cliente" />
             </div>
@@ -1029,26 +1015,17 @@ export const AppuntamentoModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowQuickAddClient(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors"
-                style={{ color: 'var(--color-text-secondary)' }}
-                onMouseEnter={e => (e.currentTarget.style.background = 'var(--glass-border)')}
-                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                className="btn btn-ghost btn-sm"
               >
                 <UserPlus size={14} />
-                Nuovo
+                Nuova cliente
               </button>
             )}
           </div>
 
           {/* Quick Add Client Form */}
           {showQuickAddClient ? (
-            <div
-              className="rounded-xl p-4 space-y-3"
-              style={{
-                background: 'var(--input-bg, var(--card-bg))',
-                border: '1px solid var(--glass-border)',
-              }}
-            >
+            <div className="surface p-4 space-y-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>Nuovo cliente</span>
                 <button
@@ -1063,10 +1040,8 @@ export const AppuntamentoModal: React.FC = () => {
                     setQuickClientConsensoWhatsapp(true);
                     setQuickClientConsensoEmail(false);
                                   }}
-                  className="p-1 rounded-lg transition-colors"
-                  style={{ color: 'var(--color-text-muted)' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = 'var(--glass-border)')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                  className="icon-button w-7 h-7"
+                  aria-label="Chiudi senza creare"
                 >
                   <X size={16} />
                 </button>
@@ -1128,7 +1103,6 @@ export const AppuntamentoModal: React.FC = () => {
                     checked={quickClientConsensoWhatsapp}
                     onChange={(e) => setQuickClientConsensoWhatsapp(e.target.checked)}
                     disabled={quickClientSaving}
-                    className="rounded border-gray-300 text-green-600 focus:ring-green-500"
                   />
                   <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>WhatsApp</span>
                 </label>
@@ -1138,7 +1112,6 @@ export const AppuntamentoModal: React.FC = () => {
                     checked={quickClientConsensoEmail}
                     onChange={(e) => setQuickClientConsensoEmail(e.target.checked)}
                     disabled={quickClientSaving}
-                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Email</span>
                 </label>
@@ -1263,7 +1236,7 @@ export const AppuntamentoModal: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Package size={16} style={{ color: 'var(--color-primary)' }} />
-                  <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Pacchetto</span>
+                  <span className="text-[13px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Pacchetto</span>
                 </div>
                 {/* Toggle collega */}
                 {!sedutaLinkata && (
@@ -1334,7 +1307,7 @@ export const AppuntamentoModal: React.FC = () => {
               {collegaPacchetto && !sedutaLinkata && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--color-text-muted)' }}>Pacchetto</label>
+                    <label className="field-label">Pacchetto</label>
                     <select value={selectedPacchettoClienteId}
                       onChange={e => {
                         const pkgId = e.target.value;
@@ -1355,7 +1328,7 @@ export const AppuntamentoModal: React.FC = () => {
 
                   {selectedPacchettoClienteId && (
                     <div>
-                      <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--color-text-muted)' }}>Seduta</label>
+                      <label className="field-label">Seduta</label>
                       <select value={selectedNumeroSeduta}
                         onChange={e => setSelectedNumeroSeduta(parseInt(e.target.value) || 0)}
                         className="w-full px-3 py-2 rounded-xl text-sm"
@@ -1372,7 +1345,7 @@ export const AppuntamentoModal: React.FC = () => {
                   {/* Trattamenti del pacchetto — checklist multi-selezione */}
                   {trattamentiPacchetto.length > 0 && (
                     <div>
-                      <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--color-text-muted)' }}>
+                      <label className="field-label">
                         Trattamenti {selectedTrattamentiPkgIds.length > 0 && <span style={{ color: 'var(--color-primary)' }}>({selectedTrattamentiPkgIds.length})</span>}
                       </label>
                       <div className="rounded-xl p-2 space-y-0.5" style={{ background: 'var(--input-bg, var(--card-bg))', border: '1.5px solid var(--glass-border)' }}>
@@ -1454,12 +1427,12 @@ export const AppuntamentoModal: React.FC = () => {
         <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2">
             <Scissors size={16} style={{ color: 'var(--color-text-muted)' }} />
-            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Servizio</span>
+            <span className="text-[13px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Servizio</span>
           </div>
           <div className="space-y-3">
             <div>
               <div className="flex items-center gap-1.5 mb-1.5">
-                <label className="block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Operatore *</label>
+                <label className="field-label !mb-0">Operatore *</label>
                 <QuickNavButton page="operatrici" entityId={operatriceId} title="Apri anagrafica operatore" />
               </div>
               <SearchableSelect
@@ -1475,7 +1448,7 @@ export const AppuntamentoModal: React.FC = () => {
             {!collegaPacchetto && (
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                  <label className="field-label !mb-0">
                     Trattamenti * {trattamentoIds.length > 0 && <span style={{ color: 'var(--color-primary)' }}>({trattamentoIds.length})</span>}
                   </label>
                 </div>
@@ -1494,7 +1467,7 @@ export const AppuntamentoModal: React.FC = () => {
         <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2">
             <Calendar size={16} style={{ color: 'var(--color-text-muted)' }} />
-            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Orario</span>
+            <span className="text-[13px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Orario</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
@@ -1532,7 +1505,7 @@ export const AppuntamentoModal: React.FC = () => {
         <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
           <div className="flex items-center gap-2">
             <Euro size={16} style={{ color: 'var(--color-text-muted)' }} />
-            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Dettagli</span>
+            <span className="text-[13px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Dettagli</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1543,30 +1516,31 @@ export const AppuntamentoModal: React.FC = () => {
               required
               disabled={isLoading}
             >
-              <option value="prenotato">Prenotato</option>
-              <option value="in_corso">In Corso</option>
-              <option value="completato">Completato</option>
+              <option value="prenotato">Da confermare</option>
+              <option value="confermato">Confermato</option>
+              <option value="in_corso">In corso</option>
+              <option value="completato">Concluso</option>
               <option value="annullato">Annullato</option>
-              <option value="no_show">No Show</option>
+              <option value="no_show">Non presentata</option>
             </Select>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Prezzo (€)</label>
+                <label className="field-label !mb-0">Prezzo (€)</label>
                 <button type="button" disabled={isLoading}
                   onClick={() => {
                     const next = !omaggio;
                     setOmaggio(next);
                     if (next) setPrezzoApplicato('0');
                   }}
-                  className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold transition-ui"
+                  aria-pressed={omaggio}
+                  className="flex items-center gap-1 h-6 px-2 rounded-full text-xs font-semibold transition-colors"
                   style={{
-                    background: omaggio ? 'color-mix(in srgb, var(--color-success) 15%, transparent)' : 'transparent',
-                    color: omaggio ? 'var(--color-success)' : 'var(--color-text-muted)',
-                    border: omaggio ? '1px solid color-mix(in srgb, var(--color-success) 30%, transparent)' : '1px solid transparent',
+                    background: omaggio ? 'var(--color-success)' : 'var(--fill-2)',
+                    color: omaggio ? '#fff' : 'var(--color-text-secondary)',
                   }}>
-                  <Gift size={11} />
-                  {omaggio ? 'Omaggio' : 'Omaggio'}
+                  <Gift size={12} aria-hidden />
+                  Omaggio
                 </button>
               </div>
               <input type="number" step="0.01" min="0"
@@ -1574,14 +1548,9 @@ export const AppuntamentoModal: React.FC = () => {
                 onChange={(e) => setPrezzoApplicato(e.target.value)}
                 disabled={isLoading || omaggio}
                 placeholder={omaggio ? 'Omaggio — €0' : 'Es: 50.00'}
-                className="w-full px-3.5 py-2.5 rounded-xl text-sm"
-                style={{
-                  background: omaggio ? 'color-mix(in srgb, var(--color-success) 5%, var(--input-bg, var(--card-bg)))' : 'var(--input-bg, var(--card-bg))',
-                  border: omaggio ? '1.5px solid color-mix(in srgb, var(--color-success) 25%, transparent)' : '1.5px solid var(--glass-border)',
-                  color: omaggio ? 'var(--color-success)' : 'var(--color-text-primary)',
-                  outline: 'none',
-                  opacity: omaggio ? 0.7 : 1,
-                }} />
+                aria-label="Prezzo in euro"
+                className="field tabular"
+                style={omaggio ? { color: 'var(--color-success)' } : undefined} />
             </div>
           </div>
 
@@ -1690,13 +1659,12 @@ export const AppuntamentoModal: React.FC = () => {
           >
             {isLoading ? (
               <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Salvataggio...
+                Salvataggio…
               </>
             ) : (
               <>
                 <Save size={16} />
-                {modalMode === 'create' ? 'Crea' : 'Salva'}
+                {modalMode === 'create' ? 'Prenota' : 'Salva'}
               </>
             )}
           </Button>

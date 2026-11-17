@@ -23,7 +23,7 @@ export interface Appuntamento {
   trattamento_id: string;
   data_ora_inizio: string;
   data_ora_fine: string;
-  stato: 'prenotato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
+  stato: 'prenotato' | 'confermato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
   durata_effettiva_minuti: number | null;
   note_prenotazione: string | null;
   note_trattamento: string | null;
@@ -56,7 +56,7 @@ export interface AppuntamentoWithDetails {
   categoria_nome?: string | null;
   data_ora_inizio: string;
   data_ora_fine: string;
-  stato: 'prenotato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
+  stato: 'prenotato' | 'confermato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
   note_prenotazione: string | null;
   note_trattamento: string | null;
   note?: string | null;
@@ -77,7 +77,7 @@ export interface CreateAppuntamentoInput {
   trattamento_ids?: string[];
   data_ora_inizio: string;
   data_ora_fine: string;
-  stato?: 'prenotato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
+  stato?: 'prenotato' | 'confermato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
   note_prenotazione?: string;
   prezzo_applicato?: number;
   omaggio?: boolean;
@@ -91,7 +91,7 @@ export interface UpdateAppuntamentoInput {
   trattamento_ids?: string[];
   data_ora_inizio?: string;
   data_ora_fine?: string;
-  stato?: 'prenotato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
+  stato?: 'prenotato' | 'confermato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
   durata_effettiva_minuti?: number;
   note_prenotazione?: string;
   note_trattamento?: string;
