@@ -4,7 +4,8 @@ import resourceTimeGridPlugin from '@fullcalendar/resource-timegrid';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin, { EventResizeDoneArg } from '@fullcalendar/interaction';
 import itLocale from '@fullcalendar/core/locales/it';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Filter, X, FileDown, AlertTriangle, Check, XCircle, UserX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Filter, X, FileDown, AlertTriangle, Check, XCircle, UserX, Plus } from 'lucide-react';
+import { Segmented } from '../components/ui/Segmented';
 import { useAgendaStore } from '../stores/agendaStore';
 import { AppuntamentoModal } from '../components/agenda/AppuntamentoModal';
 import { ExportModal } from '../components/agenda/ExportModal';
@@ -379,8 +380,10 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
       ],
       start: new Date(app.data_ora_inizio),
       end: new Date(app.data_ora_fine),
-      backgroundColor: isCancelled ? '#999' : app.operatrice_colore,
-      borderColor: isCancelled ? '#777' : app.operatrice_colore,
+      // Come Calendario di Apple: tinta chiara, barretta piena, testo scurito nella stessa tinta
+      backgroundColor: isCancelled ? 'var(--fill-2)' : `color-mix(in srgb, ${app.operatrice_colore} 20%, var(--card-bg))`,
+      borderColor: isCancelled ? 'var(--color-text-muted)' : app.operatrice_colore,
+      textColor: isCancelled ? 'var(--color-text-muted)' : `color-mix(in srgb, ${app.operatrice_colore} 50%, var(--color-text-primary))`,
       extendedProps: { appuntamento: app },
     };
   });
@@ -437,6 +440,17 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
       info.revert();
       toast.fromError('Durata non modificata', err);
     }
+  };
+
+  const openNuovo = () => {
+    const start = new Date(selectedDate);
+    const now = new Date();
+    if (start.toDateString() === now.toDateString()) {
+      start.setHours(now.getHours(), Math.ceil((now.getMinutes() + 1) / 15) * 15, 0, 0);
+    } else {
+      start.setHours(9, 0, 0, 0);
+    }
+    openCreateModal(start, resources[0]?.id ?? '');
   };
 
   const goToPrevDay = () => {
@@ -743,252 +757,123 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
       )}
 
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
-        {/* Header con controlli */}
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2
-              className="text-xl font-semibold capitalize"
-              style={{ color: 'var(--color-text-primary)' }}
-            >
+        {/* Intestazione: data, vista, filtri, navigazione */}
+        <div className="mb-4 flex items-end justify-between gap-4 flex-wrap">
+          <div className="min-w-0">
+            <h2 className="text-[22px] font-bold first-letter:uppercase" style={{ letterSpacing: '-0.02em' }}>
               {formatDate(selectedDate)}
             </h2>
-            <p
-              className="text-sm mt-1"
-              style={{ color: 'var(--color-text-secondary)' }}
-            >
-              {visibleOperatriciCount} operator{visibleOperatriciCount === 1 ? 'e' : 'i'} • {filteredAppuntamenti.length} appuntament{filteredAppuntamenti.length === 1 ? 'o' : 'i'}
+            <p className="text-sm mt-0.5 tabular" style={{ color: 'var(--color-text-muted)' }}>
+              {visibleOperatriciCount} operator{visibleOperatriciCount === 1 ? 'e' : 'i'} · {filteredAppuntamenti.length} appuntament{filteredAppuntamenti.length === 1 ? 'o' : 'i'}
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Toggle Vista */}
-            <div
-              className="flex rounded-xl p-1"
-              style={{ background: 'var(--card-hover)' }}
-            >
+          <div className="flex items-center gap-2 flex-wrap">
+            <Segmented
+              label="Vista dell'agenda"
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: 'day', label: 'Giorno' },
+                { value: 'week', label: 'Settimana' },
+                { value: 'month', label: 'Mese' },
+              ]}
+            />
+
+            <div className="control-group" role="group" aria-label="Cambia data">
               <button
-                onClick={() => setViewMode('day')}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-ui"
-                style={{
-                  background: viewMode === 'day' ? 'var(--color-primary)' : 'transparent',
-                  color: viewMode === 'day' ? 'white' : 'var(--color-text-secondary)',
-                }}
+                onClick={viewMode === 'day' ? goToPrevDay : viewMode === 'week' ? goToPrevWeek : goToPrevMonth}
+                aria-label={viewMode === 'day' ? 'Giorno precedente' : viewMode === 'week' ? 'Settimana precedente' : 'Mese precedente'}
               >
-                Giorno
+                <ChevronLeft size={17} />
               </button>
+              <button onClick={goToToday}>Oggi</button>
               <button
-                onClick={() => setViewMode('week')}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-ui"
-                style={{
-                  background: viewMode === 'week' ? 'var(--color-primary)' : 'transparent',
-                  color: viewMode === 'week' ? 'white' : 'var(--color-text-secondary)',
-                }}
+                onClick={viewMode === 'day' ? goToNextDay : viewMode === 'week' ? goToNextWeek : goToNextMonth}
+                aria-label={viewMode === 'day' ? 'Giorno successivo' : viewMode === 'week' ? 'Settimana successiva' : 'Mese successivo'}
               >
-                Settimana
-              </button>
-              <button
-                onClick={() => setViewMode('month')}
-                className="px-3 py-1.5 text-sm font-medium rounded-lg transition-ui"
-                style={{
-                  background: viewMode === 'month' ? 'var(--color-primary)' : 'transparent',
-                  color: viewMode === 'month' ? 'white' : 'var(--color-text-secondary)',
-                }}
-              >
-                Mese
+                <ChevronRight size={17} />
               </button>
             </div>
 
-            {/* Filtro Operatrici */}
+            {/* Filtro operatori */}
             <div className="relative">
-              <Button
-                variant="secondary"
-                size="sm"
+              <button
                 onClick={() => setShowOperatriciFilter(!showOperatriciFilter)}
-                className="gap-2"
+                className="btn btn-secondary btn-sm"
+                aria-expanded={showOperatriciFilter}
+                aria-haspopup="dialog"
               >
-                <Filter size={16} />
+                <Filter size={14} aria-hidden />
                 Operatori
                 {selectedOperatriciIds.length > 0 && (
-                  <span
-                    className="px-1.5 py-0.5 text-xs rounded-full"
-                    style={{ background: 'var(--color-primary)', color: 'white' }}
-                  >
+                  <span className="min-w-[18px] h-[18px] px-1 grid place-items-center text-xs rounded-full tabular" style={{ background: 'var(--color-primary)', color: 'var(--color-on-primary)' }}>
                     {selectedOperatriciIds.length}
                   </span>
                 )}
-              </Button>
+              </button>
 
-              {/* Dropdown Filtro */}
               {showOperatriciFilter && (
-                <div
-                  className="absolute right-0 mt-2 w-72 rounded-xl shadow-xl z-50"
-                  style={{
-                    background: 'var(--card-bg)',
-                    border: '1px solid var(--glass-border)',
-                    backdropFilter: 'blur(20px)',
-                  }}
-                >
-                  <div
-                    className="p-3 flex justify-between items-center"
-                    style={{ borderBottom: '1px solid var(--glass-border)' }}
-                  >
-                    <span className="font-medium text-sm" style={{ color: 'var(--color-text-primary)' }}>
-                      Filtra Operatori
+                <div role="dialog" aria-label="Filtra gli operatori" className="glass absolute right-0 mt-2 w-72 rounded-2xl p-1.5 z-50 animate-glass-in" style={{ transformOrigin: 'top right' }}>
+                  <button onClick={selectAllOperatrici} className="menu-item justify-between" data-active={selectedOperatriciIds.length === 0}>
+                    <span>Tutti gli operatori</span>
+                    <span className="flex items-center gap-2 tabular" style={{ color: 'var(--color-text-muted)' }}>
+                      {operatriciVisibili.length}
+                      {selectedOperatriciIds.length === 0 && <Check size={15} style={{ color: 'var(--color-primary)' }} />}
                     </span>
-                    <button
-                      onClick={() => setShowOperatriciFilter(false)}
-                      className="p-1 rounded-lg transition-colors"
-                      style={{ color: 'var(--color-text-muted)' }}
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                  <div className="p-2 max-h-64 overflow-y-auto">
-                    {/* Mostra tutte */}
-                    <button
-                      onClick={selectAllOperatrici}
-                      className="w-full text-left px-3 py-2 text-sm rounded-lg transition-colors"
-                      style={{
-                        background: selectedOperatriciIds.length === 0
-                          ? 'color-mix(in srgb, var(--color-primary) 15%, transparent)'
-                          : 'transparent',
-                        color: 'var(--color-primary)',
-                        fontWeight: selectedOperatriciIds.length === 0 ? 500 : 400,
-                      }}
-                    >
-                      Mostra tutte ({operatriciVisibili.length})
-                    </button>
-                    <div className="my-2" style={{ borderTop: '1px solid var(--glass-border)' }} />
-
-                    {/* Lista operatrici visibili */}
+                  </button>
+                  <div className="my-1 mx-2 h-px" style={{ background: 'var(--glass-border)' }} />
+                  <div className="max-h-64 overflow-y-auto">
                     {operatriciVisibili.map((op) => {
                       const isSelected = selectedOperatriciIds.length === 0 || selectedOperatriciIds.includes(op.id);
-                      const displayColor = op.attiva ? op.colore_agenda : '#9CA3AF';
-
                       return (
                         <button
                           key={op.id}
+                          role="menuitemcheckbox"
+                          aria-checked={isSelected}
                           onClick={() => toggleOperatrice(op.id)}
-                          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-                            isSelected ? '' : 'opacity-50'
-                          }`}
+                          className="menu-item"
                         >
-                          <div
-                            className="w-5 h-5 rounded border-2 flex items-center justify-center transition-colors"
-                            style={{
-                              borderColor: isSelected ? displayColor : 'var(--color-text-muted)',
-                              backgroundColor: isSelected ? displayColor : 'transparent',
-                            }}
-                          >
-                            {isSelected && (
-                              <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                              </svg>
-                            )}
-                          </div>
-                          <span
-                            className="text-sm flex items-center gap-2"
-                            style={{ color: isSelected ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}
-                          >
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: op.attiva ? op.colore_agenda : 'var(--color-text-muted)' }} aria-hidden />
+                          <span className="flex-1 truncate" style={{ color: isSelected ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>
                             {op.nome} {op.cognome}
-                            {!op.attiva && (
-                              <span className="text-xs px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
-                                inattiva
-                              </span>
-                            )}
+                            {!op.attiva && <span className="ml-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>inattiva</span>}
                           </span>
+                          {isSelected && <Check size={15} style={{ color: 'var(--color-primary)' }} aria-hidden />}
                         </button>
                       );
                     })}
-
-                    {/* Toggle mostra inattive - solo se ce ne sono */}
-                    {operatriciInattive.length > 0 && (
-                      <>
-                        <div className="my-2" style={{ borderTop: '1px solid var(--glass-border)' }} />
-                        <button
-                          onClick={() => setShowInattive(!showInattive)}
-                          className="w-full text-left px-3 py-2 text-sm rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
-                          style={{ color: 'var(--color-text-secondary)' }}
-                        >
-                          {showInattive ? 'Nascondi' : 'Mostra'} inattive ({operatriciInattive.length})
-                        </button>
-                      </>
-                    )}
                   </div>
-
-                  {/* Footer info */}
-                  {selectedOperatriciIds.length > 0 && (
-                    <div
-                      className="px-3 py-2 rounded-b-xl"
-                      style={{
-                        borderTop: '1px solid var(--glass-border)',
-                        background: 'var(--card-hover)',
-                      }}
-                    >
-                      <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                        {selectedOperatriciIds.length} di {operatrici.length} operatori visibili
-                      </p>
-                    </div>
+                  {operatriciInattive.length > 0 && (
+                    <>
+                      <div className="my-1 mx-2 h-px" style={{ background: 'var(--glass-border)' }} />
+                      <button onClick={() => setShowInattive(!showInattive)} className="menu-item" style={{ color: 'var(--color-text-secondary)' }}>
+                        {showInattive ? 'Nascondi' : 'Mostra'} le inattive ({operatriciInattive.length})
+                      </button>
+                    </>
                   )}
                 </div>
               )}
             </div>
 
-            {/* Esporta */}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setShowExportModal(true)}
-              className="gap-2"
-            >
-              <FileDown size={16} />
-              Esporta
-            </Button>
+            <button onClick={() => setShowExportModal(true)} className="icon-button" aria-label="Esporta l'agenda in Excel o PDF" title="Esporta in Excel o PDF">
+              <FileDown size={17} />
+            </button>
 
-            {/* Navigazione Data */}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={viewMode === 'day' ? goToPrevDay : viewMode === 'week' ? goToPrevWeek : goToPrevMonth}
-              className="!px-3"
-            >
-              <ChevronLeft size={20} />
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={goToToday}
-              className="gap-2"
-            >
-              <CalendarIcon size={16} />
-              Oggi
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={viewMode === 'day' ? goToNextDay : viewMode === 'week' ? goToNextWeek : goToNextMonth}
-              className="!px-3"
-            >
-              <ChevronRight size={20} />
-            </Button>
+            <button onClick={openNuovo} className="btn btn-primary btn-sm">
+              <Plus size={15} aria-hidden />
+              Nuovo appuntamento
+            </button>
           </div>
         </div>
 
         {/* Calendario */}
-        <div
-          className="flex-1 rounded-2xl overflow-hidden flex flex-col min-w-0"
-          style={{
-            background: 'var(--card-bg)',
-            border: '1px solid var(--glass-border)',
-          }}
-        >
+        <div className="surface flex-1 overflow-hidden flex flex-col min-w-0">
           {/* Avviso centro chiuso */}
           {isCentroClosed && viewMode === 'day' && (
-            <div className="px-4 py-3 mb-2 rounded-xl flex items-center gap-2" style={{ background: 'color-mix(in srgb, var(--color-warning) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--color-warning) 25%, transparent)' }}>
-              <AlertTriangle size={16} style={{ color: 'var(--color-warning)' }} />
-              <span className="text-xs font-medium" style={{ color: 'var(--color-warning)' }}>Centro chiuso in questa giornata</span>
+            <div role="status" className="px-4 py-2.5 flex items-center gap-2 text-sm font-medium" style={{ background: 'color-mix(in srgb, var(--color-warning) 12%, var(--card-bg))', color: 'var(--color-warning)' }}>
+              <AlertTriangle size={15} aria-hidden />
+              Il centro è chiuso in questa giornata
             </div>
           )}
           {isLoading ? (
@@ -1078,6 +963,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                 minute: '2-digit',
                 hour12: false,
               }}
+              slotEventOverlap={false}
               eventContent={(arg) => {
                 const app = arg.event.extendedProps.appuntamento;
                 const isOmaggio = app?.omaggio;
@@ -1087,28 +973,18 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                 const trattamentiList = trattamentiStr.split(', ').filter(Boolean);
 
                 return (
-                  <div className="fc-event-main-frame" style={{ overflow: 'hidden', height: '100%', padding: '2px 4px', position: 'relative' }}>
-                    <div className="fc-event-time" style={{ fontSize: 12, fontWeight: 600, opacity: 0.85 }}>{arg.timeText}</div>
-                    <div style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.2, textDecoration: isCancelled ? 'line-through' : undefined, opacity: isCancelled ? 0.6 : 1 }}>
-                      {isCancelled ? '✕ ' : ''}{clienteName}
+                  <div className="fc-event-main-frame" style={{ overflow: 'hidden', height: '100%', padding: '3px 6px', position: 'relative' }}>
+                    <div className="fc-event-time tabular" style={{ fontSize: 12, fontWeight: 500, opacity: 0.85 }}>
+                      {arg.timeText}
+                      {isOmaggio && <span style={{ marginLeft: 6, fontWeight: 600 }}>· Omaggio</span>}
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25, textDecoration: isCancelled ? 'line-through' : undefined, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {clienteName}
                     </div>
                     {trattamentiList.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px', marginTop: '2px' }}>
-                        {trattamentiList.map((t, i) => (
-                          <span key={i} style={{
-                            fontSize: 12, lineHeight: 1, padding: '1px 4px', borderRadius: '3px',
-                            background: 'rgba(255,255,255,0.2)', whiteSpace: 'nowrap',
-                          }}>{t}</span>
-                        ))}
+                      <div style={{ fontSize: 12, lineHeight: 1.3, opacity: 0.85, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {isCancelled ? (app?.stato === 'no_show' ? 'Non presentata · ' : 'Annullato · ') : ''}{trattamentiList.join(', ')}
                       </div>
-                    )}
-                    {isOmaggio && (
-                      <span style={{
-                        position: 'absolute', top: 2, right: 3,
-                        fontSize: 12, fontWeight: 800, letterSpacing: '0.5px',
-                        padding: '1px 4px', borderRadius: '3px',
-                        background: 'rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.9)',
-                      }}>OMG</span>
                     )}
                   </div>
                 );

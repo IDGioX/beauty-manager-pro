@@ -1,17 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Calendar, TrendingUp, TrendingDown, Clock, ChevronRight,
-  Users, Euro, Cake, UserX, PackageX, CalendarClock,
-  UserPlus, BarChart3, Target, AlertTriangle, ShoppingBag,
-  Sparkles, RefreshCw, Settings2, Eye, EyeOff, RotateCcw, X,
-  GripVertical,
+  TrendingUp, TrendingDown, ChevronRight, Cake, UserX, PackageX, CalendarX2,
+  RefreshCw, SlidersHorizontal, RotateCcw, GripVertical, Clock,
 } from 'lucide-react';
 import { Reorder, useDragControls } from 'framer-motion';
 import { dashboardService, DashboardCompleto } from '../services/dashboard';
 import { useAuthStore } from '../stores/authStore';
 import { useAnimatedCounter } from '../hooks/useAnimatedCounter';
 import { DashboardCharts } from '../components/dashboard/DashboardCharts';
-import { useDashboardStore, DashboardSection } from '../stores/dashboardStore';
+import { useDashboardStore, DashboardSection, DashboardSectionId } from '../stores/dashboardStore';
 import { InfoTooltip } from '../components/ui/InfoTooltip';
 
 // ============================================
@@ -22,7 +19,7 @@ function getGreeting(): string {
   const ora = new Date().getHours();
   if (ora >= 5 && ora < 12) return 'Buongiorno';
   if (ora >= 12 && ora < 18) return 'Buon pomeriggio';
-  return 'Buona sera';
+  return 'Buonasera';
 }
 
 function formatEuro(value: number): string {
@@ -50,64 +47,85 @@ function calcTrendPercent(oggi: number, confronto: number): { value: number; pos
   return { value: Math.abs(Math.round(pct)), positive: pct >= 0 };
 }
 
+function formatAttesa(minuti: number): string {
+  if (minuti >= 1440) {
+    const giorni = Math.floor(minuti / 1440);
+    const ore = Math.floor((minuti % 1440) / 60);
+    return `tra ${giorni} g${ore > 0 ? ` ${ore} h` : ''}`;
+  }
+  if (minuti >= 60) {
+    const ore = Math.floor(minuti / 60);
+    const min = minuti % 60;
+    return `tra ${ore} h${min > 0 ? ` ${min} min` : ''}`;
+  }
+  return minuti <= 0 ? 'adesso' : `tra ${minuti} min`;
+}
+
+// I titoli vivono qui, non nello store: quelli salvati sul PC restano dei nomi vecchi
+const SECTION_TITLES: Record<DashboardSectionId, string> = {
+  oggi: 'Oggi',
+  prossimi_appuntamenti: 'Prossimi appuntamenti',
+  azioni: 'Da fare',
+  andamento: 'Il mese',
+  grafici: 'Ultimi 7 giorni',
+  trattamenti_top: 'Trattamenti di oggi',
+};
+
 // ============================================
-// ANIMATED COMPONENTS
+// PEZZI DI BASE
 // ============================================
 
-const AnimatedNumber: React.FC<{ value: number; delay?: number }> = ({ value, delay = 0 }) => {
-  const animated = useAnimatedCounter(value, { duration: 1000, delay, easing: 'easeOut' });
+const AnimatedNumber: React.FC<{ value: number }> = ({ value }) => {
+  const animated = useAnimatedCounter(value, { duration: 700, easing: 'easeOut' });
   return <>{animated}</>;
 };
 
-const AnimatedEuro: React.FC<{ value: number; delay?: number }> = ({ value, delay = 0 }) => {
-  const animated = useAnimatedCounter(Math.round(value), { duration: 1000, delay, easing: 'easeOut' });
+const AnimatedEuro: React.FC<{ value: number }> = ({ value }) => {
+  const animated = useAnimatedCounter(Math.round(value), { duration: 700, easing: 'easeOut' });
   return <>{formatEuro(animated)}</>;
 };
 
-// ============================================
-// SECTION HEADER
-// ============================================
-
-const SectionHeader: React.FC<{ title: string; icon: React.ReactNode; delay?: number }> = ({ title, icon, delay = 0 }) => (
-  <div
-    className="flex items-center gap-2 mb-4"
-    style={{ animationDelay: `${delay}ms` }}
-  >
-    <div
-      className="w-8 h-8 rounded-lg flex items-center justify-center"
-      style={{ background: 'color-mix(in srgb, var(--color-primary) 15%, transparent)' }}
-    >
-      {icon}
+const Section: React.FC<{ title: string; action?: React.ReactNode; children: React.ReactNode }> = ({ title, action, children }) => (
+  <section aria-label={title}>
+    <div className="flex items-center justify-between mb-2.5 px-1">
+      <h2 className="text-[17px] font-semibold">{title}</h2>
+      {action}
     </div>
-    <h2
-      className="text-sm font-semibold"
-      style={{ color: 'var(--color-text-secondary)' }}
-    >
-      {title}
-    </h2>
-  </div>
+    {children}
+  </section>
 );
 
-// ============================================
-// SKELETON LOADER
-// ============================================
+const Muted: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <span className={className} style={{ color: 'var(--color-text-muted)' }}>{children}</span>
+);
 
-const SkeletonCard: React.FC<{ className?: string }> = ({ className = '' }) => (
+const Trend: React.FC<{ trend: { value: number; positive: boolean } | null; label: string }> = ({ trend, label }) =>
+  trend ? (
+    <span className="inline-flex items-center gap-1 tabular" style={{ color: trend.positive ? 'var(--color-success)' : 'var(--color-danger)' }}>
+      {trend.positive ? <TrendingUp size={13} aria-hidden /> : <TrendingDown size={13} aria-hidden />}
+      {trend.positive ? '+' : '−'}{trend.value}% {label}
+    </span>
+  ) : null;
+
+// Barra di avanzamento: il colore si accende solo quando segnala qualcosa
+const Meter: React.FC<{ value: number; tone?: string; label: string }> = ({ value, tone = 'var(--color-primary)', label }) => (
   <div
-    className={`rounded-2xl p-5 ${className}`}
-    style={{
-      background: 'var(--card-bg)',
-      border: '1px solid var(--glass-border)',
-    }}
+    role="meter"
+    aria-label={label}
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={Math.round(value)}
+    className="h-1.5 rounded-full overflow-hidden"
+    style={{ background: 'var(--fill-1)' }}
   >
-    <div className="h-4 w-24 rounded shimmer mb-3" />
-    <div className="h-9 w-20 rounded shimmer mb-2" />
-    <div className="h-3 w-32 rounded shimmer" />
+    <div className="h-full rounded-full transition-ui duration-700" style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: tone }} />
   </div>
 );
 
+const Skeleton: React.FC<{ className?: string }> = ({ className = '' }) => <div className={`rounded-lg shimmer ${className}`} />;
+
 // ============================================
-// DASHBOARD PROPS
+// PROPS
 // ============================================
 
 interface DashboardProps {
@@ -117,71 +135,47 @@ interface DashboardProps {
 }
 
 // ============================================
-// CUSTOMIZE PANEL (with drag reorder)
+// PERSONALIZZA (riordino e visibilità delle sezioni)
 // ============================================
 
-const CustomizePanelItem: React.FC<{
-  section: DashboardSection;
-  onToggle: () => void;
-}> = ({ section, onToggle }) => {
-  const controls = useDragControls();
+const Switch: React.FC<{ checked: boolean; onChange: () => void; label: string }> = ({ checked, onChange, label }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    aria-label={label}
+    onClick={onChange}
+    className="relative w-[38px] h-[22px] rounded-full shrink-0"
+    style={{ background: checked ? 'var(--color-success)' : 'var(--fill-1)' }}
+  >
+    <span
+      className="absolute top-[2px] w-[18px] h-[18px] rounded-full bg-white transition-[left] duration-200"
+      style={{ left: checked ? 18 : 2, boxShadow: '0 1px 3px rgb(0 0 0 / 0.25)' }}
+    />
+  </button>
+);
 
+const CustomizePanelItem: React.FC<{ section: DashboardSection; onToggle: () => void }> = ({ section, onToggle }) => {
+  const controls = useDragControls();
+  const title = SECTION_TITLES[section.id] ?? section.label;
   return (
     <Reorder.Item
       value={section}
       dragControls={controls}
       dragListener={false}
-      className="flex items-center gap-2 px-3 py-2.5 rounded-lg transition-colors"
-      style={{
-        background: section.visible
-          ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)'
-          : 'transparent',
-      }}
+      className="flex items-center gap-2 px-2 py-1.5 rounded-lg"
     >
       <button
         onPointerDown={(e) => controls.start(e)}
-        className="cursor-grab active:cursor-grabbing p-0.5 rounded touch-none"
-        style={{ color: 'var(--color-text-muted)' }}
+        className="icon-button w-7 h-7 cursor-grab active:cursor-grabbing touch-none"
+        aria-label={`Trascina per spostare ${title}`}
       >
-        <GripVertical size={14} />
+        <GripVertical size={15} />
       </button>
-
-      <button
-        onClick={onToggle}
-        className="flex-1 flex items-center gap-3 min-w-0"
-      >
-        {section.visible ? (
-          <Eye size={16} style={{ color: 'var(--color-primary)' }} />
-        ) : (
-          <EyeOff size={16} style={{ color: 'var(--color-text-muted)' }} />
-        )}
-        <span
-          className="text-sm font-medium flex-1 text-left truncate"
-          style={{
-            color: section.visible ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-          }}
-        >
-          {section.label}
-        </span>
-      </button>
-
-      <div
-        className="w-8 h-[18px] rounded-full relative transition-colors duration-200 shrink-0 cursor-pointer"
-        onClick={onToggle}
-        style={{
-          background: section.visible
-            ? 'var(--color-primary)'
-            : 'color-mix(in srgb, var(--color-text-primary) 15%, transparent)',
-        }}
-      >
-        <div
-          className="w-3.5 h-3.5 rounded-full absolute top-[2px] transition-ui duration-200"
-          style={{
-            background: 'white',
-            left: section.visible ? '16px' : '2px',
-          }}
-        />
-      </div>
+      <span className="flex-1 text-sm truncate" style={{ color: section.visible ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>
+        {title}
+      </span>
+      <Switch checked={section.visible} onChange={onToggle} label={`Mostra ${title}`} />
     </Reorder.Item>
   );
 };
@@ -192,81 +186,50 @@ const CustomizePanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        onClose();
-      }
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) onClose();
     };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', esc);
+    };
   }, [onClose]);
 
   return (
     <div
       ref={panelRef}
-      className="absolute right-0 top-full mt-2 z-50 rounded-xl overflow-hidden"
-      style={{
-        background: 'var(--card-bg)',
-        border: '1px solid var(--glass-border)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
-        backdropFilter: 'blur(20px)',
-        width: 300,
-      }}
+      role="dialog"
+      aria-label="Personalizza la dashboard"
+      className="glass absolute right-0 top-full mt-2 z-50 w-[300px] rounded-2xl p-2 animate-glass-in"
+      style={{ transformOrigin: 'top right' }}
     >
-      <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid var(--glass-border)' }}>
-        <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-          Personalizza Dashboard
-        </span>
-        <button onClick={onClose} className="p-1 rounded-lg transition-colors hover:opacity-70">
-          <X size={16} style={{ color: 'var(--color-text-muted)' }} />
-        </button>
-      </div>
-      <div className="px-2 py-1 flex items-center gap-1.5" style={{ borderBottom: '1px solid var(--glass-border)' }}>
-        <GripVertical size={12} style={{ color: 'var(--color-text-muted)' }} />
-        <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-          Trascina per riordinare
-        </span>
-      </div>
-      <div className="p-2">
-        <Reorder.Group
-          axis="y"
-          values={sections}
-          onReorder={reorderSections}
-          className="space-y-0.5"
-        >
-          {sections.map((section) => (
-            <CustomizePanelItem
-              key={section.id}
-              section={section}
-              onToggle={() => toggleSection(section.id)}
-            />
-          ))}
-        </Reorder.Group>
-      </div>
-      <div className="px-4 py-3" style={{ borderTop: '1px solid var(--glass-border)' }}>
-        <button
-          onClick={resetSections}
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-colors hover:opacity-80"
-          style={{
-            color: 'var(--color-text-muted)',
-            background: 'color-mix(in srgb, var(--color-text-primary) 5%, transparent)',
-          }}
-        >
-          <RotateCcw size={12} />
-          Ripristina predefiniti
-        </button>
-      </div>
+      <p className="px-2 pt-1 pb-2 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+        Trascina per cambiare l'ordine, spegni ciò che non ti serve.
+      </p>
+      <Reorder.Group axis="y" values={sections} onReorder={reorderSections} className="space-y-0.5">
+        {sections.map((section) => (
+          <CustomizePanelItem key={section.id} section={section} onToggle={() => toggleSection(section.id)} />
+        ))}
+      </Reorder.Group>
+      <button onClick={resetSections} className="menu-item mt-1 justify-center text-[13px]" style={{ color: 'var(--color-text-secondary)' }}>
+        <RotateCcw size={13} />
+        Ripristina l'ordine iniziale
+      </button>
     </div>
   );
 };
 
 // ============================================
-// MAIN DASHBOARD
+// DASHBOARD
 // ============================================
 
 export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntamento, onOpenCliente }) => {
   const user = useAuthStore((state) => state.user);
   const [data, setData] = useState<DashboardCompleto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const { sections, isCustomizing, setCustomizing } = useDashboardStore();
 
   useEffect(() => {
@@ -275,738 +238,421 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
 
   const loadData = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
-      const result = await dashboardService.getDashboardCompleto();
-      setData(result);
+      setData(await dashboardService.getDashboardCompleto());
     } catch (error) {
       console.error('Errore caricamento dashboard:', error);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
   };
 
-  const oggi = new Date();
-  const opzioniData = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } as const;
-  const dataFormattata = oggi.toLocaleDateString('it-IT', opzioniData);
-
+  const dataFormattata = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   const trendVsIeri = data ? calcTrendPercent(data.fatturato_oggi, data.fatturato_ieri) : null;
   const trendVsSettimanaScorsa = data ? calcTrendPercent(data.fatturato_oggi, data.fatturato_stesso_giorno_settimana_scorsa) : null;
 
-  const cardStyle = {
-    background: 'var(--card-bg)',
-    backdropFilter: 'blur(20px)',
-    border: '1px solid var(--glass-border)',
-    boxShadow: '0 4px 24px var(--glass-shadow)',
+  // ============================================
+  // OGGI: il prossimo cliente guida, i numeri della giornata accanto
+  // ============================================
+
+  const renderOggi = () => {
+    const app = data?.appuntamenti_oggi;
+    const prossimo = data?.prossimo_appuntamento;
+    const sat = data?.saturazione_oggi_percentuale ?? 0;
+    const statiOggi = app
+      ? [
+          { n: app.in_corso, label: 'in corso', color: 'var(--color-primary)' },
+          { n: app.in_ritardo, label: 'in ritardo', color: 'var(--color-danger)' },
+          { n: app.in_attesa, label: 'da confermare', color: 'var(--color-warning)' },
+          { n: app.confermati, label: 'confermati', color: 'var(--color-text-muted)' },
+          { n: app.completati, label: 'conclusi', color: 'var(--color-text-muted)' },
+        ].filter((s) => s.n > 0)
+      : [];
+
+    return (
+      <div className="surface grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] overflow-hidden">
+        {/* Prossimo cliente */}
+        <button
+          type="button"
+          disabled={!prossimo}
+          onClick={() => prossimo && onOpenAppuntamento?.(prossimo.id)}
+          className="text-left p-6 flex flex-col justify-between gap-6 disabled:cursor-default enabled:hover:bg-[var(--card-hover)] transition-colors"
+        >
+          <div className="flex items-center gap-2 text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+            <Clock size={15} aria-hidden style={{ color: 'var(--color-primary)' }} />
+            Prossimo cliente
+            <InfoTooltip text="Il prossimo appuntamento da adesso in poi, con il tempo che manca, il trattamento e l'operatrice." />
+          </div>
+          {loading ? (
+            <div className="space-y-2"><Skeleton className="h-8 w-56" /><Skeleton className="h-4 w-40" /></div>
+          ) : prossimo ? (
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold tabular" style={{ color: 'var(--color-primary)' }}>
+                {new Date(prossimo.data_ora_inizio).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })} · {formatAttesa(prossimo.minuti_mancanti)}
+              </p>
+              <p className="text-[26px] font-bold leading-tight truncate mt-0.5" style={{ letterSpacing: '-0.02em' }}>
+                {prossimo.cliente_nome} {prossimo.cliente_cognome}
+              </p>
+              <p className="text-sm truncate mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+                {prossimo.trattamento_nome} · con {prossimo.operatrice_nome}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <p className="text-[22px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
+                {app?.totale ? 'Nessun altro appuntamento' : 'Nessun appuntamento oggi'}
+              </p>
+              <p className="text-sm mt-1" style={{ color: 'var(--color-text-muted)' }}>
+                {app?.totale ? 'Gli appuntamenti di oggi sono finiti.' : "L'agenda di oggi è libera."}
+              </p>
+            </div>
+          )}
+        </button>
+
+        {/* Numeri della giornata */}
+        <div className="divide-y lg:border-l" style={{ borderColor: 'var(--glass-border)' }}>
+          <button type="button" onClick={() => onNavigate?.('agenda')} className="w-full text-left px-6 py-4 hover:bg-[var(--card-hover)] transition-colors flex items-start gap-4" style={{ borderColor: 'var(--glass-border)' }}>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+                Appuntamenti
+                <InfoTooltip text="Appuntamenti di oggi, esclusi gli annullati, divisi per stato." />
+              </p>
+              <div className="mt-1 text-[13px] flex flex-wrap gap-x-3 gap-y-0.5">
+                {loading ? <Skeleton className="h-4 w-40" /> : statiOggi.length > 0 ? statiOggi.map((s) => (
+                  <span key={s.label} className="inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.color }} aria-hidden />
+                    <span className="tabular">{s.n}</span> {s.label}
+                  </span>
+                )) : <Muted>Nessuno oggi</Muted>}
+              </div>
+            </div>
+            <span className="text-[28px] font-bold tabular leading-none mt-1">
+              {loading ? '–' : <AnimatedNumber value={app?.totale ?? 0} />}
+            </span>
+          </button>
+
+          <div className="px-6 py-4 flex items-start gap-4" style={{ borderColor: 'var(--glass-border)' }}>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+                Incasso
+                <InfoTooltip text="Appuntamenti conclusi e in corso di oggi, più i pagamenti dei pacchetti incassati oggi. Gli omaggi non contano. Il confronto è con ieri e con lo stesso giorno della settimana scorsa." />
+              </p>
+              <div className="mt-1 text-[13px] flex flex-wrap gap-x-3 gap-y-0.5">
+                {loading ? <Skeleton className="h-4 w-40" /> : (trendVsIeri || trendVsSettimanaScorsa) ? (
+                  <>
+                    <Trend trend={trendVsIeri} label="su ieri" />
+                    <Trend trend={trendVsSettimanaScorsa} label="sulla settimana scorsa" />
+                  </>
+                ) : <Muted>Ancora nessun incasso</Muted>}
+              </div>
+            </div>
+            <span className="text-[28px] font-bold tabular leading-none mt-1">
+              {loading ? '–' : <AnimatedEuro value={data?.fatturato_oggi ?? 0} />}
+            </span>
+          </div>
+
+          <button type="button" onClick={() => onNavigate?.('agenda')} className="w-full text-left px-6 py-4 hover:bg-[var(--card-hover)] transition-colors" style={{ borderColor: 'var(--glass-border)' }}>
+            <div className="flex items-start gap-4">
+              <p className="flex-1 text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+                Agenda occupata
+                <InfoTooltip text="Quanto è piena l'agenda di oggi rispetto agli orari del centro e alle operatrici attive." />
+              </p>
+              <div className="text-[28px] font-bold tabular leading-none">{loading ? '–' : `${Math.round(sat)}%`}</div>
+            </div>
+            <div className="mt-3"><Meter value={sat} label="Agenda occupata oggi" /></div>
+          </button>
+        </div>
+      </div>
+    );
   };
 
   // ============================================
-  // SECTION RENDERERS
+  // DA FARE: elenco, in risalto solo ciò che chiede un intervento
   // ============================================
 
-  const renderOggi = () => (
-    <div>
-      <SectionHeader
-        title="Oggi"
-        icon={<CalendarClock size={16} style={{ color: 'var(--color-primary)' }} />}
-        delay={50}
-      />
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        {/* APPUNTAMENTI OGGI */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="relative overflow-hidden rounded-2xl p-5 cursor-pointer group"
-            style={{ ...cardStyle, animationDelay: '100ms' }}
-            onClick={() => onNavigate?.('agenda')}
-          >
-            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--color-primary)' }} />
-            <div className="flex items-start justify-between mb-3">
-              <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Appuntamenti Oggi
-                <InfoTooltip text="Numero totale di appuntamenti programmati per oggi, suddivisi per stato: confermati, in attesa, in ritardo e completati. Esclusi gli annullati." />
-              </p>
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: 'var(--color-primary)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent)' }}
-              >
-                <Calendar size={20} className="text-white" />
-              </div>
-            </div>
-            <p className="text-4xl font-bold tracking-tight mb-2" style={{ color: 'var(--color-text-primary)' }}>
-              <AnimatedNumber value={data?.appuntamenti_oggi.totale ?? 0} />
-            </p>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              {(data?.appuntamenti_oggi.confermati ?? 0) > 0 && (
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-success)' }} />
-                  {data!.appuntamenti_oggi.confermati} confermati
-                </span>
-              )}
-              {(data?.appuntamenti_oggi.in_attesa ?? 0) > 0 && (
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-warning)' }} />
-                  {data!.appuntamenti_oggi.in_attesa} in attesa
-                </span>
-              )}
-              {(data?.appuntamenti_oggi.in_ritardo ?? 0) > 0 && (
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-danger)' }} />
-                  {data!.appuntamenti_oggi.in_ritardo} in ritardo
-                </span>
-              )}
-              {(data?.appuntamenti_oggi.completati ?? 0) > 0 && (
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-accent)' }} />
-                  {data!.appuntamenti_oggi.completati} completati
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* FATTURATO OGGI */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="relative overflow-hidden rounded-2xl p-5"
-            style={{ ...cardStyle, animationDelay: '150ms' }}
-          >
-            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--color-success)' }} />
-            <div className="flex items-start justify-between mb-3">
-              <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Fatturato Oggi
-                <InfoTooltip text="Somma dei prezzi degli appuntamenti completati e in corso di oggi. Le percentuali mostrano il confronto con ieri e con lo stesso giorno della settimana scorsa." />
-              </p>
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: 'var(--color-success)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-success) 30%, transparent)' }}
-              >
-                <Euro size={20} className="text-white" />
-              </div>
-            </div>
-            <p className="text-4xl font-bold tracking-tight mb-2" style={{ color: 'var(--color-text-primary)' }}>
-              <AnimatedEuro value={data?.fatturato_oggi ?? 0} delay={100} />
-            </p>
-            <div className="flex items-center gap-3 text-xs">
-              {trendVsIeri && (
-                <span className="flex items-center gap-1" style={{ color: trendVsIeri.positive ? 'var(--color-success)' : 'var(--color-danger)' }}>
-                  {trendVsIeri.positive ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                  {trendVsIeri.value}% vs ieri
-                </span>
-              )}
-              {trendVsSettimanaScorsa && (
-                <span className="flex items-center gap-1" style={{ color: trendVsSettimanaScorsa.positive ? 'var(--color-success)' : 'var(--color-danger)' }}>
-                  {trendVsSettimanaScorsa.positive ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                  {trendVsSettimanaScorsa.value}% vs sett. scorsa
-                </span>
-              )}
-              {!trendVsIeri && !trendVsSettimanaScorsa && (
-                <span style={{ color: 'var(--color-text-muted)' }}>primo incasso del periodo</span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* PROSSIMO CLIENTE */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="relative overflow-hidden rounded-2xl p-5 cursor-pointer group"
-            style={{ ...cardStyle, animationDelay: '200ms' }}
-            onClick={() => data?.prossimo_appuntamento && onOpenAppuntamento?.(data.prossimo_appuntamento.id)}
-          >
-            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--color-secondary)' }} />
-            <div className="flex items-start justify-between mb-3">
-              <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Prossimo Cliente
-                <InfoTooltip text="Il prossimo appuntamento in programma da adesso in poi. Mostra il tempo rimanente, il nome del cliente, il trattamento e l'operatrice assegnata." />
-              </p>
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: 'var(--color-secondary)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-secondary) 30%, transparent)' }}
-              >
-                <Clock size={20} className="text-white" />
-              </div>
-            </div>
-            {data?.prossimo_appuntamento ? (
-              <>
-                <p className="text-2xl font-bold tracking-tight mb-1" style={{ color: 'var(--color-text-primary)' }}>
-                  {(() => {
-                    const m = data.prossimo_appuntamento.minuti_mancanti;
-                    if (m >= 1440) {
-                      const giorni = Math.floor(m / 1440);
-                      const ore = Math.floor((m % 1440) / 60);
-                      return `tra ${giorni}g${ore > 0 ? ` ${ore}h` : ''}`;
-                    }
-                    if (m >= 60) {
-                      const ore = Math.floor(m / 60);
-                      const min = m % 60;
-                      return `tra ${ore}h${min > 0 ? ` ${min}min` : ''}`;
-                    }
-                    return `tra ${m} min`;
-                  })()}
-                </p>
-                <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>
-                  {data.prossimo_appuntamento.cliente_nome} {data.prossimo_appuntamento.cliente_cognome}
-                </p>
-                <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
-                  {data.prossimo_appuntamento.trattamento_nome} &middot; {data.prossimo_appuntamento.operatrice_nome}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-2xl font-bold tracking-tight mb-1" style={{ color: 'var(--color-text-muted)' }}>--:--</p>
-                <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Nessun appuntamento</p>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* ORE LIBERE + SATURAZIONE */}
-        {loading ? <SkeletonCard /> : (() => {
-          const satPct = data?.saturazione_oggi_percentuale ?? 0;
-          return (
-            <div
-              className="relative overflow-hidden rounded-2xl p-5 cursor-pointer group"
-              style={{ ...cardStyle, animationDelay: '250ms' }}
-              onClick={() => onNavigate?.('agenda')}
+  const renderAzioni = () => {
+    const alertProdotti = (data?.alert_prodotti_sotto_scorta ?? 0) + (data?.alert_prodotti_in_scadenza ?? 0);
+    const compleanni = data?.compleanni_oggi ?? [];
+    const righe: { key: string; icon: React.ElementType; tone: string; count: number; title: string; detail: React.ReactNode; info: string; onClick?: () => void }[] = [
+      {
+        key: 'churn', icon: UserX, tone: 'var(--color-warning)', count: data?.clienti_churn_count ?? 0,
+        title: 'Clienti da ricontattare', detail: 'Non vengono da oltre 90 giorni',
+        info: 'Clienti attivi senza appuntamenti da oltre 90 giorni: rischiano di non tornare.',
+        onClick: () => onNavigate?.('clienti'),
+      },
+      {
+        key: 'compleanni', icon: Cake, tone: 'var(--color-primary)', count: compleanni.length,
+        title: 'Compleanni di oggi',
+        detail: compleanni.length > 0 ? compleanni.map((c, i) => (
+          <React.Fragment key={c.id}>
+            <span
+              role="link"
+              tabIndex={0}
+              className="underline-offset-2 hover:underline cursor-pointer"
+              onClick={(e) => { e.stopPropagation(); onOpenCliente?.(c.id); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onOpenCliente?.(c.id); } }}
             >
-              <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `var(--color-warning)` }} />
-              <div className="flex items-start justify-between mb-3">
-                <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                  Saturazione
-                  <InfoTooltip text="Percentuale di occupazione dell'agenda oggi, basata sugli orari del centro e le operatrici attive." />
-                </p>
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: 'var(--color-warning)', boxShadow: '0 4px 12px color-mix(in srgb, var(--color-warning) 30%, transparent)' }}
-                >
-                  <Target size={20} className="text-white" />
-                </div>
-              </div>
-              <p className="text-4xl font-bold tracking-tight mb-2" style={{ color: 'var(--color-text-primary)' }}>
-                {Math.round(satPct)}%
-              </p>
-              {/* Barra saturazione */}
-              <div className="h-1.5 rounded-full overflow-hidden mt-1" style={{ background: 'var(--glass-border)' }}>
-                <div className="h-full rounded-full transition-ui" style={{ width: `${Math.min(100, satPct)}%`, background: satPct > 80 ? 'var(--color-danger)' : satPct > 50 ? 'var(--color-warning)' : 'var(--color-success)' }} />
-              </div>
-            </div>
+              {c.nome} {c.cognome}
+            </span>
+            {i < compleanni.length - 1 ? ', ' : ''}
+          </React.Fragment>
+        )) : 'Nessuno oggi',
+        info: 'Clienti attivi che compiono gli anni oggi. Tocca un nome per aprire la scheda e mandare gli auguri.',
+      },
+      {
+        key: 'noshow', icon: CalendarX2, tone: 'var(--color-danger)', count: data?.no_show_recenti ?? 0,
+        title: 'Non presentate', detail: 'Ultimi 30 giorni, da riprogrammare',
+        info: 'Appuntamenti degli ultimi 30 giorni in cui la cliente non si è presentata.',
+        onClick: () => onNavigate?.('clienti'),
+      },
+      {
+        key: 'prodotti', icon: PackageX, tone: 'var(--color-danger)', count: alertProdotti,
+        title: 'Prodotti da controllare',
+        detail: `${data?.alert_prodotti_sotto_scorta ?? 0} sotto scorta · ${data?.alert_prodotti_in_scadenza ?? 0} in scadenza`,
+        info: 'Prodotti sotto la scorta minima e prodotti che scadono entro 30 giorni.',
+        onClick: () => onNavigate?.('magazzino'),
+      },
+    ];
+    // Prima ciò che chiede un intervento
+    const ordinate = [...righe].sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
+
+    return (
+      <div className="surface divide-y overflow-hidden" style={{ borderColor: 'var(--glass-border)' }}>
+        {ordinate.map((r) => {
+          const Icon = r.icon;
+          const attiva = r.count > 0;
+          const Tag = r.onClick ? 'button' : 'div';
+          return (
+            <Tag
+              key={r.key}
+              {...(r.onClick ? { type: 'button' as const, onClick: r.onClick } : {})}
+              className={`w-full text-left flex items-center gap-3.5 px-4 py-3 ${r.onClick ? 'hover:bg-[var(--card-hover)] transition-colors' : ''}`}
+              style={{ borderColor: 'var(--glass-border)' }}
+            >
+              <span
+                className="w-8 h-8 rounded-[9px] grid place-items-center shrink-0"
+                style={{
+                  background: attiva ? r.tone : 'var(--fill-2)',
+                  color: attiva ? '#fff' : 'var(--color-text-muted)',
+                }}
+                aria-hidden
+              >
+                <Icon size={16} />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="flex items-center gap-1 text-[15px] font-medium" style={{ color: attiva ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}>
+                  {r.title}
+                  <InfoTooltip text={r.info} size={13} />
+                </span>
+                <span className="block text-[13px] truncate" style={{ color: 'var(--color-text-muted)' }}>
+                  {loading ? '…' : r.detail}
+                </span>
+              </span>
+              <span className="text-[17px] font-semibold tabular" style={{ color: attiva ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}>
+                {loading ? '' : r.count}
+              </span>
+              {r.onClick && <ChevronRight size={16} aria-hidden style={{ color: 'var(--color-text-muted)' }} />}
+            </Tag>
           );
-        })()}
+        })}
       </div>
-    </div>
-  );
+    );
+  };
 
-  const renderGrafici = () => (
-    <div>
-      <SectionHeader
-        title="Andamento Settimanale"
-        icon={<BarChart3 size={16} style={{ color: 'var(--color-primary)' }} />}
-        delay={200}
-      />
-      <DashboardCharts dashboardData={data} />
-    </div>
-  );
+  // ============================================
+  // IL MESE: un pannello, quattro misure
+  // ============================================
 
-  const renderAzioni = () => (
-    <div>
-      <SectionHeader
-        title="Azioni"
-        icon={<AlertTriangle size={16} style={{ color: 'var(--color-warning)' }} />}
-        delay={300}
-      />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        {/* CLIENTI DA RICONTATTARE */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-4 cursor-pointer"
-            style={{ ...cardStyle, animationDelay: '350ms' }}
-            onClick={() => onNavigate?.('clienti')}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: 'color-mix(in srgb, var(--color-danger) 15%, transparent)' }}>
-                <UserX size={18} style={{ color: 'var(--color-danger)' }} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold flex items-center gap-1" style={{ color: 'var(--color-text-primary)' }}>
-                  {data?.clienti_churn_count ?? 0}
-                  <InfoTooltip text="Clienti che non vengono da oltre 90 giorni e potrebbero essere a rischio abbandono. Ricontattali per fidelizzarli." />
-                </p>
-                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Da ricontattare</p>
-              </div>
-              <ChevronRight size={16} style={{ color: 'var(--color-text-muted)' }} className="ml-auto shrink-0" />
-            </div>
-          </div>
-        )}
-
-        {/* COMPLEANNI OGGI */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-4"
-            style={{ ...cardStyle, animationDelay: '400ms' }}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: 'color-mix(in srgb, var(--color-accent) 15%, transparent)' }}>
-                <Cake size={18} style={{ color: 'var(--color-accent)' }} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold flex items-center gap-1" style={{ color: 'var(--color-text-primary)' }}>
-                  {data?.compleanni_oggi.length ?? 0}
-                  <InfoTooltip text="Clienti attivi che compiono gli anni oggi. Clicca sul nome per aprire la scheda cliente e inviargli gli auguri." />
-                </p>
-                <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
-                  {data && data.compleanni_oggi.length > 0
-                    ? data.compleanni_oggi.map((c, i) => (
-                        <span
-                          key={c.id}
-                          className="cursor-pointer hover:underline"
-                          style={{ color: 'var(--color-accent-dark)' }}
-                          onClick={() => onOpenCliente?.(c.id)}
-                        >
-                          {c.nome}{i < data.compleanni_oggi.length - 1 ? ', ' : ''}
-                        </span>
-                      ))
-                    : 'Nessun compleanno'}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* NO-SHOW DA RECUPERARE */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-4 cursor-pointer"
-            style={{ ...cardStyle, animationDelay: '450ms' }}
-            onClick={() => onNavigate?.('clienti')}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: 'color-mix(in srgb, var(--color-warning) 15%, transparent)' }}>
-                <Users size={18} style={{ color: 'var(--color-warning)' }} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold flex items-center gap-1" style={{ color: 'var(--color-text-primary)' }}>
-                  {data?.no_show_recenti ?? 0}
-                  <InfoTooltip text="Appuntamenti degli ultimi 30 giorni in cui il cliente non si e' presentato. Contattali per riprogrammare." />
-                </p>
-                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>No-show da recuperare</p>
-              </div>
-              <ChevronRight size={16} style={{ color: 'var(--color-text-muted)' }} className="ml-auto shrink-0" />
-            </div>
-          </div>
-        )}
-
-        {/* PRODOTTI SOTTO SCORTA */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-4 cursor-pointer"
-            style={{ ...cardStyle, animationDelay: '500ms' }}
-            onClick={() => onNavigate?.('magazzino')}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: 'color-mix(in srgb, var(--color-danger) 15%, transparent)' }}>
-                <PackageX size={18} style={{ color: 'var(--color-danger)' }} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-2xl font-bold flex items-center gap-1" style={{ color: 'var(--color-text-primary)' }}>
-                  {(data?.alert_prodotti_sotto_scorta ?? 0) + (data?.alert_prodotti_in_scadenza ?? 0)}
-                  <InfoTooltip text="Prodotti sotto scorta minima + prodotti in scadenza entro 30 giorni. Vai al magazzino per verificare e riordinare." />
-                </p>
-                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Prodotti in alert</p>
-              </div>
-              <ChevronRight size={16} style={{ color: 'var(--color-text-muted)' }} className="ml-auto shrink-0" />
-            </div>
-          </div>
-        )}
+  const renderAndamento = () => {
+    const now = new Date();
+    const giorniMese = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const pctMese = (now.getDate() / giorniMese) * 100;
+    const satSett = data?.saturazione_settimana_percentuale ?? 0;
+    const cell = 'px-5 py-4 min-w-0';
+    return (
+      <div className="surface grid grid-cols-2 xl:grid-cols-4 overflow-hidden divide-x divide-y xl:divide-y-0" style={{ borderColor: 'var(--glass-border)' }}>
+        <div className={cell} style={{ borderColor: 'var(--glass-border)' }}>
+          <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+            Incasso del mese
+            <InfoTooltip text="Incassato nel mese: appuntamenti conclusi e in corso più i pagamenti dei pacchetti. La previsione aggiunge gli appuntamenti in programma, le rate del mese e i residui dei pacchetti attivi." />
+          </p>
+          <p className="text-[22px] font-bold tabular mt-1">{loading ? '–' : <AnimatedEuro value={data?.fatturato_mese ?? 0} />}</p>
+          <div className="mt-2.5"><Meter value={pctMese} tone="var(--color-text-muted)" label="Giorni del mese trascorsi" /></div>
+          <p className="text-xs mt-1.5 tabular" style={{ color: 'var(--color-text-muted)' }}>
+            {Math.round(pctMese)}% del mese trascorso
+            {(data?.fatturato_previsione ?? 0) > 0 && <> · previsti {formatEuro(data!.fatturato_previsione)}</>}
+          </p>
+        </div>
+        <div className={cell} style={{ borderColor: 'var(--glass-border)' }}>
+          <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+            Nuovi clienti
+            <InfoTooltip text="Clienti registrati per la prima volta questo mese. Attivi: con almeno un appuntamento nel mese." />
+          </p>
+          <p className="text-[22px] font-bold tabular mt-1">{loading ? '–' : <AnimatedNumber value={data?.nuovi_clienti_mese ?? 0} />}</p>
+          <p className="text-xs mt-1 tabular" style={{ color: 'var(--color-text-muted)' }}>{data?.clienti_attivi_mese ?? 0} clienti attivi nel mese</p>
+        </div>
+        <div className={cell} style={{ borderColor: 'var(--glass-border)' }}>
+          <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+            Scontrino medio
+            <InfoTooltip text="Incasso diviso per il numero di appuntamenti conclusi: oggi e come media del mese." />
+          </p>
+          <p className="text-[22px] font-bold tabular mt-1">{formatEuroDecimal(data?.scontrino_medio_mese ?? 0)}</p>
+          <p className="text-xs mt-1 tabular" style={{ color: 'var(--color-text-muted)' }}>oggi {formatEuroDecimal(data?.scontrino_medio_oggi ?? 0)}</p>
+        </div>
+        <div className={cell} style={{ borderColor: 'var(--glass-border)' }}>
+          <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+            Agenda della settimana
+            <InfoTooltip text="Quanto è piena l'agenda della settimana rispetto agli orari del centro. Sotto il 50% ci sono molti orari da riempire." />
+          </p>
+          <p className="text-[22px] font-bold tabular mt-1">{Math.round(satSett)}%</p>
+          <div className="mt-2.5"><Meter value={satSett} tone={satSett < 50 ? 'var(--color-warning)' : 'var(--color-primary)'} label="Agenda occupata questa settimana" /></div>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
-  const renderAndamento = () => (
-    <div>
-      <SectionHeader
-        title="Andamento"
-        icon={<BarChart3 size={16} style={{ color: 'var(--color-success)' }} />}
-        delay={550}
-      />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        {/* FATTURATO MESE */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-5"
-            style={{ ...cardStyle, animationDelay: '600ms' }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Fatturato Mese
-                <InfoTooltip text="Totale incassato nel mese corrente (appuntamenti completati e in corso). La barra mostra la percentuale del mese trascorsa." />
-              </p>
-              <Euro size={16} style={{ color: 'var(--color-success)' }} />
-            </div>
-            <p className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text-primary)' }}>
-              <AnimatedEuro value={data?.fatturato_mese ?? 0} delay={300} />
-            </p>
-            {(() => {
-              const now = new Date();
-              const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-              const dayOfMonth = now.getDate();
-              const pctMonth = (dayOfMonth / daysInMonth) * 100;
-              return (
-                <div>
-                  <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 8%, transparent)' }}>
-                    <div
-                      className="h-full rounded-full transition-ui duration-1000"
-                      style={{
-                        width: `${Math.min(pctMonth, 100)}%`,
-                        background: 'var(--color-success)',
-                      }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between mt-1">
-                    <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                      {Math.round(pctMonth)}% del mese trascorso
-                    </p>
-                    {(data?.fatturato_previsione ?? 0) > 0 && (
-                      <p className="text-xs font-medium" style={{ color: 'var(--color-primary)' }}>
-                        Prev: {new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(data?.fatturato_previsione ?? 0)}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-
-        {/* NUOVI CLIENTI */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-5"
-            style={{ ...cardStyle, animationDelay: '650ms' }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Nuovi Clienti
-                <InfoTooltip text="Clienti registrati per la prima volta questo mese. 'Attivi' sono quelli con almeno un appuntamento nel mese corrente." />
-              </p>
-              <UserPlus size={16} style={{ color: 'var(--color-accent)' }} />
-            </div>
-            <p className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>
-              <AnimatedNumber value={data?.nuovi_clienti_mese ?? 0} delay={350} />
-            </p>
-            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              questo mese &middot; {data?.clienti_attivi_mese ?? 0} attivi
-            </p>
-          </div>
-        )}
-
-        {/* SCONTRINO MEDIO */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-5"
-            style={{ ...cardStyle, animationDelay: '700ms' }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Scontrino Medio
-                <InfoTooltip text="Importo medio per appuntamento completato. Calcolato come fatturato / numero appuntamenti completati. Mostrato per oggi e come media del mese." />
-              </p>
-              <ShoppingBag size={16} style={{ color: 'var(--color-secondary)' }} />
-            </div>
-            <p className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>
-              {formatEuroDecimal(data?.scontrino_medio_oggi ?? 0)}
-            </p>
-            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              oggi &middot; {formatEuroDecimal(data?.scontrino_medio_mese ?? 0)} media mese
-            </p>
-          </div>
-        )}
-
-        {/* SATURAZIONE AGENDA */}
-        {loading ? <SkeletonCard /> : (
-          <div
-            className="rounded-2xl p-5"
-            style={{ ...cardStyle, animationDelay: '750ms' }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm font-medium flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Saturazione Agenda
-                <InfoTooltip text="Percentuale di slot occupati rispetto al totale disponibile. Verde >80%, giallo 50-80%, rosso <50%. Indica quanto e' piena l'agenda." />
-              </p>
-              <CalendarClock size={16} style={{ color: 'var(--color-primary)' }} />
-            </div>
-            <div className="flex items-baseline gap-1 mb-3">
-              <p className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-                {Math.round(data?.saturazione_oggi_percentuale ?? 0)}%
-              </p>
-              <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>oggi</p>
-            </div>
-            <div>
-              <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 8%, transparent)' }}>
-                <div
-                  className="h-full rounded-full transition-ui duration-1000"
-                  style={{
-                    width: `${Math.min(data?.saturazione_oggi_percentuale ?? 0, 100)}%`,
-                    background: (data?.saturazione_oggi_percentuale ?? 0) > 80
-                      ? 'var(--color-success)'
-                      : (data?.saturazione_oggi_percentuale ?? 0) > 50
-                        ? 'var(--color-warning)'
-                        : 'var(--color-danger)',
-                  }}
-                />
-              </div>
-              <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
-                Settimana: {Math.round(data?.saturazione_settimana_percentuale ?? 0)}%
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+  // ============================================
+  // TRATTAMENTI DI OGGI
+  // ============================================
 
   const renderTrattamentiTop = () => (
-    <div
-      className="rounded-2xl p-6"
-      style={{ ...cardStyle, animationDelay: '800ms' }}
-    >
-      <div className="flex items-center justify-between mb-5">
-        <h3 className="text-lg font-semibold flex items-center gap-1.5" style={{ color: 'var(--color-text-primary)' }}>
-          Trattamenti Top Oggi
-          <InfoTooltip text="Classifica dei trattamenti piu' richiesti oggi, ordinati per numero di prenotazioni. Mostra quante volte e' stato eseguito e il ricavo totale per trattamento." />
-        </h3>
-        <Sparkles size={18} style={{ color: 'var(--color-accent)' }} />
-      </div>
-
+    <div className="surface p-5">
       {loading ? (
-        Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-12 rounded-xl shimmer mb-3" />
-        ))
+        <div className="space-y-3"><Skeleton className="h-9" /><Skeleton className="h-9" /><Skeleton className="h-9" /></div>
       ) : data && data.trattamenti_top_oggi.length > 0 ? (
-        <div className="space-y-3">
-          {data.trattamenti_top_oggi.map((t, i) => {
-            const maxCount = data.trattamenti_top_oggi[0]?.count ?? 1;
-            const pct = (t.count / maxCount) * 100;
+        <ul className="space-y-3.5">
+          {data.trattamenti_top_oggi.map((t) => {
+            const max = data.trattamenti_top_oggi[0]?.count || 1;
             return (
-              <div key={i}>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-medium truncate" style={{ color: 'var(--color-text-primary)' }}>
-                    {t.nome}
-                  </span>
-                  <span className="text-sm font-semibold shrink-0 ml-2" style={{ color: 'var(--color-text-primary)' }}>
-                    {t.count}x &middot; {formatEuro(t.ricavo)}
+              <li key={t.nome}>
+                <div className="flex items-baseline justify-between gap-3 mb-1.5">
+                  <span className="text-sm font-medium truncate">{t.nome}</span>
+                  <span className="text-sm tabular shrink-0" style={{ color: 'var(--color-text-secondary)' }}>
+                    {t.count} × · <span style={{ color: 'var(--color-text-primary)', fontWeight: 600 }}>{formatEuro(t.ricavo)}</span>
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 6%, transparent)' }}>
-                  <div
-                    className="h-full rounded-full transition-ui duration-700"
-                    style={{
-                      width: `${pct}%`,
-                      background: i === 0
-                        ? 'var(--color-accent)'
-                        : i === 1
-                          ? 'var(--color-secondary)'
-                          : 'var(--color-primary)',
-                    }}
-                  />
-                </div>
-              </div>
+                <Meter value={(t.count / max) * 100} label={`${t.nome}: ${t.count} oggi`} />
+              </li>
             );
           })}
           {data.vendita_prodotti_oggi > 0 && (
-            <div className="pt-3 mt-3" style={{ borderTop: '1px solid var(--glass-border)' }}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                  Vendita prodotti oggi
-                </span>
-                <span className="text-sm font-semibold" style={{ color: 'var(--color-success)' }}>
-                  {formatEuro(data.vendita_prodotti_oggi)}
-                </span>
-              </div>
-            </div>
+            <li className="flex justify-between pt-3 text-sm" style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)' }}>
+              <span style={{ color: 'var(--color-text-secondary)' }}>Prodotti venduti oggi</span>
+              <span className="font-semibold tabular">{formatEuro(data.vendita_prodotti_oggi)}</span>
+            </li>
           )}
-        </div>
+        </ul>
       ) : (
-        <div className="text-center py-8 rounded-xl" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 3%, transparent)' }}>
-          <Sparkles size={32} style={{ color: 'var(--color-text-muted)' }} className="mx-auto mb-2" />
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Nessun trattamento ancora oggi</p>
-        </div>
+        <p className="text-sm py-6 text-center" style={{ color: 'var(--color-text-muted)' }}>Nessun trattamento concluso oggi.</p>
       )}
     </div>
   );
 
+  // ============================================
+  // PROSSIMI APPUNTAMENTI
+  // ============================================
+
   const renderProssimiAppuntamenti = () => (
-    <div
-      className="rounded-2xl p-6"
-      style={{ ...cardStyle, animationDelay: '850ms' }}
-    >
-      <div className="flex items-center justify-between mb-5">
-        <h3 className="text-lg font-semibold flex items-center gap-1.5" style={{ color: 'var(--color-text-primary)' }}>
-          Prossimi Appuntamenti
-          <InfoTooltip text="I prossimi appuntamenti in ordine cronologico. Clicca su un appuntamento per aprire il dettaglio. Il primo della lista e' evidenziato." />
-        </h3>
-        <button
-          onClick={() => onNavigate?.('agenda')}
-          className="text-sm font-medium flex items-center gap-1 transition-colors hover:opacity-80"
-          style={{ color: 'var(--color-primary)' }}
-        >
-          Vedi tutti
-          <ChevronRight size={16} />
-        </button>
-      </div>
-
-      <div className="space-y-3">
-        {loading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-16 rounded-xl shimmer" />
-          ))
-        ) : data && data.prossimi_appuntamenti.length > 0 ? (
-          data.prossimi_appuntamenti.map((app, index) => {
-            const dataOra = new Date(app.data_ora_inizio);
-            const ora = dataOra.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-            const giorno = dataOra.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
-            const isFirst = index === 0;
-
+    <div className="surface overflow-hidden">
+      {loading ? (
+        <div className="p-4 space-y-3"><Skeleton className="h-11" /><Skeleton className="h-11" /><Skeleton className="h-11" /></div>
+      ) : data && data.prossimi_appuntamenti.length > 0 ? (
+        <ul className="divide-y" style={{ borderColor: 'var(--glass-border)' }}>
+          {data.prossimi_appuntamenti.map((app) => {
+            const inizio = new Date(app.data_ora_inizio);
+            const isOggi = inizio.toDateString() === new Date().toDateString();
             return (
-              <div
-                key={app.id}
-                onClick={() => onOpenAppuntamento?.(app.id)}
-                className="flex items-center gap-3 p-3 rounded-xl transition-ui duration-200 cursor-pointer group"
-                style={{
-                  background: isFirst
-                    ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)'
-                    : 'color-mix(in srgb, var(--color-text-primary) 2%, transparent)',
-                  border: isFirst ? '1px solid color-mix(in srgb, var(--color-primary) 20%, transparent)' : '1px solid transparent',
-                }}
-              >
-                <div
-                  className="min-w-[56px] text-center py-1.5 px-2 rounded-lg"
-                  style={{
-                    background: isFirst
-                      ? 'var(--color-primary)'
-                      : 'color-mix(in srgb, var(--color-text-primary) 5%, transparent)',
-                  }}
+              <li key={app.id} style={{ borderColor: 'var(--glass-border)' }}>
+                <button
+                  type="button"
+                  onClick={() => onOpenAppuntamento?.(app.id)}
+                  className="w-full text-left flex items-center gap-4 px-4 py-3 hover:bg-[var(--card-hover)] transition-colors"
                 >
-                  <div className="text-base font-bold" style={{ color: isFirst ? 'white' : 'var(--color-text-primary)' }}>
-                    {ora}
-                  </div>
-                  <div className="text-xs" style={{ color: isFirst ? 'rgba(255,255,255,0.8)' : 'var(--color-text-muted)' }}>
-                    {giorno}
-                  </div>
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-sm truncate" style={{ color: 'var(--color-text-primary)' }}>
-                    {app.cliente_nome} {app.cliente_cognome}
-                  </div>
-                  <div className="text-xs truncate" style={{ color: 'var(--color-text-secondary)' }}>
-                    {app.trattamento_nome || 'Nessun trattamento'}
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                    {app.operatrice_nome}
-                  </div>
-                  <div
-                    className="text-xs font-medium mt-0.5 px-2 py-0.5 rounded-full inline-block"
-                    style={{
-                      background: 'color-mix(in srgb, var(--color-accent) 15%, transparent)',
-                      color: 'var(--color-accent-dark)',
-                    }}
-                  >
-                    {app.trattamento_durata}min
-                  </div>
-                </div>
-
-                <ChevronRight
-                  size={16}
-                  style={{ color: 'var(--color-text-muted)' }}
-                  className="group-hover:translate-x-1 transition-transform shrink-0"
-                />
-              </div>
+                  <span className="w-14 shrink-0">
+                    <span className="block text-[15px] font-semibold tabular">
+                      {inizio.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <span className="block text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                      {isOggi ? 'oggi' : inizio.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}
+                    </span>
+                  </span>
+                  <span className="w-1 self-stretch rounded-full shrink-0" style={{ background: app.operatrice_colore || 'var(--color-primary)' }} aria-hidden />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[15px] font-medium truncate">{app.cliente_nome} {app.cliente_cognome}</span>
+                    <span className="block text-[13px] truncate" style={{ color: 'var(--color-text-secondary)' }}>
+                      {app.trattamento_nome || 'Nessun trattamento'} · {app.operatrice_nome}
+                    </span>
+                  </span>
+                  <span className="text-[13px] tabular shrink-0" style={{ color: 'var(--color-text-muted)' }}>{app.trattamento_durata} min</span>
+                  <ChevronRight size={16} aria-hidden style={{ color: 'var(--color-text-muted)' }} />
+                </button>
+              </li>
             );
-          })
-        ) : (
-          <div className="text-center py-8 rounded-xl" style={{ background: 'color-mix(in srgb, var(--color-text-primary) 3%, transparent)' }}>
-            <Calendar size={32} style={{ color: 'var(--color-text-muted)' }} className="mx-auto mb-2" />
-            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Nessun appuntamento in programma</p>
-          </div>
-        )}
-      </div>
+          })}
+        </ul>
+      ) : (
+        <p className="text-sm py-8 text-center" style={{ color: 'var(--color-text-muted)' }}>Nessun appuntamento in programma.</p>
+      )}
     </div>
   );
 
-  // Map section IDs to render functions
-  const sectionRenderers: Record<string, () => React.ReactNode> = {
-    oggi: renderOggi,
-    grafici: renderGrafici,
-    azioni: renderAzioni,
-    andamento: renderAndamento,
-    trattamenti_top: renderTrattamentiTop,
-    prossimi_appuntamenti: renderProssimiAppuntamenti,
+  const vediAgenda = (
+    <button onClick={() => onNavigate?.('agenda')} className="text-sm font-medium flex items-center gap-0.5" style={{ color: 'var(--color-primary)' }}>
+      Agenda <ChevronRight size={15} aria-hidden />
+    </button>
+  );
+
+  const sectionRenderers: Record<DashboardSectionId, { render: () => React.ReactNode; action?: React.ReactNode }> = {
+    oggi: { render: renderOggi },
+    prossimi_appuntamenti: { render: renderProssimiAppuntamenti, action: vediAgenda },
+    azioni: { render: renderAzioni },
+    andamento: { render: renderAndamento },
+    grafici: { render: () => <DashboardCharts dashboardData={data} /> },
+    trattamenti_top: { render: renderTrattamentiTop },
   };
 
-  // Visible sections in user-defined order
-  const visibleSections = sections.filter(s => s.visible);
-
   return (
-    <div className="space-y-8">
-      {/* ============================================ */}
-      {/* HEADER */}
-      {/* ============================================ */}
-      <div className="flex items-end justify-between">
-        <div>
-          <h1
-            className="text-3xl font-bold tracking-tight"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
-            {getGreeting()}, <span className="gradient-text">{user?.nome || 'Utente'}</span>!
-          </h1>
-          <p className="mt-1 capitalize" style={{ color: 'var(--color-text-muted)' }}>
-            {dataFormattata}
-          </p>
-        </div>
+    <div className="space-y-8 max-w-[1240px] w-full">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-[15px]" style={{ color: 'var(--color-text-secondary)' }}>
+          <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{getGreeting()}, {user?.nome || 'benvenuta'}.</span>{' '}
+          <span className="first-letter:uppercase inline-block">{dataFormattata}</span>
+        </p>
         <div className="flex items-center gap-2">
           <div className="relative">
             <button
               onClick={() => setCustomizing(!isCustomizing)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-ui"
-              style={{
-                background: isCustomizing
-                  ? 'color-mix(in srgb, var(--color-primary) 20%, transparent)'
-                  : 'color-mix(in srgb, var(--color-primary) 10%, transparent)',
-              }}
-              title="Personalizza dashboard"
+              className="btn btn-secondary btn-sm"
+              aria-expanded={isCustomizing}
             >
-              <Settings2 size={16} style={{ color: 'var(--color-primary)' }} />
-              <span className="text-xs font-medium hidden lg:inline" style={{ color: 'var(--color-primary)' }}>Personalizza</span>
+              <SlidersHorizontal size={14} aria-hidden />
+              Personalizza
             </button>
             {isCustomizing && <CustomizePanel onClose={() => setCustomizing(false)} />}
           </div>
-          <button
-            onClick={loadData}
-            className="p-2 rounded-xl transition-ui"
-            style={{ background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)' }}
-            title="Aggiorna dati"
-          >
-            <RefreshCw size={18} style={{ color: 'var(--color-primary)' }} className={loading ? 'animate-spin' : ''} />
+          <button onClick={loadData} className="icon-button" aria-label="Aggiorna i dati" title="Aggiorna i dati">
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>
       </div>
 
-      {/* ============================================ */}
-      {/* SECTIONS — rendered in user-defined order */}
-      {/* ============================================ */}
-      {visibleSections.map(section => {
-        const renderer = sectionRenderers[section.id];
-        if (!renderer) return null;
-        return <div key={section.id}>{renderer()}</div>;
+      {loadError && (
+        <div role="alert" className="surface px-5 py-4 flex items-center justify-between gap-4">
+          <p className="text-sm">I dati della dashboard non si sono caricati.</p>
+          <button onClick={loadData} className="btn btn-secondary btn-sm">Riprova</button>
+        </div>
+      )}
+
+      {sections.filter((s) => s.visible).map((section) => {
+        const entry = sectionRenderers[section.id];
+        if (!entry) return null;
+        return (
+          <Section key={section.id} title={SECTION_TITLES[section.id]} action={entry.action}>
+            {entry.render()}
+          </Section>
+        );
       })}
     </div>
   );

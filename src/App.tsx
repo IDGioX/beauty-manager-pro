@@ -50,15 +50,15 @@ type PageType = 'dashboard' | 'agenda' | 'clienti' | 'operatrici' | 'trattamenti
 
 const pageTitles: Record<PageType, string> = {
   dashboard: 'Dashboard',
-  agenda: 'Agenda Appuntamenti',
-  clienti: 'Gestione Clienti',
-  operatrici: 'Gestione Operatori',
-  trattamenti: 'Catalogo Trattamenti',
-  magazzino: 'Magazzino Prodotti',
+  agenda: 'Agenda',
+  clienti: 'Clienti',
+  operatrici: 'Operatori',
+  trattamenti: 'Trattamenti',
+  magazzino: 'Magazzino',
   comunicazioni: 'Comunicazioni',
-  report: 'Report e Analytics',
+  report: 'Report',
   insights: 'Insights',
-  pacchetti: 'Pacchetti Trattamenti',
+  pacchetti: 'Pacchetti',
   settings: 'Impostazioni',
 };
 

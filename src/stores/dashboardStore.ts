@@ -29,11 +29,11 @@ interface DashboardState {
 
 const DEFAULT_SECTIONS: DashboardSection[] = [
   { id: 'oggi', label: 'Oggi', visible: true },
-  { id: 'prossimi_appuntamenti', label: 'Prossimi Appuntamenti', visible: true },
-  { id: 'azioni', label: 'Azioni', visible: true },
-  { id: 'grafici', label: 'Andamento Settimanale', visible: false },
-  { id: 'andamento', label: 'Andamento', visible: false },
-  { id: 'trattamenti_top', label: 'Trattamenti Top', visible: false },
+  { id: 'prossimi_appuntamenti', label: 'Prossimi appuntamenti', visible: true },
+  { id: 'azioni', label: 'Da fare', visible: true },
+  { id: 'grafici', label: 'Ultimi 7 giorni', visible: false },
+  { id: 'andamento', label: 'Il mese', visible: false },
+  { id: 'trattamenti_top', label: 'Trattamenti di oggi', visible: false },
 ];
 
 // Versione corrente dei default — incrementare per forzare reset
