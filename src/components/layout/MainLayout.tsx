@@ -48,9 +48,13 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  // Come le barre di macOS: il vetro compare solo quando il contenuto ci scorre sotto
+  const [scorrendo, setScorrendo] = useState(false);
+
   return (
-    <div className={`app-shell flex h-screen overflow-hidden ${menuNascosto ? 'menu-nascosto' : ''}`}>
-      <div className="sidebar-slot shrink-0 overflow-hidden" style={{ width: menuNascosto ? 80 : 244 }}>
+    <div className={`app-shell flex h-screen overflow-hidden ${menuNascosto ? 'menu-nascosto' : ''} ${scorrendo ? 'is-scrolled' : ''}`}>
+      {/* Pannello stondato che galleggia staccato dai bordi, come in macOS 27 */}
+      <div className={`sidebar-slot shrink-0 ${menuNascosto ? 'is-compact' : ''}`} style={{ width: (menuNascosto ? 60 : 236) + 10 }}>
         <Sidebar currentPage={currentPage} onNavigate={onNavigate} onHide={toggleMenu} compact={menuNascosto} />
       </div>
 
@@ -59,11 +63,14 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           title={pageTitle}
           onNavigate={onNavigate}
           onGoBack={previousPage ? onGoBack : undefined}
-          onShowMenu={menuNascosto ? toggleMenu : undefined}
         />
 
         {/* Il contenuto scorre sotto la barra di vetro */}
-        <main className="absolute inset-0 overflow-y-auto flex flex-col" style={{ overscrollBehavior: 'contain' }}>
+        <main
+          className="absolute inset-0 overflow-y-auto flex flex-col"
+          style={{ overscrollBehavior: 'contain' }}
+          onScroll={(e) => setScorrendo(e.currentTarget.scrollTop > 2)}
+        >
           <div key={currentPage} className="animate-in flex-1 flex flex-col min-h-0 min-w-0 pt-[68px] px-6 pb-6">
             {children}
           </div>

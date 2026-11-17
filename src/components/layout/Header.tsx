@@ -3,7 +3,7 @@ import {
   Search, Phone, Mail, Settings,
   LayoutDashboard, Calendar, Users, Scissors, Package, MessageSquare,
   BarChart3, TrendingUp, TrendingDown, History, UserPlus,
-  CalendarPlus, FileText, Database, Palette, ChevronLeft, PanelLeft
+  CalendarPlus, FileText, Database, Palette, ChevronLeft
 } from 'lucide-react';
 import { clientiService } from '../../services/clienti';
 import { sendToPage } from '../../utils/pageAction';
@@ -19,7 +19,6 @@ interface HeaderProps {
   title: string;
   onNavigate: (page: string) => void;
   onGoBack?: () => void;
-  onShowMenu?: () => void; // presente quando il menu è nascosto
 }
 
 interface SearchCommand {
@@ -33,7 +32,7 @@ interface SearchCommand {
   action?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack, onShowMenu }) => {
+export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<Cliente[]>([]);
   const [showResults, setShowResults] = useState(false);
@@ -485,11 +484,6 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack, onS
       {/* Il vetro sfuma verso il basso: il contenuto passa sotto senza una riga netta */}
       <div aria-hidden className="app-header-glass glass-bar absolute inset-0 pointer-events-none" />
       <div className="header-row relative flex items-center gap-3 h-[60px] px-6" data-tauri-drag-region>
-        {onShowMenu && (
-          <button onClick={onShowMenu} className="icon-button -ml-2" aria-label="Espandi il menu" title="Espandi il menu (⌃⌘S)">
-            <PanelLeft size={18} />
-          </button>
-        )}
         {onGoBack && (
           <button onClick={onGoBack} className="glass back-capsule" aria-label="Torna alla pagina precedente">
             <ChevronLeft size={18} />

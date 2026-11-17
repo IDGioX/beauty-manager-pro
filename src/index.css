@@ -297,11 +297,15 @@ html, body {
       var(--bg-base);
   }
   .sidebar {
-    box-shadow: inset -0.5px 0 0 var(--glass-border), inset 0 1px 0 var(--glass-rim);
+    border-radius: 22px;
     transition: width 0.26s var(--ease-out);
   }
   .sidebar-titlebar { height: 52px; flex-shrink: 0; }
-  .sidebar-slot { transition: width 0.28s var(--ease-out); }
+  .sidebar.is-compact .sidebar-titlebar { height: 50px; }
+  /* Il pannello galleggia: margine dai bordi della finestra */
+  .sidebar-slot { padding: 10px 0 10px 10px; transition: width 0.28s var(--ease-out); }
+  /* macOS, menu compresso: la colonna parte sotto i semafori, che restano liberi sul fondo */
+  .platform-mac .sidebar-slot.is-compact { padding-top: 56px; }
 
 
   .sidebar-item {
@@ -344,11 +348,17 @@ html, body {
   /* Barra in alto: vetro che sfuma (effetto bordo di scorrimento), niente filetto */
   .app-header-glass {
     box-shadow: none;
-    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
-    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    /* Sfuma in basso e a sinistra: nessun taglio dritto contro il menu */
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent), linear-gradient(to right, transparent, #000 32px);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 62%, transparent), linear-gradient(to right, transparent, #000 32px);
+    mask-composite: intersect;
     height: 76px;
     background-image: none;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease-out);
   }
+  .is-scrolled .app-header-glass { opacity: 1; }
 
   .back-capsule {
     display: inline-flex;

@@ -103,7 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
         aria-current={isActive ? 'page' : undefined}
         aria-label={compact ? item.label : undefined}
         title={compact ? item.label : undefined}
-        className={`sidebar-item ${isActive ? 'is-active' : ''} ${compact ? 'justify-center !px-0' : ''}`}
+        className={`sidebar-item ${isActive ? 'is-active' : ''} ${compact ? 'justify-center !px-0 !h-10' : ''}`}
       >
         <Icon size={compact ? 20 : 18} strokeWidth={isActive ? 2.25 : 1.9} className="shrink-0" style={{ color: 'var(--color-primary)' }} />
         {!compact && <span className="truncate">{item.label}</span>}
@@ -114,15 +114,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
   return (
     <nav
       aria-label="Menu principale"
-      className={`glass-bar sidebar relative z-30 flex flex-col h-screen shrink-0 ${compact ? 'w-[80px]' : 'w-[244px]'}`}
+      className={`glass sidebar relative z-30 flex flex-col h-full shrink-0 ${compact ? 'is-compact w-[60px]' : 'w-[236px]'}`}
     >
-      {/* Riga dei controlli finestra: su macOS ospita i semafori */}
-      <div data-tauri-drag-region className="sidebar-titlebar flex items-center justify-end px-3">
-        {!compact && (
-          <button onClick={onHide} className="icon-button" aria-label="Comprimi il menu" title="Comprimi il menu (⌃⌘S)">
-            <PanelLeft size={18} />
-          </button>
-        )}
+      {/* Riga in alto: da aperto ospita i semafori di macOS; da compresso la levetta sta sopra le icone */}
+      <div data-tauri-drag-region className={`sidebar-titlebar flex items-center px-2.5 ${compact ? 'justify-center' : 'justify-end'}`}>
+        <button
+          onClick={onHide}
+          className="icon-button"
+          aria-label={compact ? 'Espandi il menu' : 'Comprimi il menu'}
+          title={`${compact ? 'Espandi' : 'Comprimi'} il menu (⌃⌘S)`}
+        >
+          <PanelLeft size={18} />
+        </button>
       </div>
 
       {/* Marchio del centro */}
@@ -139,7 +142,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
           )}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 pb-3">
+      <div className={`flex-1 overflow-y-auto pb-3 ${compact ? 'px-2' : 'px-3'}`}>
         {menuSections.map((section, sIdx) => (
           <div key={section.section} className={sIdx > 0 ? (compact ? 'mt-2.5 pt-2.5' : 'mt-4') : ''} style={compact && sIdx > 0 ? { boxShadow: 'inset 0 0.5px 0 var(--glass-border)' } : undefined}>
             {!compact && (
@@ -152,7 +155,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
         ))}
       </div>
 
-      <div className="px-3 pb-3 pt-2 space-y-0.5" style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)' }}>
+      <div className={`pb-3 pt-2 space-y-0.5 ${compact ? 'px-2' : 'px-3'}`} style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)' }}>
         {navItem({ id: 'settings', label: 'Impostazioni', icon: Settings })}
 
         {user && (
