@@ -366,6 +366,8 @@ export const AppuntamentoModal: React.FC = () => {
 
   // Flag per evitare il ricalcolo automatico della durata in modalità edit
   const skipAutoCalculateRef = useRef(false);
+  // Intervallo disegnato trascinando sulla griglia: la fine resta quella, finché non si cambia l'orario a mano
+  const fineFissataRef = useRef(false);
 
   // Package session linking state
   const [pacchettiCliente, setPacchettiCliente] = useState<PacchettoCliente[]>([]);
@@ -399,14 +401,15 @@ export const AppuntamentoModal: React.FC = () => {
       setOperatriceId(modalInitialTime.operatriceId);
       if (modalInitialTime.clienteId) setClienteId(modalInitialTime.clienteId);
       setDataOraInizio(formatDateTimeForInput(modalInitialTime.start));
-      // Fine: 1 ora dopo l'inizio di default
-      const endTime = new Date(modalInitialTime.start);
-      endTime.setHours(endTime.getHours() + 1);
+      // Fine: quella trascinata, altrimenti 1 ora dopo l'inizio
+      fineFissataRef.current = !!modalInitialTime.end;
+      const endTime = modalInitialTime.end ? new Date(modalInitialTime.end) : new Date(modalInitialTime.start.getTime() + 3_600_000);
       setDataOraFine(formatDateTimeForInput(endTime));
     } else if (modalMode === 'edit' && selectedAppuntamento) {
       // Modalità modifica: carica i dati dell'appuntamento
       // Imposta il flag per evitare il ricalcolo automatico della durata
       skipAutoCalculateRef.current = true;
+      fineFissataRef.current = false;
       setClienteId(selectedAppuntamento.cliente_id);
       setOperatriceId(selectedAppuntamento.operatrice_id);
       setDataOraInizio(formatDateTimeForInput(new Date(selectedAppuntamento.data_ora_inizio)));
@@ -451,7 +454,7 @@ export const AppuntamentoModal: React.FC = () => {
         return sum + (t?.prezzo_listino || 0);
       }, 0);
 
-      if (durataTotale > 0) {
+      if (durataTotale > 0 && !fineFissataRef.current) {
         const start = new Date(dataOraInizio);
         const end = new Date(start);
         end.setMinutes(end.getMinutes() + durataTotale);
@@ -468,7 +471,7 @@ export const AppuntamentoModal: React.FC = () => {
   // Ricalcola durata quando cambiano i trattamenti selezionati del pacchetto
   useEffect(() => {
     if (!collegaPacchetto || selectedTrattamentiPkgIds.length === 0 || !dataOraInizio) return;
-    if (skipAutoCalculateRef.current) return;
+    if (skipAutoCalculateRef.current || fineFissataRef.current) return;
 
     const durataTotale = selectedTrattamentiPkgIds.reduce((sum, id) => {
       const t = trattamenti.find(tr => tr.id === id);
@@ -582,6 +585,7 @@ export const AppuntamentoModal: React.FC = () => {
     setProdottiAcquistati([]);
     setError(null);
     skipAutoCalculateRef.current = false;
+    fineFissataRef.current = false;
     // Reset package linking state
     setPacchettiCliente([]);
     setSeduteDisponibili(new Map());
@@ -1473,7 +1477,7 @@ export const AppuntamentoModal: React.FC = () => {
               type="datetime-local"
               label="Inizio *"
               value={dataOraInizio}
-              onChange={(e) => setDataOraInizio(e.target.value)}
+              onChange={(e) => { fineFissataRef.current = false; setDataOraInizio(e.target.value); }}
               required
               disabled={isLoading}
             />
@@ -1481,7 +1485,7 @@ export const AppuntamentoModal: React.FC = () => {
               type="datetime-local"
               label="Fine *"
               value={dataOraFine}
-              onChange={(e) => setDataOraFine(e.target.value)}
+              onChange={(e) => { fineFissataRef.current = true; setDataOraFine(e.target.value); }}
               required
               disabled={isLoading}
             />

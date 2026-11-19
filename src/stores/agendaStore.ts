@@ -52,7 +52,7 @@ interface AgendaState {
   isModalOpen: boolean;
   selectedAppuntamento: AppuntamentoWithDetails | null;
   modalMode: 'create' | 'edit' | null;
-  modalInitialTime: { start: Date; operatriceId: string; clienteId?: string } | null;
+  modalInitialTime: { start: Date; operatriceId: string; clienteId?: string; end?: Date } | null;
 
   // Actions
   loadOperatrici: () => Promise<void>;
@@ -66,7 +66,7 @@ interface AgendaState {
   setViewMode: (mode: 'day' | 'week' | 'month') => void;
 
   // Modal actions
-  openCreateModal: (start: Date, operatriceId: string, clienteId?: string) => void;
+  openCreateModal: (start: Date, operatriceId: string, clienteId?: string, end?: Date) => void;
   openEditModal: (appuntamento: AppuntamentoWithDetails) => void;
   openEditModalById: (appuntamentoId: string) => Promise<void>;
   closeModal: () => void;
@@ -213,11 +213,11 @@ export const useAgendaStore = create<AgendaState>((set, get) => ({
     set({ viewMode: mode });
   },
 
-  openCreateModal: (start: Date, operatriceId: string, clienteId?: string) => {
+  openCreateModal: (start: Date, operatriceId: string, clienteId?: string, end?: Date) => {
     set({
       isModalOpen: true,
       modalMode: 'create',
-      modalInitialTime: { start, operatriceId, clienteId },
+      modalInitialTime: { start, operatriceId, clienteId, end },
       selectedAppuntamento: null,
     });
   },

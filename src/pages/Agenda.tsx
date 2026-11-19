@@ -433,7 +433,9 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
       resourceId = resources[0].id;
     }
     if (resourceId) {
-      openCreateModal(selectInfo.start, resourceId);
+      // Un clic seleziona una sola tacca: solo un trascinamento vero decide anche la fine
+      const trascinato = selectInfo.end.getTime() - selectInfo.start.getTime() > Math.max(5, slotMinuti || 15) * 60_000;
+      openCreateModal(selectInfo.start, resourceId, undefined, trascinato ? selectInfo.end : undefined);
       selectInfo.view.calendar.unselect();
     }
   };
