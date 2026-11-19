@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { invoke } from '@tauri-apps/api/core';
 import { Save, Trash2, Calendar, Clock, User, Scissors, UserPlus, X, Check, ExternalLink, Euro, AlertTriangle, FileText, ChevronDown, ChevronUp, Gift, Package } from 'lucide-react';
-import { Modal } from '../ui/Modal';
+import { PannelloLaterale } from '../ui/PannelloLaterale';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
@@ -984,11 +984,10 @@ export const AppuntamentoModal: React.FC = () => {
   };
 
   return (
-    <Modal
-      isOpen={isModalOpen}
+    <PannelloLaterale
+      aperto={isModalOpen}
       onClose={closeModal}
-      title={modalMode === 'create' ? 'Nuovo appuntamento' : 'Appuntamento'}
-      size="lg"
+      titolo={modalMode === 'create' ? 'Nuovo appuntamento' : 'Appuntamento'}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -1670,6 +1669,6 @@ export const AppuntamentoModal: React.FC = () => {
           </Button>
         </div>
       </form>
-    </Modal>
+    </PannelloLaterale>
   );
 };

@@ -65,6 +65,9 @@ export interface AppuntamentoWithDetails {
   prezzo_finale?: number | null;
   reminder_inviato?: boolean;
   reminder_inviato_at?: string | null;
+  categoria_colore?: string | null;
+  cliente_allergie?: string | null;
+  in_pacchetto?: boolean;
   created_at: string;
   updated_at: string;
 }

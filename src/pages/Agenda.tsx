@@ -4,7 +4,7 @@ import resourceTimeGridPlugin from '@fullcalendar/resource-timegrid';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin, { EventResizeDoneArg } from '@fullcalendar/interaction';
 import itLocale from '@fullcalendar/core/locales/it';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Filter, X, FileDown, AlertTriangle, Check, XCircle, UserX, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Filter, X, FileDown, AlertTriangle, Check, XCircle, UserX, Plus, Ticket, Timer, AlertCircle } from 'lucide-react';
 import { Segmented } from '../components/ui/Segmented';
 import { useAgendaStore } from '../stores/agendaStore';
 import { AppuntamentoModal } from '../components/agenda/AppuntamentoModal';
@@ -43,7 +43,14 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
     openEditModal,
     openEditModalById,
     updateAppuntamento,
+    isModalOpen,
   } = useAgendaStore();
+
+  // Il pannello dell'appuntamento stringe la griglia: FullCalendar ricalcola le colonne solo se glielo si dice
+  useEffect(() => {
+    const id = requestAnimationFrame(() => calendarRef.current?.getApi().updateSize());
+    return () => cancelAnimationFrame(id);
+  }, [isModalOpen]);
 
   const [showExportModal, setShowExportModal] = useState(false);
   const [showOperatriciFilter, setShowOperatriciFilter] = useState(false);
@@ -88,6 +95,13 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
   })();
   const isCentroClosed = dayOrario ? !dayOrario.attivo : false;
 
+  // Minuti di apertura del giorno, tolta la pausa: base della percentuale "pieno" di ogni operatore
+  const minuti = (t: string | null) => { if (!t) return 0; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const minutiApertura = dayOrario?.attivo && dayOrario.mattina_inizio
+    ? Math.max(0, minuti(dayOrario.pomeriggio_fine ?? dayOrario.mattina_fine) - minuti(dayOrario.mattina_inizio)
+        - (dayOrario.mattina_fine && dayOrario.pomeriggio_inizio ? minuti(dayOrario.pomeriggio_inizio) - minuti(dayOrario.mattina_fine) : 0))
+    : 0;
+
   const slotMinTime = (() => {
     try {
       if (dayOrario?.attivo && dayOrario.mattina_inizio) {
@@ -120,7 +134,8 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
           start: `${dateStr}T${dayOrario.mattina_fine}:00`,
           end: `${dateStr}T${dayOrario.pomeriggio_inizio}:00`,
           display: 'background',
-          backgroundColor: 'rgba(150,150,150,0.15)',
+          title: 'Pausa',
+          classNames: ['fc-pausa'],
         }];
       }
     } catch {}
@@ -329,11 +344,25 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
   // Prepara le risorse (operatrici) per FullCalendar
   const resources = operatriciVisibili
     .filter(op => selectedOperatriciIds.length === 0 || selectedOperatriciIds.includes(op.id))
-    .map((op) => ({
-      id: op.id,
-      title: op.attiva ? `${op.nome} ${op.cognome}` : `${op.nome} ${op.cognome} (inattiva)`,
-      eventColor: op.attiva ? op.colore_agenda : '#9CA3AF', // Grigio per inattive
-    }));
+    .map((op) => {
+      const suoi = appuntamenti.filter(a => a.operatrice_id === op.id && a.stato !== 'annullato' && a.stato !== 'no_show');
+      const occupati = suoi.reduce((s, a) => s + (new Date(a.data_ora_fine).getTime() - new Date(a.data_ora_inizio).getTime()) / 60000, 0);
+      return {
+        id: op.id,
+        title: op.attiva ? `${op.nome} ${op.cognome}` : `${op.nome} ${op.cognome} (inattiva)`,
+        eventColor: op.attiva ? op.colore_agenda : '#9CA3AF', // Grigio per inattive
+        // Intestazione di colonna come nel mockup: iniziali, appuntamenti del giorno e quanto è piena
+        extendedProps: {
+          colore: op.attiva ? op.colore_agenda : '#9CA3AF',
+          iniziali: `${op.nome?.[0] ?? ''}${op.cognome?.[0] ?? ''}`.toUpperCase(),
+          n: suoi.length,
+          pieno: minutiApertura ? Math.min(100, Math.round((occupati / minutiApertura) * 100)) : null,
+        },
+      };
+    });
+
+  // Colonne strette (pannello aperto o tanti operatori): intestazioni in forma breve
+  const colonneStrette = isModalOpen || resources.length > 4;
 
   // Toggle singola operatrice
   const toggleOperatrice = (id: string) => {
@@ -366,6 +395,9 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
     const isAnnullato = app.stato === 'annullato';
     const isNoShow = app.stato === 'no_show';
     const isCancelled = isAnnullato || isNoShow;
+    // Colore della categoria del trattamento (dal mockup); fatti e annullati diventano neutri: resta in vista ciò che manca
+    const colore = app.categoria_colore || app.operatrice_colore;
+    const neutro = isCancelled || app.stato === 'completato';
     return {
       id: app.id,
       resourceId: app.operatrice_id,
@@ -374,13 +406,14 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
         ...(app.omaggio ? ['fc-event-omaggio'] : []),
         ...(isAnnullato ? ['fc-event-annullato'] : []),
         ...(isNoShow ? ['fc-event-noshow'] : []),
+        ...(app.stato === 'in_corso' ? ['fc-event-incorso'] : []),
       ],
       start: new Date(app.data_ora_inizio),
       end: new Date(app.data_ora_fine),
       // Come Calendario di Apple: tinta chiara, barretta piena, testo scurito nella stessa tinta
-      backgroundColor: isCancelled ? 'var(--fill-2)' : `color-mix(in srgb, ${app.operatrice_colore} 20%, var(--card-bg))`,
-      borderColor: isCancelled ? 'var(--color-text-muted)' : app.operatrice_colore,
-      textColor: isCancelled ? 'var(--color-text-muted)' : `color-mix(in srgb, ${app.operatrice_colore} 50%, var(--color-text-primary))`,
+      backgroundColor: neutro ? 'var(--fill-2)' : `color-mix(in srgb, ${colore} 20%, var(--card-bg))`,
+      borderColor: neutro ? 'var(--color-text-muted)' : colore,
+      textColor: neutro ? 'var(--color-text-secondary)' : `color-mix(in srgb, ${colore} 50%, var(--color-text-primary))`,
       extendedProps: { appuntamento: app },
     };
   });
@@ -545,7 +578,6 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
 
   return (
     <>
-      <AppuntamentoModal />
 
       {/* Recap fine giornata */}
       {showPendingPopup && pendingAppuntamenti.length > 0 && (() => {
@@ -864,6 +896,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
           </div>
         </div>
 
+        <div className="flex-1 flex gap-4 min-h-0 min-w-0">
         {/* Calendario */}
         <div className="surface flex-1 overflow-hidden flex flex-col min-w-0">
           {/* Avviso centro chiuso */}
@@ -905,7 +938,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
               locale={itLocale}
               height="100%"
               headerToolbar={false}
-              events={[...events, ...pausaEvents]}
+              events={events}
               editable={false}
               selectable={false}
               dayMaxEvents={3}
@@ -961,8 +994,37 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                 hour12: false,
               }}
               slotEventOverlap={false}
+              nowIndicator
+              nowIndicatorContent={(arg) => arg.isAxis
+                ? <span className="agenda-ora">{arg.date.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
+                : null}
+              resourceLabelContent={(arg) => {
+                const r = arg.resource.extendedProps as { colore: string; iniziali: string; n: number; pieno: number | null };
+                return (
+                  <div className="agenda-risorsa">
+                    <span aria-hidden className="agenda-iniziali" style={{ background: `color-mix(in srgb, ${r.colore} 18%, var(--card-bg))`, color: `color-mix(in srgb, ${r.colore} 55%, var(--color-text-primary))` }}>
+                      {r.iniziali}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-semibold" style={{ color: 'var(--color-text-primary)' }}>{arg.resource.title}</span>
+                      <span className="block truncate text-xs font-normal tabular" style={{ color: 'var(--color-text-muted)' }}>
+                        {colonneStrette
+                          ? `${r.n} app.${r.pieno != null ? `, ${r.pieno}%` : ''}`
+                          : `${r.n === 1 ? '1 appuntamento' : `${r.n} appuntamenti`}${r.pieno != null ? `, ${r.pieno}% pieno` : ''}`}
+                      </span>
+                    </span>
+                  </div>
+                );
+              }}
               eventContent={(arg) => {
-                const app = arg.event.extendedProps.appuntamento;
+                if (arg.event.display === 'background') return <span className="fc-pausa-label">{arg.event.title}</span>;
+                const app = arg.event.extendedProps.appuntamento as AppuntamentoWithDetails | undefined;
+                const icone = app && !(app.stato === 'annullato' || app.stato === 'no_show') ? [
+                  app.in_pacchetto && <Ticket key="p" size={13} aria-label="Seduta di un pacchetto" />,
+                  app.stato === 'in_corso' && <Timer key="t" size={13} aria-label="In corso" style={{ color: 'var(--color-primary)' }} />,
+                  app.stato === 'completato' && <Check key="c" size={13} aria-label="Completato" />,
+                  app.cliente_allergie && <AlertCircle key="a" size={13} aria-label={`Allergia: ${app.cliente_allergie}`} style={{ color: 'var(--color-danger)' }} />,
+                ].filter(Boolean) : [];
                 const isOmaggio = app?.omaggio;
                 const isCancelled = app?.stato === 'annullato' || app?.stato === 'no_show';
                 const clienteName = app ? `${app.cliente_nome} ${app.cliente_cognome}` : '';
@@ -970,7 +1032,8 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
                 const trattamentiList = trattamentiStr.split(', ').filter(Boolean);
 
                 return (
-                  <div className="fc-event-main-frame" style={{ overflow: 'hidden', height: '100%', padding: '3px 6px', position: 'relative' }}>
+                  <div className="fc-event-main-frame" style={{ overflow: 'hidden', height: '100%', padding: '3px 6px', paddingRight: icone.length ? 8 + icone.length * 16 : 6, position: 'relative' }}>
+                    {icone.length > 0 && <span className="agenda-icone">{icone}</span>}
                     <div className="fc-event-time tabular" style={{ fontSize: 12, fontWeight: 500, opacity: 0.85 }}>
                       {arg.timeText}
                       {isOmaggio && <span style={{ marginLeft: 6, fontWeight: 600 }}>· Omaggio</span>}
@@ -997,6 +1060,8 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
               </div>
             </div>
           )}
+        </div>
+        <AppuntamentoModal />
         </div>
       </div>
     </>

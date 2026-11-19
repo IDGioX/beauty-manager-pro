@@ -88,6 +88,13 @@ pub struct AppuntamentoWithDetails {
     // Letto solo dalle query dell'agenda; le altre lasciano il valore predefinito
     #[sqlx(default)]
     pub reminder_inviato: bool,
+    // Per l'aspetto dell'agenda: colore della categoria, allergie in evidenza, seduta di un pacchetto
+    #[sqlx(default)]
+    pub categoria_colore: Option<String>,
+    #[sqlx(default)]
+    pub cliente_allergie: Option<String>,
+    #[sqlx(default)]
+    pub in_pacchetto: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }

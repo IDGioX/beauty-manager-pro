@@ -49,6 +49,9 @@ pub async fn get_appuntamenti_by_date_range(
             a.prezzo_applicato,
             COALESCE(a.omaggio, 0) as omaggio,
             COALESCE(a.reminder_inviato, 0) as reminder_inviato,
+            (SELECT ct.colore FROM categorie_trattamenti ct WHERE ct.id = t.categoria_id) as categoria_colore,
+            NULLIF(TRIM(c.allergie), '') as cliente_allergie,
+            EXISTS(SELECT 1 FROM pacchetto_sedute ps WHERE ps.appuntamento_id = a.id) as in_pacchetto,
             a.created_at,
             a.updated_at
         FROM appuntamenti a
@@ -104,6 +107,9 @@ pub async fn get_appuntamento_by_id(
             a.prezzo_applicato,
             COALESCE(a.omaggio, 0) as omaggio,
             COALESCE(a.reminder_inviato, 0) as reminder_inviato,
+            (SELECT ct.colore FROM categorie_trattamenti ct WHERE ct.id = t.categoria_id) as categoria_colore,
+            NULLIF(TRIM(c.allergie), '') as cliente_allergie,
+            EXISTS(SELECT 1 FROM pacchetto_sedute ps WHERE ps.appuntamento_id = a.id) as in_pacchetto,
             a.created_at,
             a.updated_at
         FROM appuntamenti a
@@ -477,6 +483,9 @@ pub async fn get_appuntamenti_giorno(
             a.prezzo_applicato,
             COALESCE(a.omaggio, 0) as omaggio,
             COALESCE(a.reminder_inviato, 0) as reminder_inviato,
+            (SELECT ct.colore FROM categorie_trattamenti ct WHERE ct.id = t.categoria_id) as categoria_colore,
+            NULLIF(TRIM(c.allergie), '') as cliente_allergie,
+            EXISTS(SELECT 1 FROM pacchetto_sedute ps WHERE ps.appuntamento_id = a.id) as in_pacchetto,
             a.created_at,
             a.updated_at
         FROM appuntamenti a
