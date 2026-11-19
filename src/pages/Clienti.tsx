@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Plus, Search, Edit2, Trash2, Phone, UserX, UserCheck, MessageCircle, Users, Mail, Shield, ArrowLeft, X, Scissors, Cake, Star, AlertTriangle, Sparkles, Heart, MoreHorizontal, Loader2, Package } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Modal } from '../components/ui/Modal';
 import { Textarea } from '../components/ui/Textarea';
 import { Toast } from '../components/ui/Toast';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -15,7 +14,8 @@ import type { MovimentoMagazzino } from '../types/magazzino';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { BarChart, Bar, XAxis, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
-import { usePageAction } from '../utils/pageAction';
+import { usePageAction, sendToPage } from '../utils/pageAction';
+import { NuovaCliente } from '../components/clienti/NuovaCliente';
 import { EmptyDetail } from '../components/ui/EmptyDetail';
 import { Segmented } from '../components/ui/Segmented';
 
@@ -75,7 +75,7 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(false);
   const [segment, setSegment] = useState<Segment>('tutti');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [creando, setCreando] = useState(false); // pagina "Nuova cliente"
   const [editingCliente, setEditingCliente] = useState<Cliente | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [formData, setFormData] = useState<CreateClienteInput>({
@@ -206,10 +206,6 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
         showToast('Cliente modificato con successo!', 'success');
         setSelectedCliente(updated);
         setIsEditing(false);
-      } else {
-        await clientiService.createCliente({ ...formData, consenso_sms: false });
-        showToast('Cliente creato con successo!', 'success');
-        setIsModalOpen(false);
       }
       setEditingCliente(null); resetForm(); loadClienti();
     } catch { showToast('Errore durante il salvataggio del cliente', 'error'); }
@@ -251,13 +247,23 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
     setDetailTab('anagrafica');
   };
 
-  const openCreateModal = () => {
-    setEditingCliente(null);
-    resetForm();
-    setIsModalOpen(true);
-  };
+  const openCreateModal = () => setCreando(true);
 
   const resetForm = () => setFormData({ nome: '', cognome: '', data_nascita: '', cellulare: '', email: '', indirizzo: '', note: '', consenso_marketing: false, consenso_sms: false, consenso_whatsapp: false, consenso_email: false });
+
+  if (creando) {
+    return (
+      <NuovaCliente
+        onAnnulla={() => setCreando(false)}
+        onApri={(c) => { setCreando(false); loadClienti(); setSelectedCliente(c); setDetailTab('panoramica'); }}
+        onPrenota={(c) => {
+          setCreando(false);
+          sendToPage('agendaNuovoPerCliente', c.id);
+          window.dispatchEvent(new CustomEvent('navigateToPage', { detail: { page: 'agenda' } }));
+        }}
+      />
+    );
+  }
 
   // Segment definitions
   const segments: { key: Segment; label: string; count: number; icon?: React.ReactNode }[] = [
@@ -442,49 +448,6 @@ export const Clienti: React.FC<ClientiProps> = ({ openClienteId, onClienteOpened
         )}
 
       </div>
-
-      {/* CREATE MODAL (only for new clients) */}
-      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); resetForm(); }} title="Nuovo Cliente" size="lg">
-        <form onSubmit={handleCreateOrUpdate} className="space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2"><Users size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Anagrafica</span></div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <Input label="Nome *" value={formData.nome} onChange={e => setFormData({ ...formData, nome: e.target.value })} required />
-              <Input label="Cognome *" value={formData.cognome} onChange={e => setFormData({ ...formData, cognome: e.target.value })} required />
-              <Input label="Data di Nascita" type="date" value={formData.data_nascita || ''} onChange={e => setFormData({ ...formData, data_nascita: e.target.value })} />
-            </div>
-          </div>
-          <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <div className="flex items-center gap-2"><Phone size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Contatti</span></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Input label="Cellulare" type="tel" value={formData.cellulare} onChange={e => setFormData({ ...formData, cellulare: e.target.value })} />
-              <Input label="Email" type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
-            </div>
-            <Input label="Indirizzo" value={formData.indirizzo || ''} onChange={e => setFormData({ ...formData, indirizzo: e.target.value })} placeholder="Via, numero civico, citta'..." />
-          </div>
-          <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <Textarea label="Note" value={formData.note || ''} onChange={e => setFormData({ ...formData, note: e.target.value })} rows={2} placeholder="Note aggiuntive..." />
-          </div>
-          <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <div className="flex items-center gap-2"><Shield size={14} style={{ color: 'var(--color-text-muted)' }} /><span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Consensi</span></div>
-            <div className="grid grid-cols-2 gap-2">
-              {([
-                { key: 'consenso_whatsapp' as const, label: 'WhatsApp' },
-                { key: 'consenso_email' as const, label: 'Email' },
-              ]).map(c => (
-                <label key={c.key} className="flex items-center gap-2 p-2.5 rounded-lg cursor-pointer transition-colors" style={{ background: formData[c.key] ? 'color-mix(in srgb, var(--color-primary) 8%, transparent)' : 'transparent', border: '1px solid var(--glass-border)' }}>
-                  <input type="checkbox" checked={formData[c.key]} onChange={e => setFormData({ ...formData, [c.key]: e.target.checked })} className="rounded" />
-                  <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{c.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="flex gap-3 justify-end pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <Button type="button" variant="secondary" onClick={() => { setIsModalOpen(false); resetForm(); }}>Annulla</Button>
-            <Button type="submit" variant="primary" loading={loading}>Crea Cliente</Button>
-          </div>
-        </form>
-      </Modal>
 
       <ConfirmDialog isOpen={confirmState.isOpen} title={confirmState.title} message={confirmState.message} confirmText={confirmState.confirmText} cancelText={confirmState.cancelText} variant={confirmState.variant} onConfirm={confirmState.onConfirm} onCancel={handleCancel} />
     </>

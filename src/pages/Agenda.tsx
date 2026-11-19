@@ -155,6 +155,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
   }, [openAppuntamentoId, openEditModalById, onAppuntamentoOpened]);
 
   usePageAction<string>('agendaAction', (action) => action === 'nuovo' && openNuovo());
+  usePageAction<string>('agendaNuovoPerCliente', (clienteId) => openNuovo(clienteId));
 
   // Carica appuntamenti quando cambia la data o la vista
   useEffect(() => {
@@ -438,7 +439,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
     }
   };
 
-  const openNuovo = () => {
+  const openNuovo = (clienteId?: string) => {
     const start = new Date(selectedDate);
     const now = new Date();
     if (start.toDateString() === now.toDateString()) {
@@ -446,7 +447,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
     } else {
       start.setHours(9, 0, 0, 0);
     }
-    openCreateModal(start, resources[0]?.id ?? '');
+    openCreateModal(start, resources[0]?.id ?? '', clienteId);
   };
 
   const goToPrevDay = () => {
@@ -856,7 +857,7 @@ export const Agenda: React.FC<AgendaProps> = ({ openAppuntamentoId, onAppuntamen
               <FileDown size={17} />
             </button>
 
-            <button onClick={openNuovo} className="btn btn-primary btn-sm">
+            <button onClick={() => openNuovo()} className="btn btn-primary btn-sm">
               <Plus size={15} aria-hidden />
               Nuovo appuntamento
             </button>

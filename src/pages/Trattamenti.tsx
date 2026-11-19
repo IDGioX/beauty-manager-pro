@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, X, ChevronRight, MoreHorizontal, Plus, Search, Edit2, Trash2, Clock, Euro, Sparkles, FolderOpen, EyeOff, Eye, Scissors } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Modal } from '../components/ui/Modal';
+import { PaginaModulo, SezioneModulo, RigaRiepilogo } from '../components/ui/PaginaModulo';
 import { Textarea } from '../components/ui/Textarea';
 import { Select } from '../components/ui/Select';
 import { Toast } from '../components/ui/Toast';
@@ -201,6 +201,68 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
     return groups;
   }, [filtered, categorie]);
 
+  // Nuovo trattamento: pagina intera con il riepilogo dal vivo (dal mockup)
+  if (isModalOpen) {
+    const f = createFormData;
+    const set = (patch: Partial<CreateTrattamentoInput>) => setCreateFormData({ ...f, ...patch });
+    const categoria = categorie.find((c) => c.id === f.categoria_id)?.nome;
+    const allOra = f.durata_minuti > 0 && (f.prezzo_listino || 0) > 0 ? ((f.prezzo_listino || 0) / f.durata_minuti) * 60 : 0;
+    return (
+      <PaginaModulo
+        indietro={{ testo: 'Trattamenti', onClick: () => setIsModalOpen(false) }}
+        titolo="Nuovo trattamento"
+        sotto="Entra nel listino e si può prenotare subito."
+        onSubmit={handleCreate}
+        riepilogo={
+          <>
+            <p className="text-[17px] font-semibold truncate">{f.nome.trim() || 'Nome del trattamento'}</p>
+            <p className="text-sm -mt-2" style={{ color: 'var(--color-text-muted)' }}>{categoria || 'Senza categoria'}</p>
+            <div className="flex flex-col gap-2 pt-1">
+              <RigaRiepilogo label="Durata">{f.durata_minuti || 0} min</RigaRiepilogo>
+              <RigaRiepilogo label="Prezzo" forte>{(f.prezzo_listino || 0).toFixed(2)} €</RigaRiepilogo>
+              {allOra > 0 && <RigaRiepilogo label="Rende all'ora">{allOra.toFixed(0)} €</RigaRiepilogo>}
+            </div>
+            {f.controindicazioni?.trim() && (
+              <p className="text-[13px]" style={{ color: 'var(--color-text-secondary)' }}>Le controindicazioni compaiono quando lo prenoti.</p>
+            )}
+          </>
+        }
+        azioni={
+          <>
+            <Button type="submit" size="lg" className="w-full">Aggiungi al listino</Button>
+            <Button type="button" variant="ghost" className="w-full" onClick={() => setIsModalOpen(false)}>Annulla</Button>
+          </>
+        }
+      >
+        <SezioneModulo titolo="Il trattamento">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <Input label="Nome" value={f.nome} onChange={(e) => set({ nome: e.target.value })} placeholder="Pulizia viso profonda" autoFocus required />
+            <Select label="Categoria" value={f.categoria_id} onChange={(e) => set({ categoria_id: e.target.value })} required>
+              <option value="">Scegli…</option>
+              {categorie.map((cat) => <option key={cat.id} value={cat.id}>{cat.nome}</option>)}
+            </Select>
+          </div>
+          <Textarea label="Descrizione" rows={2} value={f.descrizione || ''} onChange={(e) => set({ descrizione: e.target.value })} />
+        </SezioneModulo>
+        <SezioneModulo titolo="Durata e prezzo">
+          <div className="grid grid-cols-2 gap-3">
+            <Input type="number" label="Durata in minuti" min="1" value={f.durata_minuti} onChange={(e) => set({ durata_minuti: parseInt(e.target.value) || 0 })} required />
+            <Input type="number" label="Prezzo in euro" min="0" step="0.01" value={f.prezzo_listino || 0} onChange={(e) => set({ prezzo_listino: parseFloat(e.target.value) || 0 })} />
+          </div>
+        </SezioneModulo>
+        <SezioneModulo titolo="Per chi lo esegue" aiuto="Facoltativo: note, controindicazioni e attrezzature.">
+          <Textarea label="Note operative" rows={2} value={f.note_operative || ''} onChange={(e) => set({ note_operative: e.target.value })} />
+          <Textarea label="Controindicazioni" rows={2} value={f.controindicazioni || ''} onChange={(e) => set({ controindicazioni: e.target.value })} />
+          <Textarea label="Attrezzature" rows={2} value={f.attrezzature_richieste || ''} onChange={(e) => set({ attrezzature_richieste: e.target.value })} />
+          <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+            <input type="checkbox" className="w-4 h-4" checked={f.attivo ?? true} onChange={(e) => set({ attivo: e.target.checked })} />
+            Prenotabile da subito
+          </label>
+        </SezioneModulo>
+      </PaginaModulo>
+    );
+  }
+
   return (
     <>
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
@@ -349,32 +411,6 @@ export const Trattamenti: React.FC<TrattamentiProps> = ({ onGoBack }) => {
 
       </div>
 
-      {/* CREATE MODAL (only for new treatments) */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Nuovo Trattamento">
-        <form onSubmit={handleCreate} className="space-y-4">
-          <Select label="Categoria *" value={createFormData.categoria_id} onChange={e => setCreateFormData({ ...createFormData, categoria_id: e.target.value })} required>
-            <option value="">Seleziona categoria</option>
-            {categorie.map(cat => <option key={cat.id} value={cat.id}>{cat.nome}</option>)}
-          </Select>
-          <Input label="Nome Trattamento *" value={createFormData.nome} onChange={e => setCreateFormData({ ...createFormData, nome: e.target.value })} placeholder="es. Pulizia viso profonda" required />
-          <Textarea label="Descrizione" value={createFormData.descrizione || ''} onChange={e => setCreateFormData({ ...createFormData, descrizione: e.target.value })} rows={3} placeholder="Descrizione del trattamento..." />
-          <div className="grid grid-cols-2 gap-4">
-            <Input type="number" label="Durata (minuti) *" value={createFormData.durata_minuti} onChange={e => setCreateFormData({ ...createFormData, durata_minuti: parseInt(e.target.value) || 0 })} min="1" required />
-            <Input type="number" label={`Prezzo (\u20AC)`} value={createFormData.prezzo_listino || 0} onChange={e => setCreateFormData({ ...createFormData, prezzo_listino: parseFloat(e.target.value) || 0 })} step="0.01" min="0" />
-          </div>
-          <Textarea label="Note Operative" value={createFormData.note_operative || ''} onChange={e => setCreateFormData({ ...createFormData, note_operative: e.target.value })} rows={2} placeholder="Note per gli operatori..." />
-          <Textarea label="Controindicazioni" value={createFormData.controindicazioni || ''} onChange={e => setCreateFormData({ ...createFormData, controindicazioni: e.target.value })} rows={2} placeholder="Eventuali controindicazioni..." />
-          <Textarea label="Attrezzature Richieste" value={createFormData.attrezzature_richieste || ''} onChange={e => setCreateFormData({ ...createFormData, attrezzature_richieste: e.target.value })} rows={2} placeholder="Attrezzature necessarie..." />
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={createFormData.attivo} onChange={e => setCreateFormData({ ...createFormData, attivo: e.target.checked })} className="rounded" />
-            <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Trattamento attivo</span>
-          </label>
-          <div className="flex gap-3 justify-end pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <Button type="button" variant="secondary" onClick={() => setIsModalOpen(false)}>Annulla</Button>
-            <Button type="submit" variant="primary">Crea</Button>
-          </div>
-        </form>
-      </Modal>
 
       <CategorieTrattamentiModal isOpen={isCategorieModalOpen} onClose={() => setIsCategorieModalOpen(false)} onSave={loadData} />
       <ConfirmDialog isOpen={confirmState.isOpen} title={confirmState.title} message={confirmState.message} confirmText={confirmState.confirmText} cancelText={confirmState.cancelText} variant={confirmState.variant} onConfirm={confirmState.onConfirm} onCancel={handleCancel} />

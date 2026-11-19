@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { ArrowLeft, X, ChevronRight, MoreHorizontal, Phone, Mail, Edit2, Trash2, UserX, UserCheck, Plus, Search, Users } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Modal } from '../components/ui/Modal';
+import { PaginaModulo, SezioneModulo } from '../components/ui/PaginaModulo';
 import { Textarea } from '../components/ui/Textarea';
 import { Toast } from '../components/ui/Toast';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -271,6 +271,78 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
     { key: 'inattivi', label: 'Inattivi', count: stats.inattivi },
   ];
 
+  // Nuovo operatore: pagina intera con l'anteprima in agenda (dal mockup)
+  if (isModalOpen) {
+    const f = formData;
+    const set = (patch: Partial<typeof formData>) => setFormData({ ...f, ...patch });
+    const chiudi = () => { setIsModalOpen(false); resetForm(); };
+    const nome = `${f.nome.trim()} ${f.cognome.trim()}`.trim();
+    return (
+      <PaginaModulo
+        indietro={{ testo: 'Operatori', onClick: chiudi }}
+        titolo="Nuovo operatore"
+        sotto="Compare subito come colonna in agenda."
+        onSubmit={handleCreate}
+        riepilogo={
+          <>
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-full grid place-items-center text-white text-sm font-semibold shrink-0" style={{ background: f.colore_agenda }}>
+                {(f.nome.charAt(0) + f.cognome.charAt(0)).toUpperCase() || '?'}
+              </span>
+              <p className="text-[17px] font-semibold truncate">{nome || 'Nome e cognome'}</p>
+            </div>
+            <p className="text-[13px] pt-1" style={{ color: 'var(--color-text-muted)' }}>Così appare un suo appuntamento in agenda</p>
+            <div
+              className="rounded-md px-2.5 py-1.5"
+              style={{ background: `color-mix(in srgb, ${f.colore_agenda} 20%, var(--card-bg))`, boxShadow: `inset 3px 0 0 ${f.colore_agenda}`, color: `color-mix(in srgb, ${f.colore_agenda} 50%, var(--color-text-primary))` }}
+            >
+              <p className="text-xs tabular opacity-85">10:00 - 11:00</p>
+              <p className="text-[13px] font-semibold">Anna Rossi</p>
+              <p className="text-xs opacity-85">{f.specializzazioni?.split(',')[0]?.trim() || 'Pulizia viso'}</p>
+            </div>
+          </>
+        }
+        azioni={
+          <>
+            <Button type="submit" size="lg" loading={loading} className="w-full">Aggiungi l'operatore</Button>
+            <Button type="button" variant="ghost" className="w-full" onClick={chiudi}>Annulla</Button>
+          </>
+        }
+      >
+        <SezioneModulo titolo="Chi è">
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Nome" value={f.nome} onChange={(e) => set({ nome: e.target.value })} autoFocus required />
+            <Input label="Cognome" value={f.cognome} onChange={(e) => set({ cognome: e.target.value })} required />
+          </div>
+        </SezioneModulo>
+        <SezioneModulo titolo="Colore in agenda" aiuto="Distingue i suoi appuntamenti a colpo d'occhio.">
+          <div role="radiogroup" aria-label="Colore in agenda" className="flex gap-2.5 flex-wrap">
+            {defaultColors.map((color) => (
+              <button
+                key={color}
+                type="button"
+                role="radio"
+                aria-checked={f.colore_agenda === color}
+                aria-label={color}
+                onClick={() => set({ colore_agenda: color })}
+                className="w-9 h-9 rounded-full"
+                style={{ background: color, boxShadow: f.colore_agenda === color ? `0 0 0 2px var(--card-bg), 0 0 0 4px ${color}` : 'none' }}
+              />
+            ))}
+          </div>
+        </SezioneModulo>
+        <SezioneModulo titolo="Contatti e specializzazioni">
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Telefono" type="tel" value={f.telefono ?? ''} onChange={(e) => set({ telefono: e.target.value })} />
+            <Input label="Email" type="email" value={f.email ?? ''} onChange={(e) => set({ email: e.target.value })} />
+          </div>
+          <Input label="Specializzazioni" value={f.specializzazioni ?? ''} onChange={(e) => set({ specializzazioni: e.target.value })} placeholder="Massaggi, viso, epilazione" helperText="Separate da una virgola" />
+          <Textarea label="Note" rows={2} value={f.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
+        </SezioneModulo>
+      </PaginaModulo>
+    );
+  }
+
   return (
     <>
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
@@ -430,42 +502,6 @@ export const Operatrici: React.FC<OperatriciProps> = ({ onGoBack }) => {
 
       </div>
 
-      {/* CREATE MODAL (only for new operators) */}
-      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); resetForm(); }} title="Nuovo Operatore">
-        <form onSubmit={handleCreate} className="space-y-4">
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <Input label="Nome *" value={formData.nome} onChange={e => setFormData({ ...formData, nome: e.target.value })} required disabled={loading} />
-              <Input label="Cognome *" value={formData.cognome} onChange={e => setFormData({ ...formData, cognome: e.target.value })} required disabled={loading} />
-            </div>
-          </div>
-          <div className="space-y-2 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Colore Agenda</span>
-            <div className="flex gap-2 flex-wrap">
-              {defaultColors.map(color => (
-                <button key={color} type="button" onClick={() => setFormData({ ...formData, colore_agenda: color })}
-                  className={`w-8 h-8 rounded-lg border-2 transition-ui ${formData.colore_agenda === color ? 'scale-110 shadow-md' : 'border-transparent'}`}
-                  style={{ backgroundColor: color, borderColor: formData.colore_agenda === color ? 'var(--color-text-primary)' : 'transparent' }} />
-              ))}
-            </div>
-          </div>
-          <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Contatti</span>
-            <div className="grid grid-cols-2 gap-3">
-              <Input label="Telefono" type="tel" value={formData.telefono} onChange={e => setFormData({ ...formData, telefono: e.target.value })} disabled={loading} />
-              <Input label="Email" type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} disabled={loading} />
-            </div>
-          </div>
-          <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <Input label="Specializzazioni" value={formData.specializzazioni} onChange={e => setFormData({ ...formData, specializzazioni: e.target.value })} placeholder="es: Massaggi, Trattamenti viso..." disabled={loading} />
-            <Textarea label="Note" value={formData.note} onChange={e => setFormData({ ...formData, note: e.target.value })} rows={2} disabled={loading} />
-          </div>
-          <div className="flex gap-3 justify-end pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <Button type="button" variant="secondary" onClick={() => { setIsModalOpen(false); resetForm(); }} disabled={loading}>Annulla</Button>
-            <Button type="submit" variant="primary" disabled={loading}>{loading ? 'Salvataggio...' : 'Crea Operatore'}</Button>
-          </div>
-        </form>
-      </Modal>
 
       <ConfirmDialog isOpen={confirmState.isOpen} title={confirmState.title} message={confirmState.message} confirmText={confirmState.confirmText} cancelText={confirmState.cancelText} variant={confirmState.variant} onConfirm={confirmState.onConfirm} onCancel={handleCancel} />
     </>

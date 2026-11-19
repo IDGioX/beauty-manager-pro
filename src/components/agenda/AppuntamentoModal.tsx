@@ -397,6 +397,7 @@ export const AppuntamentoModal: React.FC = () => {
     if (modalMode === 'create' && modalInitialTime) {
       // Modalità creazione: inizializza con l'orario cliccato
       setOperatriceId(modalInitialTime.operatriceId);
+      if (modalInitialTime.clienteId) setClienteId(modalInitialTime.clienteId);
       setDataOraInizio(formatDateTimeForInput(modalInitialTime.start));
       // Fine: 1 ora dopo l'inizio di default
       const endTime = new Date(modalInitialTime.start);
