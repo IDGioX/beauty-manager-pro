@@ -112,13 +112,12 @@ export const ReminderButton: React.FC<ReminderButtonProps> = ({
       <Button
         type="button"
         variant="secondary"
-        size="sm"
         disabled
         title="Nessun canale disponibile (mancano consensi o contatti)"
-        className="gap-1.5 text-gray-400"
+        className="w-full"
       >
-        <Send size={14} />
-        Reminder
+        <Send size={15} aria-hidden />
+        Promemoria
       </Button>
     );
   }
@@ -128,36 +127,33 @@ export const ReminderButton: React.FC<ReminderButtonProps> = ({
       <Button
         type="button"
         variant="secondary"
-        size="sm"
         disabled
-        className="gap-1.5 text-green-600 border-green-300"
+        className="w-full"
       >
-        <Check size={14} />
-        Reminder inviato
+        <Check size={15} aria-hidden style={{ color: 'var(--color-success)' }} />
+        Promemoria inviato
       </Button>
     );
   }
 
   return (
-    <div ref={buttonRef}>
+    <div ref={buttonRef} className="w-full">
       <Button
         type="button"
         variant="secondary"
-        size="sm"
         onClick={() => setIsOpen(!isOpen)}
         disabled={disabled || loading}
-        className="gap-1.5"
+        loading={loading}
+        aria-expanded={isOpen}
+        className="w-full"
       >
         {loading ? (
-          <>
-            <div className="w-3.5 h-3.5 border-2 border-pink-500/30 border-t-pink-500 rounded-full animate-spin" />
-            Invio...
-          </>
+          <>Invio…</>
         ) : (
           <>
-            <Send size={14} />
-            Reminder
-            <ChevronDown size={14} className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+            <Send size={15} aria-hidden />
+            Promemoria
+            <ChevronDown size={14} aria-hidden className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
           </>
         )}
       </Button>

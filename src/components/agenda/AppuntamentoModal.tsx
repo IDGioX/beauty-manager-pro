@@ -1594,84 +1594,47 @@ export const AppuntamentoModal: React.FC = () => {
         )}
 
         {/* Buttons */}
-        {/* Azioni sempre a vista in fondo al pannello; vanno a capo se non ci stanno */}
-        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 px-5 pt-4 pb-5 mt-2 flex flex-wrap items-center gap-2" style={{ borderTop: '1px solid var(--glass-border)', background: 'var(--card-bg)' }}>
-          {modalMode === 'edit' && !showDeleteConfirm && (
-            <Button
-              type="button"
-              variant="danger"
-              onClick={() => setShowDeleteConfirm(true)}
-              disabled={isLoading}
-              className="gap-1.5"
-            >
-              <Trash2 size={16} />
-              Elimina
-            </Button>
-          )}
-          {modalMode === 'edit' && showDeleteConfirm && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium" style={{ color: 'var(--color-danger, #ef4444)' }}>Confermi?</span>
-              <Button type="button" variant="danger" onClick={handleDelete} disabled={isLoading} size="sm">Sì, elimina</Button>
-              <Button type="button" variant="ghost" onClick={() => setShowDeleteConfirm(false)} size="sm">No</Button>
+        {/* Azioni sempre a vista in fondo al pannello: Salva a tutta larghezza, sotto le azioni secondarie.
+            Niente "Annulla": il pannello si chiude con la X o con Esc. */}
+        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 px-5 pt-4 pb-5 mt-2 flex flex-col gap-2" style={{ borderTop: '1px solid var(--glass-border)', background: 'var(--card-bg)' }}>
+          <Button type="submit" size="lg" loading={isLoading} className="w-full">
+            {!isLoading && <Save size={16} aria-hidden />}
+            {modalMode === 'create' ? 'Prenota' : 'Salva le modifiche'}
+          </Button>
+
+          {modalMode === 'edit' && (showDeleteConfirm ? (
+            <div role="alert" className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: 'color-mix(in srgb, var(--color-danger) 10%, var(--card-bg))' }}>
+              <span className="flex-1 text-sm font-medium" style={{ color: 'var(--color-danger)' }}>Eliminare l'appuntamento?</span>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setShowDeleteConfirm(false)}>No</Button>
+              <Button type="button" variant="danger" size="sm" onClick={handleDelete} disabled={isLoading}>Sì, elimina</Button>
             </div>
-          )}
-
-          {/* Reminder Button - solo in edit e con stato prenotato/confermato/in_corso */}
-          {modalMode === 'edit' && selectedAppuntamento && ['prenotato', 'confermato', 'in_corso'].includes(stato) && (() => {
-            const cliente = clienti.find(c => c.id === clienteId);
-            if (!cliente) {
-              if (clienti.length === 0) {
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              {/* Promemoria solo per gli appuntamenti ancora da fare */}
+              {selectedAppuntamento && ['prenotato', 'confermato', 'in_corso'].includes(stato) && (() => {
+                const cliente = clienti.find(c => c.id === clienteId);
+                if (!cliente) return <Button type="button" variant="secondary" disabled className="w-full">Promemoria</Button>;
                 return (
-                  <Button type="button" variant="secondary" size="sm" disabled className="gap-1.5" style={{ color: 'var(--color-text-muted)' }}>
-                    Caricamento...
-                  </Button>
+                  <ReminderButton
+                    appuntamentoId={selectedAppuntamento.id}
+                    clienteTelefono={cliente.cellulare || cliente.telefono}
+                    clienteEmail={cliente.email}
+                    clienteConsensoWhatsapp={cliente.consenso_whatsapp}
+                    clienteConsensoEmail={cliente.consenso_email}
+                    reminderInviato={selectedAppuntamento.reminder_inviato}
+                    disabled={isLoading}
+                    onSuccess={() => {}}
+                    onError={(err) => setError(err)}
+                  />
                 );
-              }
-              return null;
-            }
-            return (
-              <ReminderButton
-                appuntamentoId={selectedAppuntamento.id}
-                clienteTelefono={cliente.cellulare || cliente.telefono}
-                clienteEmail={cliente.email}
-                clienteConsensoWhatsapp={cliente.consenso_whatsapp}
-                clienteConsensoEmail={cliente.consenso_email}
-                reminderInviato={selectedAppuntamento.reminder_inviato}
-                disabled={isLoading}
-                onSuccess={() => {}}
-                onError={(err) => setError(err)}
-              />
-            );
-          })()}
-
-          <div className="ml-auto flex gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={closeModal}
-            disabled={isLoading}
-          >
-            Annulla
-          </Button>
-
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={isLoading}
-            className="gap-1.5"
-          >
-            {isLoading ? (
-              <>
-                Salvataggio…
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                {modalMode === 'create' ? 'Prenota' : 'Salva'}
-              </>
-            )}
-          </Button>
-          </div>
+              })()}
+              <Button type="button" variant="secondary" onClick={() => setShowDeleteConfirm(true)} disabled={isLoading}
+                className="w-full col-start-2" style={{ color: 'var(--color-danger)' }}>
+                <Trash2 size={15} aria-hidden />
+                Elimina
+              </Button>
+            </div>
+          ))}
         </div>
       </form>
     </PannelloLaterale>
