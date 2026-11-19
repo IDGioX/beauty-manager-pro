@@ -459,7 +459,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       {/* ═══════════════ HEADER ═══════════════ */}
-      <div className="px-5 pt-3 pb-0 space-y-2 shrink-0">
+      <div className="pb-6 shrink-0">
 
         {/* Tab bar */}
         <div role="radiogroup" className="segmented self-start">
