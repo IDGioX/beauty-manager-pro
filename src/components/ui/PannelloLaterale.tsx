@@ -33,14 +33,15 @@ export function PannelloLaterale({ aperto, onClose, titolo, children }: {
   if (!aperto) return null;
 
   return (
-    <aside ref={ref} role="dialog" aria-labelledby={titleId} tabIndex={-1} className="surface animate-in w-[440px] shrink-0 flex flex-col min-h-0 outline-none">
+    <aside ref={ref} role="dialog" aria-labelledby={titleId} tabIndex={-1} className="surface animate-in w-[440px] shrink-0 flex flex-col min-h-0 overflow-hidden outline-none">
       <div className="flex items-center justify-between gap-4 pl-5 pr-3 pt-4 pb-1 shrink-0">
         <h2 id={titleId} className="text-[17px] font-semibold truncate">{titolo}</h2>
         <button type="button" onClick={onClose} className="close-button" aria-label="Chiudi">
           <X size={15} strokeWidth={2.5} />
         </button>
       </div>
-      <div className="px-5 pt-2 pb-5 flex-1 min-h-0 overflow-y-auto">{children}</div>
+      {/* Mai scorrimento orizzontale: il pannello resta ancorato anche quando un campo prende il fuoco */}
+      <div className="px-5 pt-2 pb-5 flex-1 min-h-0 overflow-y-auto overflow-x-hidden" onScroll={(e) => { if (e.currentTarget.scrollLeft) e.currentTarget.scrollLeft = 0; }}>{children}</div>
     </aside>
   );
 }

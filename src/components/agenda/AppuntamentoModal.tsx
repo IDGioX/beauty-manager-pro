@@ -1594,7 +1594,8 @@ export const AppuntamentoModal: React.FC = () => {
         )}
 
         {/* Buttons */}
-        <div className="flex gap-3 pt-5 mt-2" style={{ borderTop: '1px solid var(--glass-border)' }}>
+        {/* Azioni sempre a vista in fondo al pannello; vanno a capo se non ci stanno */}
+        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 px-5 pt-4 pb-5 mt-2 flex flex-wrap items-center gap-2" style={{ borderTop: '1px solid var(--glass-border)', background: 'var(--card-bg)' }}>
           {modalMode === 'edit' && !showDeleteConfirm && (
             <Button
               type="button"
@@ -1643,8 +1644,7 @@ export const AppuntamentoModal: React.FC = () => {
             );
           })()}
 
-          <div className="flex-1" />
-
+          <div className="ml-auto flex gap-2">
           <Button
             type="button"
             variant="secondary"
@@ -1671,6 +1671,7 @@ export const AppuntamentoModal: React.FC = () => {
               </>
             )}
           </Button>
+          </div>
         </div>
       </form>
     </PannelloLaterale>
