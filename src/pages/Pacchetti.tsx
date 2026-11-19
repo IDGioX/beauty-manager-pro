@@ -7,7 +7,8 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
-import { Modal } from '../components/ui/Modal';
+import { Segmented } from '../components/ui/Segmented';
+import { PaginaModulo, SezioneModulo, RigaRiepilogo } from '../components/ui/PaginaModulo';
 import { Textarea } from '../components/ui/Textarea';
 import { Select } from '../components/ui/Select';
 import { Toast } from '../components/ui/Toast';
@@ -432,6 +433,165 @@ export const Pacchetti: React.FC<{
   const hasDetailOpen = (viewMode === 'catalogo' && selectedPacchetto !== null) || (viewMode === 'per_cliente' && selectedCliente !== null);
 
   // ============================================
+  // PAGINE DI INSERIMENTO (dal mockup): nuovo pacchetto, assegnazione
+  // ============================================
+
+  const scegliPagamento = (value: string, onChange: (v: string) => void) => (
+    <div>
+      <p className="field-label">Come si paga</p>
+      <Segmented label="Come si paga" value={value} onChange={onChange}
+        options={Object.entries(TIPO_LABELS).map(([v, l]) => ({ value: v, label: l }))} />
+    </div>
+  );
+
+  if (isCreateOpen) {
+    const chiudi = () => setIsCreateOpen(false);
+    const inclusi = createForm.trattamentiIds.map(id => trattamenti.find(t => t.id === id)).filter(Boolean) as Trattamento[];
+    const prezzi = inclusi.map(t => t.prezzo_listino ?? 0);
+    // Un trattamento per seduta = percorso (somma); altrimenti abbonamento: sedute × il più economico
+    const listino = !prezzi.length ? 0
+      : prezzi.length === createForm.num_sedute ? prezzi.reduce((s, p) => s + p, 0)
+      : createForm.num_sedute * Math.min(...prezzi);
+    const prezzo = createForm.prezzo_totale;
+    const risparmio = listino - prezzo;
+    return (
+      <>
+        {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+        <PaginaModulo
+          indietro={{ testo: 'Pacchetti', onClick: chiudi }}
+          titolo="Nuovo pacchetto"
+          sotto="Scegli trattamenti, sedute e prezzo: valore a listino e risparmio si calcolano qui accanto."
+          onSubmit={handleCreate}
+          riepilogo={
+            <>
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="text-[17px] font-semibold min-w-0 truncate">{createForm.nome.trim() || 'Nome del pacchetto'}</p>
+                {prezzo > 0 && <p className="text-[17px] font-semibold tabular shrink-0">{formatPrice(prezzo)}</p>}
+              </div>
+              <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+                {inclusi.length ? inclusi.map(t => t.nome).join(', ') : 'Nessun trattamento scelto'}
+              </p>
+              <div className="flex flex-col gap-2 pt-3" style={{ borderTop: '1px solid var(--glass-border)' }}>
+                <RigaRiepilogo label="Sedute">{createForm.num_sedute}</RigaRiepilogo>
+                <RigaRiepilogo label="Pagamento">{TIPO_LABELS[createForm.tipo_pagamento]}</RigaRiepilogo>
+                {listino > 0 && <RigaRiepilogo label="A listino">{formatPrice(listino)}</RigaRiepilogo>}
+                {prezzo > 0 && <RigaRiepilogo label="A seduta">{formatPrice(prezzo / Math.max(1, createForm.num_sedute))}</RigaRiepilogo>}
+              </div>
+              {listino > 0 && prezzo > 0 && (
+                <p className="text-sm font-semibold" style={{ color: risparmio > 0 ? 'var(--color-success)' : risparmio < 0 ? 'var(--color-warning)' : 'var(--color-text-secondary)' }}>
+                  {risparmio > 0 ? `La cliente risparmia ${formatPrice(risparmio)} (${Math.round((risparmio / listino) * 100)}%).`
+                    : risparmio === 0 ? 'Nessun risparmio rispetto al listino.'
+                    : `Costa ${formatPrice(-risparmio)} più che a listino.`}
+                </p>
+              )}
+            </>
+          }
+          azioni={
+            <>
+              <Button type="submit" size="lg" className="w-full">Aggiungi al catalogo</Button>
+              <Button type="button" variant="ghost" className="w-full" onClick={chiudi}>Annulla</Button>
+            </>
+          }
+        >
+          <SezioneModulo titolo="Il pacchetto">
+            <Input label="Nome" value={createForm.nome} onChange={e => setCreateForm({ ...createForm, nome: e.target.value })} placeholder="Es. Percorso laser 10 sedute" autoFocus required />
+            <Textarea label="Descrizione" value={createForm.descrizione} onChange={e => setCreateForm({ ...createForm, descrizione: e.target.value })} rows={2} />
+          </SezioneModulo>
+          <SezioneModulo titolo="Cosa comprende" aiuto="Un solo trattamento per un abbonamento (10 epilazioni), uno per seduta per un percorso.">
+            <TrattamentiCheckList trattamenti={trattamenti} selectedIds={createForm.trattamentiIds} onToggle={(id) => setCreateForm(f => ({ ...f, trattamentiIds: toggleTrattamento(f.trattamentiIds, id) }))} />
+          </SezioneModulo>
+          <SezioneModulo titolo="Sedute e prezzo">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <Input label="Sedute" type="number" min={1} value={createForm.num_sedute} onChange={e => setCreateForm({ ...createForm, num_sedute: parseInt(e.target.value) || 1 })} required />
+              <Input label="Prezzo del pacchetto (€)" type="number" min={0} step={0.01} value={createForm.prezzo_totale || ''} onChange={e => setCreateForm({ ...createForm, prezzo_totale: parseFloat(e.target.value) || 0 })} required />
+            </div>
+            {scegliPagamento(createForm.tipo_pagamento, v => setCreateForm(f => ({ ...f, tipo_pagamento: v })))}
+          </SezioneModulo>
+        </PaginaModulo>
+      </>
+    );
+  }
+
+  if (isAssegnaOpen) {
+    const chiudi = () => setIsAssegnaOpen(false);
+    const p = assegnaPreview;
+    const importo = assegnaForm.importo_personalizzato ? assegnaForm.importo_totale : (p?.prezzo_totale ?? 0);
+    return (
+      <>
+        {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+        <PaginaModulo
+          indietro={{ testo: 'Pacchetti', onClick: chiudi }}
+          titolo="Assegna un pacchetto"
+          sotto="Scegli la cliente, il pacchetto e come lo paga. Le sedute si collegano agli appuntamenti quando li prenoti."
+          onSubmit={handleAssegna}
+          riepilogo={p ? (
+            <>
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="text-[17px] font-semibold min-w-0 truncate">{p.nome}</p>
+                <p className="text-[17px] font-semibold tabular shrink-0">{formatPrice(importo)}</p>
+              </div>
+              {p.trattamenti_inclusi.length > 0 && (
+                <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{p.trattamenti_inclusi.map(t => t.trattamento_nome).join(', ')}</p>
+              )}
+              <div className="flex flex-col gap-2 pt-3" style={{ borderTop: '1px solid var(--glass-border)' }}>
+                <RigaRiepilogo label="Sedute">{p.num_sedute}</RigaRiepilogo>
+                <RigaRiepilogo label="Pagamento">{TIPO_LABELS[assegnaForm.tipo_pagamento]}</RigaRiepilogo>
+                {assegnaForm.tipo_pagamento === 'per_seduta' && <RigaRiepilogo label="A seduta">{formatPrice(importo / Math.max(1, p.num_sedute))}</RigaRiepilogo>}
+                {assegnaForm.data_inizio && <RigaRiepilogo label="Dal">{new Date(assegnaForm.data_inizio).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</RigaRiepilogo>}
+                {importo !== p.prezzo_totale && (
+                  <RigaRiepilogo label="A catalogo"><span className="line-through" style={{ color: 'var(--color-text-muted)' }}>{formatPrice(p.prezzo_totale)}</span></RigaRiepilogo>
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Scegli un pacchetto: prezzo, sedute e pagamento compaiono qui.</p>
+          )}
+          azioni={
+            <>
+              {assegnaDuplicateWarning && (
+                <p role="alert" className="flex items-start gap-2 text-sm" style={{ color: 'var(--color-warning)' }}>
+                  <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden />
+                  Ha già questo pacchetto attivo: confermando ne apri un secondo.
+                </p>
+              )}
+              <Button type="submit" size="lg" className="w-full" disabled={!assegnaForm.cliente_id || !assegnaForm.pacchetto_id}>Assegna il pacchetto</Button>
+              <Button type="button" variant="ghost" className="w-full" onClick={chiudi}>Annulla</Button>
+            </>
+          }
+        >
+          <SezioneModulo titolo="Cliente e pacchetto">
+            <ClienteSearchSelect value={assegnaForm.cliente_id} onChange={id => setAssegnaForm(f => ({ ...f, cliente_id: id }))} />
+            <Select label="Pacchetto" value={assegnaForm.pacchetto_id} onChange={e => {
+              const pkg = pacchetti.find(x => x.id === e.target.value);
+              setAssegnaForm(f => ({ ...f, pacchetto_id: e.target.value, importo_totale: pkg?.prezzo_totale || 0, tipo_pagamento: pkg?.tipo_pagamento || f.tipo_pagamento }));
+            }}>
+              <option value="">Scegli il pacchetto</option>
+              {pacchetti.filter(x => x.attivo).map(x => (
+                <option key={x.id} value={x.id}>{x.nome} · {formatPrice(x.prezzo_totale)} · {x.num_sedute} sedute</option>
+              ))}
+            </Select>
+          </SezioneModulo>
+          <SezioneModulo titolo="Prezzo e pagamento">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <Input label="Inizia il" type="date" value={assegnaForm.data_inizio} onChange={e => setAssegnaForm(f => ({ ...f, data_inizio: e.target.value }))} />
+              {assegnaForm.importo_personalizzato && (
+                <Input label="Prezzo concordato (€)" type="number" min={0} step={0.01} value={assegnaForm.importo_totale || ''} onChange={e => setAssegnaForm(f => ({ ...f, importo_totale: parseFloat(e.target.value) || 0 }))} />
+              )}
+            </div>
+            <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+              <input type="checkbox" className="w-4 h-4" checked={assegnaForm.importo_personalizzato}
+                onChange={e => setAssegnaForm(f => ({ ...f, importo_personalizzato: e.target.checked, importo_totale: p?.prezzo_totale ?? f.importo_totale }))} />
+              Prezzo diverso da quello a catalogo
+            </label>
+            {scegliPagamento(assegnaForm.tipo_pagamento, v => setAssegnaForm(f => ({ ...f, tipo_pagamento: v })))}
+            <Textarea label="Note" value={assegnaForm.note} onChange={e => setAssegnaForm(f => ({ ...f, note: e.target.value }))} rows={2} />
+          </SezioneModulo>
+        </PaginaModulo>
+      </>
+    );
+  }
+
+  // ============================================
   // RENDER
   // ============================================
 
@@ -689,117 +849,6 @@ export const Pacchetti: React.FC<{
         )}
       </div>
 
-      {/* ═══════════════ MODALS ═══════════════ */}
-
-      {/* CREATE */}
-      <Modal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} title="Nuovo Pacchetto">
-        <form onSubmit={handleCreate} className="space-y-4">
-          <Input label="Nome *" value={createForm.nome} onChange={e => setCreateForm({ ...createForm, nome: e.target.value })} placeholder="Es. Percorso Laser 10 sedute" required />
-          <Textarea label="Descrizione" value={createForm.descrizione} onChange={e => setCreateForm({ ...createForm, descrizione: e.target.value })} rows={2} />
-          <div className="grid grid-cols-2 gap-3">
-            <Input label="Prezzo *" type="number" min={0} step={0.01} value={createForm.prezzo_totale || ''} onChange={e => setCreateForm({ ...createForm, prezzo_totale: parseFloat(e.target.value) || 0 })} required />
-            <Input label="Sedute *" type="number" min={1} value={createForm.num_sedute} onChange={e => setCreateForm({ ...createForm, num_sedute: parseInt(e.target.value) || 1 })} required />
-          </div>
-          <TrattamentiCheckList trattamenti={trattamenti} selectedIds={createForm.trattamentiIds} onToggle={(id) => setCreateForm(f => ({ ...f, trattamentiIds: toggleTrattamento(f.trattamentiIds, id) }))} />
-          <div className="flex gap-3 justify-end pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <Button type="button" variant="secondary" onClick={() => setIsCreateOpen(false)}>Annulla</Button>
-            <Button type="submit" variant="primary">Crea</Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* ASSEGNA (enhanced) */}
-      <Modal isOpen={isAssegnaOpen} onClose={() => setIsAssegnaOpen(false)} title="Assegna Pacchetto">
-        <form onSubmit={handleAssegna} className="space-y-4">
-          <ClienteSearchSelect value={assegnaForm.cliente_id} onChange={id => setAssegnaForm(f => ({ ...f, cliente_id: id }))} />
-          <Select label="Pacchetto *" value={assegnaForm.pacchetto_id} onChange={e => {
-            const pkgId = e.target.value;
-            const pkg = pacchetti.find(p => p.id === pkgId);
-            setAssegnaForm(f => ({ ...f, pacchetto_id: pkgId, importo_totale: pkg?.prezzo_totale || 0 }));
-          }}>
-            <option value="">Seleziona pacchetto...</option>
-            {pacchetti.filter(p => p.attivo).map(p => (
-              <option key={p.id} value={p.id}>{p.nome} — {formatPrice(p.prezzo_totale)} ({p.num_sedute} sedute)</option>
-            ))}
-          </Select>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>Data inizio</label>
-              <input type="date" value={assegnaForm.data_inizio}
-                onChange={e => setAssegnaForm(f => ({ ...f, data_inizio: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-xl text-sm"
-                style={{ background: 'var(--input-bg, var(--card-bg))', border: '1.5px solid var(--glass-border)', color: 'var(--color-text-primary)', outline: 'none' }} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>
-                Importo
-                <button type="button" onClick={() => setAssegnaForm(f => ({ ...f, importo_personalizzato: !f.importo_personalizzato }))}
-                  className="ml-2 text-xs font-normal px-1.5 py-0.5 rounded"
-                  style={{ color: 'var(--color-primary)', background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' }}>
-                  {assegnaForm.importo_personalizzato ? 'Usa listino' : 'Personalizza'}
-                </button>
-              </label>
-              <input type="number" min={0} step={0.01}
-                value={assegnaForm.importo_personalizzato ? (assegnaForm.importo_totale || '') : (assegnaPreview?.prezzo_totale || '')}
-                onChange={e => setAssegnaForm(f => ({ ...f, importo_totale: parseFloat(e.target.value) || 0 }))}
-                disabled={!assegnaForm.importo_personalizzato}
-                className="w-full px-3.5 py-2.5 rounded-xl text-sm"
-                style={{ background: 'var(--input-bg, var(--card-bg))', border: '1.5px solid var(--glass-border)', color: 'var(--color-text-primary)', outline: 'none', opacity: assegnaForm.importo_personalizzato ? 1 : 0.6 }} />
-            </div>
-          </div>
-
-          <Select label="Modalità pagamento" value={assegnaForm.tipo_pagamento} onChange={e => setAssegnaForm(f => ({ ...f, tipo_pagamento: e.target.value }))}>
-            <option value="anticipo">Anticipo</option>
-            <option value="dilazionato">Dilazionato</option>
-            <option value="per_seduta">Per seduta</option>
-          </Select>
-
-          <Textarea label="Note" value={assegnaForm.note} onChange={e => setAssegnaForm(f => ({ ...f, note: e.target.value }))} rows={2} />
-
-          {/* Preview */}
-          {assegnaPreview && (
-            <div className="rounded-xl p-3 space-y-1.5" style={{ background: 'color-mix(in srgb, var(--color-primary) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--color-primary) 15%, transparent)' }}>
-              <p className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Riepilogo</p>
-              <div className="flex items-center gap-2">
-                <Package size={14} style={{ color: 'var(--color-primary)' }} />
-                <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{assegnaPreview.nome}</span>
-              </div>
-              <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                {assegnaPreview.num_sedute} sedute · {TIPO_LABELS[assegnaForm.tipo_pagamento] || assegnaForm.tipo_pagamento}
-              </p>
-              {assegnaPreview.trattamenti_inclusi.length > 0 && (
-                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                  Trattamenti: {assegnaPreview.trattamenti_inclusi.map(t => t.trattamento_nome).join(', ')}
-                </p>
-              )}
-              <p className="text-sm font-semibold" style={{ color: 'var(--color-primary)' }}>
-                {formatPrice(assegnaForm.importo_personalizzato ? assegnaForm.importo_totale : assegnaPreview.prezzo_totale)}
-                {assegnaForm.importo_personalizzato && assegnaForm.importo_totale !== assegnaPreview.prezzo_totale && (
-                  <span className="text-xs font-normal line-through ml-2" style={{ color: 'var(--color-text-muted)' }}>
-                    {formatPrice(assegnaPreview.prezzo_totale)}
-                  </span>
-                )}
-              </p>
-            </div>
-          )}
-
-          {/* Duplicate warning */}
-          {assegnaDuplicateWarning && (
-            <div className="flex items-start gap-2 rounded-xl p-3" style={{ background: 'color-mix(in srgb, var(--color-warning) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-warning) 25%, transparent)' }}>
-              <AlertTriangle size={15} className="shrink-0 mt-0.5" style={{ color: 'var(--color-warning)' }} />
-              <p className="text-xs" style={{ color: 'var(--color-text-primary)' }}>
-                Questo cliente ha già questo pacchetto attivo. Continuando verrà creata una seconda assegnazione.
-              </p>
-            </div>
-          )}
-
-          <div className="flex gap-3 justify-end pt-4" style={{ borderTop: '1px solid var(--glass-border)' }}>
-            <Button type="button" variant="secondary" onClick={() => setIsAssegnaOpen(false)}>Annulla</Button>
-            <Button type="submit" variant="primary">Conferma Assegna</Button>
-          </div>
-        </form>
-      </Modal>
     </>
   );
 };
@@ -1436,10 +1485,10 @@ const PacchettoDetailPanel: React.FC<{
 function TrattamentiCheckList({ trattamenti, selectedIds, onToggle }: { trattamenti: Trattamento[]; selectedIds: string[]; onToggle: (id: string) => void }) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>
+      <p className="field-label">
         Trattamenti inclusi {selectedIds.length > 0 && <span style={{ color: 'var(--color-primary)' }}>({selectedIds.length})</span>}
-      </label>
-      <div className="rounded-xl p-2 max-h-40 overflow-y-auto space-y-0.5" style={{ background: 'var(--input-bg, var(--card-bg))', border: '1.5px solid var(--glass-border)' }}>
+      </p>
+      <div className="rounded-xl p-2 max-h-72 overflow-y-auto space-y-0.5" style={{ background: 'var(--input-bg)' }}>
         {trattamenti.length === 0 ? (
           <p className="text-xs text-center py-3" style={{ color: 'var(--color-text-muted)' }}>Nessun trattamento</p>
         ) : [...trattamenti].sort((a, b) => {
@@ -1501,24 +1550,21 @@ function ClienteSearchSelect({ value, onChange }: { value: string; onChange: (id
 
   return (
     <div className="relative">
-      <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>Cliente *</label>
+      <label htmlFor="assegna-cliente" className="field-label">Cliente</label>
       {selected ? (
-        <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl" style={{ background: 'var(--input-bg, var(--card-bg))', border: '1.5px solid var(--glass-border)' }}>
-          <span className="text-sm flex-1" style={{ color: 'var(--color-text-primary)' }}>{selected.cognome} {selected.nome}</span>
-          <button type="button" onClick={() => { setSelected(null); onChange(''); }} style={{ color: 'var(--color-text-muted)' }}><X size={14} /></button>
+        <div className="field flex items-center gap-2">
+          <span className="text-sm flex-1">{selected.cognome} {selected.nome}</span>
+          <button type="button" aria-label="Cambia cliente" onClick={() => { setSelected(null); onChange(''); }} style={{ color: 'var(--color-text-muted)' }}><X size={14} /></button>
         </div>
       ) : (
-        <input type="text" placeholder="Cerca" value={search} onChange={e => setSearch(e.target.value)}
-          className="w-full px-3.5 py-2.5 rounded-xl text-sm"
-          style={{ background: 'var(--input-bg, var(--card-bg))', border: '1.5px solid var(--glass-border)', color: 'var(--color-text-primary)', outline: 'none' }}
+        <input id="assegna-cliente" type="text" placeholder="Cerca per nome o cognome" value={search} onChange={e => setSearch(e.target.value)}
+          className="field" autoComplete="off"
           onFocus={() => results.length > 0 && setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 200)} />
       )}
       {open && results.length > 0 && (
         <div className="absolute z-50 left-0 right-0 mt-1 rounded-xl overflow-hidden max-h-48 overflow-y-auto" style={{ background: 'var(--card-bg)', border: '1px solid var(--glass-border)', boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
           {results.map(c => (
-            <button key={c.id} type="button" onMouseDown={() => pick(c)} className="w-full px-3.5 py-2.5 text-left text-sm transition-colors flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}
-              onMouseEnter={e => { e.currentTarget.style.background = 'var(--glass-border)'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
+            <button key={c.id} type="button" onMouseDown={() => pick(c)} className="w-full px-3.5 py-2.5 text-left text-sm transition-colors flex items-center gap-2 hover:bg-[var(--fill-1)]" style={{ color: 'var(--color-text-primary)' }}>
               {c.cognome} {c.nome}
             </button>
           ))}
