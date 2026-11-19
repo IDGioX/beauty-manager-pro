@@ -12,8 +12,8 @@ export function PaginaModulo({
   onSubmit,
   children,
 }: {
-  indietro: { testo: string; onClick: () => void };
-  titolo: string;
+  indietro?: { testo: string; onClick: () => void };
+  titolo?: string; // senza titolo: solo modulo e riepilogo, per usarlo dentro una scheda
   sotto?: React.ReactNode;
   riepilogo?: React.ReactNode;
   azioni: React.ReactNode;
@@ -22,13 +22,17 @@ export function PaginaModulo({
 }) {
   return (
     <form onSubmit={onSubmit} className="w-full max-w-[1180px] flex flex-col gap-6 pb-10">
-      <header>
-        <button type="button" onClick={indietro.onClick} className="btn btn-ghost btn-sm -ml-2.5">
-          <ChevronLeft size={16} aria-hidden /> {indietro.testo}
-        </button>
-        <h1 className="mt-1 text-[28px] font-bold" style={{ letterSpacing: '-0.022em' }}>{titolo}</h1>
-        {sotto && <p className="mt-1 max-w-[70ch] text-[15px]" style={{ color: 'var(--color-text-secondary)' }}>{sotto}</p>}
-      </header>
+      {titolo && (
+        <header>
+          {indietro && (
+            <button type="button" onClick={indietro.onClick} className="btn btn-ghost btn-sm -ml-2.5">
+              <ChevronLeft size={16} aria-hidden /> {indietro.testo}
+            </button>
+          )}
+          <h1 className="mt-1 text-[28px] font-bold" style={{ letterSpacing: '-0.022em' }}>{titolo}</h1>
+          {sotto && <p className="mt-1 max-w-[70ch] text-[15px]" style={{ color: 'var(--color-text-secondary)' }}>{sotto}</p>}
+        </header>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] items-start gap-6">
         <div className="flex flex-col gap-5 min-w-0">{children}</div>
         <aside aria-label="Riepilogo" className="lg:sticky lg:top-[76px] flex flex-col gap-3 min-w-0">

@@ -17,7 +17,7 @@ import {
   UpdateProdottoInput,
   UNITA_MISURA_OPTIONS, USO_OPTIONS,
 } from '../types/magazzino';
-import { ProdottoModal } from '../components/magazzino/ProdottoModal';
+import { NuovoProdotto } from '../components/magazzino/NuovoProdotto';
 import { CategorieModal } from '../components/magazzino/CategorieModal';
 import { CaricoTab } from '../components/magazzino/CaricoTab';
 import { ScaricoTab } from '../components/magazzino/ScaricoTab';
@@ -388,7 +388,8 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
   const [selectedProdotto, setSelectedProdotto] = useState<Prodotto | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false); // pagina "Nuovo prodotto"
+  const [caricoDi, setCaricoDi] = useState<Prodotto | null>(null); // prodotto già scelto nel carico
   const [isCategorieModalOpen, setIsCategorieModalOpen] = useState(false);
   const [showCategorieFilter, setShowCategorieFilter] = useState(false);
   const { confirm: showConfirm, confirmState, handleCancel } = useConfirm();
@@ -454,6 +455,17 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
   const inScadenzaCount = prodotti.filter(p => p.data_scadenza && new Date(p.data_scadenza) > new Date() && new Date(p.data_scadenza) <= new Date(Date.now() + 30 * 86400000)).length;
   const valoreInventario = prodotti.reduce((a, p) => a + (p.prezzo_vendita || 0) * p.giacenza, 0);
 
+  if (isModalOpen) {
+    return (
+      <NuovoProdotto
+        categorie={categorie}
+        onAnnulla={() => setIsModalOpen(false)}
+        onCreato={handleRefresh}
+        onCarica={(p) => { setCaricoDi(p); setActiveTab('carico'); setIsModalOpen(false); }}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col flex-1 min-h-0">
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
@@ -469,7 +481,7 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
               {tab.icon}
               {tab.label}
               {tab.id === 'articoli' && totalAlerts > 0 && (
-                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'color-mix(in srgb, #f59e0b 15%, transparent)', color: '#f59e0b' }}>{totalAlerts}</span>
+                <span className="text-xs px-1.5 py-0.5 rounded-full font-bold" style={{ background: 'color-mix(in srgb, var(--color-warning) 15%, transparent)', color: 'var(--color-warning)' }}>{totalAlerts}</span>
               )}
             </button>
           ))}
@@ -693,17 +705,17 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
         )}
 
         {activeTab === 'carico' && (
-          <div className="p-5 flex-1 min-h-0 overflow-y-auto">
-            <CaricoTab onRefresh={handleRefresh} />
+          <div className="flex-1 min-h-0">
+            <CaricoTab key={caricoDi?.id} prodottoIniziale={caricoDi} onRefresh={handleRefresh} />
           </div>
         )}
         {activeTab === 'scarico' && (
-          <div className="p-5 flex-1 min-h-0 overflow-y-auto">
+          <div className="flex-1 min-h-0">
             <ScaricoTab onRefresh={handleRefresh} />
           </div>
         )}
         {activeTab === 'movimenti' && (
-          <div className="p-5 flex-1 min-h-0 overflow-y-auto">
+          <div className="flex-1 min-h-0">
             <MovimentiTab
               onOpenCarico={() => setActiveTab('carico')}
               onOpenScarico={() => setActiveTab('scarico')}
@@ -714,7 +726,6 @@ export function Magazzino({ onNavigateToAgenda }: MagazzinoProps) {
       </div>
 
       {/* Modals */}
-      <ProdottoModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={() => { setIsModalOpen(false); handleRefresh(); showToast('Prodotto creato', 'success'); }} prodotto={null} categorie={categorie} />
       <CategorieModal isOpen={isCategorieModalOpen} onClose={() => setIsCategorieModalOpen(false)} onSave={() => handleRefresh()} />
       <ConfirmDialog isOpen={confirmState.isOpen} title={confirmState.title} message={confirmState.message} confirmText={confirmState.confirmText} variant={confirmState.variant} onConfirm={confirmState.onConfirm} onCancel={handleCancel} />
     </div>
