@@ -37,11 +37,26 @@ async function migraParolaRecupero(sessionToken: string) {
   } catch {}
 }
 
-// Le versioni precedenti salvavano la password in chiaro: la cancello
-try {
-  localStorage.removeItem('bmp_saved_password');
-  localStorage.removeItem('bmp_user_password');
-} catch {}
+// La 0.7 con "Ricordami" salvava la password in chiaro e la scriveva da sola: dopo mesi molte non la
+// ricordano, e la parola di recupero passa nel database solo dopo un accesso. La uso una volta per entrare
+// e creare la sessione nuova, poi la cancello (anche la copia che la 0.7 teneva per tutti).
+export async function entraConVecchioRicordami(
+  login: AuthState['login'],
+  memoria: Pick<Storage, 'getItem' | 'removeItem'> = localStorage,
+): Promise<boolean> {
+  const username = memoria.getItem('bmp_saved_username');
+  const password = memoria.getItem('bmp_saved_password');
+  memoria.removeItem('bmp_user_password');
+  if (!username || !password) return false;
+  try {
+    await login(username, password, true);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    memoria.removeItem('bmp_saved_password');
+  }
+}
 
 export const useAuthStore = create<AuthState>()((set, get) => ({
   user: null,

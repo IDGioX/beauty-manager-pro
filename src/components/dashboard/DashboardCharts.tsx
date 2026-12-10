@@ -52,9 +52,6 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
     ].filter(d => d.value > 0);
   }, [dashboardData]);
 
-  // Leggi colore primario dal CSS
-  const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || '#ec4899';
-
   const cardStyle: React.CSSProperties = {
     background: 'var(--card-bg)',
     border: '1px solid var(--glass-border)',
@@ -87,8 +84,8 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
               <AreaChart data={chartData.fatturato_giornaliero} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gradFatturato" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={primaryColor} stopOpacity={0.3} />
-                    <stop offset="95%" stopColor={primaryColor} stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis
@@ -117,7 +114,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
                 <Area
                   type="monotone"
                   dataKey="importo"
-                  stroke={primaryColor}
+                  stroke="var(--color-primary)"
                   strokeWidth={2}
                   fill="url(#gradFatturato)"
                   animationDuration={800}
@@ -214,7 +211,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
         <div style={titleStyle}>
           <BarChart3 size={16} style={{ color: 'var(--color-primary)' }} />
           Appuntamenti 7 Giorni
-          <InfoTooltip text="Appuntamenti degli ultimi 7 giorni divisi in completati (verde) e no-show (rosso). Le barre sono impilate per mostrare il totale." />
+          <InfoTooltip text="Appuntamenti degli ultimi 7 giorni divisi in completati (colore del centro) e non presentate (scuro, in cima). Le barre sono impilate per mostrare il totale." />
         </div>
         <div style={{ height: 180 }}>
           {chartData?.appuntamenti_giornalieri ? (
@@ -249,16 +246,22 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({ dashboardData 
                     return [value ?? 0, labels[name as string] || name];
                   }}
                 />
+                {/* Tema e inchiostro si distinguono per chiarezza: rosso e verde, o rosso e un tema caldo, li confonde chi non vede i colori.
+                    Il filo del colore della card stacca i due pezzi della pila */}
                 <Bar
                   dataKey="completati"
-                  fill="#22c55e"
+                  fill="var(--color-primary)"
+                  stroke="var(--card-bg)"
+                  strokeWidth={2}
                   radius={[4, 4, 0, 0]}
                   animationDuration={800}
                   stackId="stack"
                 />
                 <Bar
                   dataKey="no_show"
-                  fill="#ef4444"
+                  fill="var(--color-text-primary)"
+                  stroke="var(--card-bg)"
+                  strokeWidth={2}
                   radius={[4, 4, 0, 0]}
                   animationDuration={800}
                   stackId="stack"

@@ -31,6 +31,8 @@ export interface BackupConfig {
   frequency: 'daily' | 'weekly' | 'monthly';
   max_backups: number;
   last_backup: string | null;
+  /** Cartella scelta per i backup (cloud, chiavetta); null = quella dell'app */
+  cartella: string | null;
 }
 
 export const backupService = {
@@ -46,10 +48,6 @@ export const backupService = {
     return await invoke('create_backup', { description });
   },
 
-  async restoreBackup(backupPath: string): Promise<BackupMetadata> {
-    return await invoke('restore_backup', { backupPath });
-  },
-
   async listBackups(): Promise<BackupInfo[]> {
     return await invoke('list_backups');
   },
@@ -58,20 +56,13 @@ export const backupService = {
     return await invoke('delete_backup', { backupPath });
   },
 
-  async exportBackupToFolder(destinationPath: string, description?: string): Promise<string> {
-    return await invoke('export_backup_to_folder', { destinationPath, description });
-  },
-
-  async importBackupFromFile(sourcePath: string): Promise<BackupMetadata> {
-    return await invoke('import_backup_from_file', { sourcePath });
-  },
-
   async openBackupFolder(): Promise<void> {
     return await invoke('open_backup_folder');
   },
 
   async restoreBackupSmart(backupPath: string, restoreMode: RestoreMode): Promise<RestoreResult> {
-    return await invoke('restore_backup_smart', { backupPath, restore_mode: restoreMode });
+    // Tauri cerca gli argomenti in camelCase: con `restore_mode` il comando falliva sempre
+    return await invoke('restore_backup_smart', { backupPath, restoreMode });
   },
 
   async restoreBackupFirstSetup(backupPath: string): Promise<RestoreResult> {

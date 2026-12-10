@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "beauty-manager-pro"
-version = "0.1.0"
+version = "0.8.0"
 dependencies = [
  "bcrypt",
  "chrono",

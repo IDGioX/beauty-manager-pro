@@ -355,7 +355,6 @@ pub async fn update_prodotto(
     let state = db.lock().await;
 
     let mut updates = Vec::new();
-    let mut values: Vec<Box<dyn std::any::Any + Send>> = Vec::new();
 
     if input.nome.is_some() { updates.push("nome = ?"); }
     if input.categoria_id.is_some() { updates.push("categoria_id = ?"); }

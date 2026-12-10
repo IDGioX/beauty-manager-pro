@@ -2,7 +2,7 @@
 
 use crate::error::AppResult;
 use crate::models::AppuntamentoWithDetails;
-use chrono::{DateTime, Utc, Local, Datelike};
+use chrono::{Local, Datelike};
 use rust_xlsxwriter::{Workbook, Format, FormatAlign, Color as XlsxColor};
 use printpdf::{PdfDocument, Mm, BuiltinFont};
 use std::path::Path;
@@ -12,8 +12,6 @@ use std::io::BufWriter;
 /// Genera un file Excel con gli appuntamenti dell'agenda
 pub fn generate_excel_agenda(
     appuntamenti: Vec<AppuntamentoWithDetails>,
-    data_inizio: &str,
-    data_fine: &str,
     output_path: &Path,
 ) -> AppResult<()> {
     // Crea workbook

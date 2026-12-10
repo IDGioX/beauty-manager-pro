@@ -50,13 +50,11 @@ pub struct CreateAppuntamentoInput {
 pub struct UpdateAppuntamentoInput {
     pub cliente_id: Option<String>,
     pub operatrice_id: Option<String>,
-    pub cabina_id: Option<String>,
     pub trattamento_id: Option<String>,
     pub trattamento_ids: Option<Vec<String>>,
     pub data_ora_inizio: Option<DateTime<Utc>>,
     pub data_ora_fine: Option<DateTime<Utc>>,
     pub stato: Option<String>,
-    pub durata_effettiva_minuti: Option<i32>,
     pub note_prenotazione: Option<String>,
     pub note_trattamento: Option<String>,
     pub prezzo_applicato: Option<f64>,

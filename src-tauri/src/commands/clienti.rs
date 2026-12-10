@@ -1,5 +1,4 @@
 // Comandi per la gestione dei clienti
-use crate::db::Database;
 use crate::error::AppResult;
 use crate::models::{Cliente, CreateClienteInput};
 use std::sync::Arc;
@@ -148,7 +147,6 @@ pub async fn create_cliente(
     .await?;
 
     // Recupera il cliente appena creato
-    let cliente_id = result.last_insert_rowid().to_string();
     let cliente = sqlx::query_as::<_, Cliente>(
         "SELECT * FROM clienti WHERE rowid = ?1",
     )

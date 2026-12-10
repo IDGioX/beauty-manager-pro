@@ -89,13 +89,11 @@ export interface CreateAppuntamentoInput {
 export interface UpdateAppuntamentoInput {
   cliente_id?: string;
   operatrice_id?: string;
-  cabina_id?: string;
   trattamento_id?: string;
   trattamento_ids?: string[];
   data_ora_inizio?: string;
   data_ora_fine?: string;
   stato?: 'prenotato' | 'confermato' | 'in_corso' | 'completato' | 'annullato' | 'no_show';
-  durata_effettiva_minuti?: number;
   note_prenotazione?: string;
   note_trattamento?: string;
   prezzo_applicato?: number;

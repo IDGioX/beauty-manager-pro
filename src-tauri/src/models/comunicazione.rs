@@ -44,29 +44,6 @@ pub struct UpdateTemplateInput {
 // ============================================================================
 
 #[derive(Debug, Serialize, Deserialize, FromRow, Clone)]
-pub struct Comunicazione {
-    pub id: String,
-    pub cliente_id: String,
-    pub appuntamento_id: Option<String>,
-    pub campagna_id: Option<String>,
-    pub template_id: Option<String>,
-    pub tipo: String,
-    pub canale: String,
-    pub stato: String,
-    pub destinatario: String,
-    pub oggetto: Option<String>,
-    pub messaggio: String,
-    pub inviato_at: Option<DateTime<Utc>>,
-    pub consegnato_at: Option<DateTime<Utc>>,
-    pub letto_at: Option<DateTime<Utc>>,
-    pub errore_messaggio: Option<String>,
-    pub provider_id: Option<String>,
-    pub provider_response: Option<String>,
-    pub costo: Option<f64>,
-    pub created_at: DateTime<Utc>,
-}
-
-#[derive(Debug, Serialize, Deserialize, FromRow, Clone)]
 pub struct ComunicazioneWithCliente {
     pub id: String,
     pub cliente_id: String,

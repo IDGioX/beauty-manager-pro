@@ -14,6 +14,11 @@ import { Cliente } from '../../types/cliente';
 import type { Trattamento } from '../../types/trattamento';
 import type { Operatrice } from '../../types/agenda';
 import type { PacchettoConTrattamenti } from '../../services/pacchetti';
+import { useAgendaStore } from '../../stores/agendaStore';
+import { capisciGiorno, piuGiorni, testoGiorno, Periodo } from '../../utils/giorni';
+import { useGiornata, vociGiornata, suggerimenti, riepilogo, ElencoVoci, Voce } from './RicercaGiornata';
+import { sendReminder, openMessageLink } from '../../services/comunicazioni';
+import { toast } from '../../stores/toastStore';
 
 interface HeaderProps {
   title: string;
@@ -277,6 +282,60 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
     },
   ], []);
 
+  // Un giorno scritto a parole ("oggi", "domani", "venerdì", "12/12") diventa la giornata
+  const periodo = useMemo(() => capisciGiorno(searchTerm), [searchTerm]);
+  const { giornata, ricarica } = useGiornata(periodo);
+
+  const chiudiRicerca = () => { setShowResults(false); setSearchTerm(''); inputRef.current?.blur(); };
+  const apriAgendaIl = (p: Periodo, nuovo = false) => {
+    const agenda = useAgendaStore.getState();
+    agenda.setSelectedDate(p.da);
+    agenda.setViewMode(p.giorni > 1 ? 'week' : 'day');
+    onNavigate('agenda');
+    if (nuovo) sendToPage('agendaAction', 'nuovo'); // la nuova prenotazione parte dal giorno scelto
+    chiudiRicerca();
+  };
+
+  const voci: Voce[] = useMemo(() => {
+    if (!searchTerm.trim()) return suggerimenti((t) => { setSearchTerm(t); inputRef.current?.focus(); });
+    if (!periodo) return [];
+    return vociGiornata(periodo, giornata, {
+      apriAgenda: () => apriAgendaIl(periodo),
+      nuovoAppuntamento: () => apriAgendaIl(periodo, true),
+      apriAppuntamento: (id) => { window.dispatchEvent(new CustomEvent('navigateToPage', { detail: { appuntamentoId: id } })); chiudiRicerca(); },
+      apriCliente: (id) => { sendToPage('navigateToCliente', { clienteId: id }); onNavigate('clienti'); chiudiRicerca(); },
+      // Orario libero: l'agenda si apre su quel giorno con la prenotazione già all'ora e con l'operatrice giuste
+      prenotaAlle: (inizio, operatriceId) => {
+        const agenda = useAgendaStore.getState();
+        agenda.setSelectedDate(inizio);
+        agenda.setViewMode('day');
+        agenda.openCreateModal(inizio, operatriceId);
+        onNavigate('agenda');
+        chiudiRicerca();
+      },
+      prenotaPerCliente: (giorno, clienteId) => {
+        const agenda = useAgendaStore.getState();
+        agenda.setSelectedDate(giorno);
+        agenda.setViewMode('day');
+        onNavigate('agenda');
+        sendToPage('agendaNuovoPerCliente', clienteId);
+        chiudiRicerca();
+      },
+      // Il promemoria si apre già scritto e viene segnato come mandato; la ricerca resta aperta per il prossimo
+      mandaPromemoria: async (id, canale) => {
+        try {
+          const link = await sendReminder(id, canale);
+          await openMessageLink(link.link);
+          toast.success('Promemoria pronto', canale === 'whatsapp' ? 'WhatsApp è aperto con il messaggio già scritto.' : 'La mail è aperta già scritta.');
+          ricarica();
+        } catch (e) {
+          toast.fromError('Promemoria non mandato', e);
+        }
+      },
+    });
+  }, [searchTerm, periodo, giornata]);
+  const base = voci.length; // le voci della giornata vengono prima degli altri risultati
+
   // Filtra comandi in base al termine di ricerca
   const filteredCommands = useMemo(() => {
     if (searchTerm.trim().length < 1) return [];
@@ -317,8 +376,8 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
 
   // Conta totale risultati per navigazione tastiera
   const totalResults = useMemo(() => {
-    return groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + filteredTrattamenti.length + filteredOperatrici.length + filteredPacchetti.length;
-  }, [groupedCommands, searchResults, filteredTrattamenti, filteredOperatrici, filteredPacchetti]);
+    return base + groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + filteredTrattamenti.length + filteredOperatrici.length + filteredPacchetti.length;
+  }, [base, groupedCommands, searchResults, filteredTrattamenti, filteredOperatrici, filteredPacchetti]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -339,6 +398,12 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
         inputRef.current?.focus();
         setShowResults(true);
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        setSearchTerm('oggi');
+        inputRef.current?.focus();
+        setShowResults(true);
+      }
       if (e.key === 'Escape') {
         setShowResults(false);
         inputRef.current?.blur();
@@ -354,6 +419,16 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!showResults) return;
 
+      if (periodo && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        apriAgendaIl(periodo);
+        return;
+      }
+      if (periodo && periodo.giorni === 1 && (e.metaKey || e.ctrlKey) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        setSearchTerm(testoGiorno(piuGiorni(periodo.da, e.key === 'ArrowLeft' ? -1 : 1)));
+        return;
+      }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         setSelectedIndex(prev => Math.min(prev + 1, totalResults - 1));
@@ -368,9 +443,11 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [showResults, selectedIndex, totalResults, groupedCommands, searchResults]);
+  }, [showResults, selectedIndex, totalResults, groupedCommands, searchResults, periodo, voci]);
 
-  const handleSelectByIndex = (index: number) => {
+  const handleSelectByIndex = (i: number) => {
+    if (i < base) { voci[i].apri(); return; }
+    const index = i - base;
     let offset = 0;
     const pagesCount = groupedCommands.pages.length;
     const actionsCount = groupedCommands.actions.length;
@@ -428,9 +505,11 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
   useEffect(() => {
     if (searchTerm.trim().length >= 1) {
       setShowResults(true);
-      setSelectedIndex(-1);
+      setSelectedIndex(capisciGiorno(searchTerm) ? 0 : -1);
     } else {
-      setShowResults(false);
+      // Campo svuotato restando dentro: tornano i suggerimenti
+      setShowResults(document.activeElement === inputRef.current);
+      setSelectedIndex(-1);
     }
   }, [searchTerm]);
 
@@ -474,8 +553,8 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
   };
 
   const allEntityResults = searchResults.length + filteredTrattamenti.length + filteredOperatrici.length + filteredPacchetti.length;
-  const hasResults = filteredCommands.length > 0 || allEntityResults > 0 || loading;
-  const showEmptyState = searchTerm.trim().length >= 2 && !loading && filteredCommands.length === 0 && allEntityResults === 0;
+  const hasResults = base > 0 || filteredCommands.length > 0 || allEntityResults > 0 || loading;
+  const showEmptyState = !periodo && searchTerm.trim().length >= 2 && !loading && filteredCommands.length === 0 && allEntityResults === 0;
 
   const isMac = navigator.userAgent.includes('Mac');
 
@@ -503,11 +582,11 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
               role="combobox"
               aria-expanded={showResults}
               aria-controls="ricerca-globale"
-              aria-label="Cerca clienti, trattamenti, pagine e azioni"
-              placeholder="Cerca"
+              aria-label="Cerca clienti, trattamenti, pagine e azioni, o scrivi un giorno come oggi o domani"
+              placeholder="Cerca o scrivi un giorno"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              onFocus={() => searchTerm.trim().length >= 1 && setShowResults(true)}
+              onFocus={() => setShowResults(true)}
               className="flex-1 min-w-0 bg-transparent border-none outline-none text-sm"
               style={{ color: 'var(--color-text-primary)' }}
             />
@@ -526,6 +605,14 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
               className="glass-thick absolute right-0 top-full mt-2 w-[420px] rounded-2xl max-h-[min(520px,70vh)] overflow-y-auto z-50 p-1.5 animate-glass-in"
               style={{ transformOrigin: 'top right' }}
             >
+                {periodo && (
+                  <div className="px-2.5 pt-2 pb-1">
+                    <p className="text-[17px] font-semibold" style={{ letterSpacing: '-0.01em' }}>{periodo.etichetta}</p>
+                    <p className="text-[13px] mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{riepilogo(periodo, giornata)}</p>
+                  </div>
+                )}
+                {base > 0 && <ElencoVoci voci={voci} selezionata={selectedIndex} onScegli={(i) => voci[i].apri()} />}
+
                 {/* Hint */}
                 {searchTerm.trim().length < 2 && filteredCommands.length > 0 && (
                   <div className="px-2.5 py-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
@@ -547,7 +634,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
                         key={cmd.id}
                         onClick={() => handleCommandClick(cmd)}
                         className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${
-                          selectedIndex === idx ? 'bg-[var(--fill-1)]' : ''
+                          selectedIndex - base === idx ? 'bg-[var(--fill-1)]' : ''
                         } hover:bg-[var(--fill-2)]`}
                       >
                         <div
@@ -585,7 +672,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
                         key={cmd.id}
                         onClick={() => handleCommandClick(cmd)}
                         className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${
-                          selectedIndex === groupedCommands.pages.length + idx
+                          selectedIndex - base === groupedCommands.pages.length + idx
                             ? 'bg-[var(--fill-1)]'
                             : ''
                         } hover:bg-[var(--fill-2)]`}
@@ -630,7 +717,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
                           key={cliente.id}
                           onClick={() => handleClienteClick(cliente)}
                           className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${
-                            selectedIndex === groupedCommands.pages.length + groupedCommands.actions.length + idx
+                            selectedIndex - base === groupedCommands.pages.length + groupedCommands.actions.length + idx
                               ? 'bg-[var(--fill-1)]'
                               : ''
                           } hover:bg-[var(--fill-2)]`}
@@ -676,7 +763,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
                       const globalIdx = groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + idx;
                       return (
                         <button key={t.id} onClick={() => handleTrattamentoClick(t)}
-                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
+                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex - base === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
                           <div className="w-8 h-8 rounded-lg grid place-items-center" style={{ background: 'var(--fill-2)' }}>
                             <Scissors size={16} style={{ color: 'var(--color-accent)' }} />
                           </div>
@@ -702,7 +789,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
                       const globalIdx = groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + filteredTrattamenti.length + idx;
                       return (
                         <button key={o.id} onClick={() => handleOperatriceClick(o)}
-                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
+                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex - base === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
                           <div className="w-8 h-8 rounded-full grid place-items-center text-white text-xs font-semibold" style={{ background: o.colore_agenda || 'var(--color-primary)' }}>
                             {o.nome?.charAt(0)}{o.cognome?.charAt(0)}
                           </div>
@@ -726,7 +813,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
                       const globalIdx = groupedCommands.pages.length + groupedCommands.actions.length + searchResults.length + filteredTrattamenti.length + filteredOperatrici.length + idx;
                       return (
                         <button key={p.id} onClick={() => handlePacchettoClick(p)}
-                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
+                          className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center gap-3 ${selectedIndex - base === globalIdx ? 'bg-[var(--fill-1)]' : ''} hover:bg-[var(--fill-2)]`}>
                           <div className="w-8 h-8 rounded-lg grid place-items-center" style={{ background: 'var(--fill-2)' }}>
                             <Package size={16} style={{ color: 'var(--color-primary)' }} />
                           </div>
@@ -752,7 +839,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
 
                 {/* Keyboard hints */}
                 <div
-                  className="mt-1 px-2.5 pt-2 pb-1 flex items-center gap-4 text-xs"
+                  className="mt-1 px-2.5 pt-2 pb-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs whitespace-nowrap"
                   style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)', color: 'var(--color-text-muted)' }}
                 >
                   <span className="flex items-center gap-1">
@@ -763,6 +850,18 @@ export const Header: React.FC<HeaderProps> = ({ title, onNavigate, onGoBack }) =
                     <kbd className="px-1 rounded" style={{ background: 'var(--fill-2)', fontFamily: 'inherit' }}>⏎</kbd>
                     seleziona
                   </span>
+                  {periodo?.giorni === 1 && (
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1 rounded" style={{ background: 'var(--fill-2)', fontFamily: 'inherit' }}>{isMac ? '⌘← ⌘→' : 'Ctrl ← →'}</kbd>
+                      cambia giorno
+                    </span>
+                  )}
+                  {periodo && (
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1 rounded" style={{ background: 'var(--fill-2)', fontFamily: 'inherit' }}>{isMac ? '⌘⏎' : 'Ctrl ⏎'}</kbd>
+                      agenda
+                    </span>
+                  )}
                   <span className="flex items-center gap-1">
                     <kbd className="px-1 rounded" style={{ background: 'var(--fill-2)', fontFamily: 'inherit' }}>esc</kbd>
                     chiudi

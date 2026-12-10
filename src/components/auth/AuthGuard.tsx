@@ -1,5 +1,5 @@
 import React, { useState, useEffect, ReactNode } from 'react';
-import { useAuthStore } from '../../stores/authStore';
+import { useAuthStore, entraConVecchioRicordami } from '../../stores/authStore';
 import { SplashScreen } from './SplashScreen';
 import { Login } from '../../pages/Login';
 import { FirstUserRegistration } from '../../pages/FirstUserRegistration';
@@ -9,7 +9,7 @@ interface AuthGuardProps {
 }
 
 export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
-  const { isAuthenticated, checkIfUsersExist, verifySession } = useAuthStore();
+  const { isAuthenticated, checkIfUsersExist, verifySession, clearError } = useAuthStore();
   const [showSplash, setShowSplash] = useState(true);
   const [isVerifying, setIsVerifying] = useState(true);
   const [usersExist, setUsersExist] = useState(false);
@@ -21,14 +21,18 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
       // Verifica se esistono utenti nel sistema
       const exist = await checkIfUsersExist();
       setUsersExist(exist);
-      // Sessione ricordata ("Ricordami"): si entra senza riscrivere la password
-      if (exist && useAuthStore.getState().sessionToken) await verifySession();
+      if (exist) {
+        // Sessione ricordata ("Ricordami"): si entra senza riscrivere la password
+        if (useAuthStore.getState().sessionToken) await verifySession();
+        // "Ricordami" della 0.7: si entra da soli un'ultima volta; se non va, il login parte pulito
+        else if (!(await entraConVecchioRicordami(useAuthStore.getState().login).catch(() => false))) clearError();
+      }
 
       setIsVerifying(false);
     };
 
     verify();
-  }, [checkIfUsersExist, verifySession]);
+  }, [checkIfUsersExist, verifySession, clearError]);
 
   useEffect(() => {
     // Un minimo breve evita il lampo dell'avvio; prima l'attesa fissa era di 3,5 s

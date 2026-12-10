@@ -28,15 +28,6 @@ pub struct PacchettoTrattamento {
 }
 
 #[derive(Debug, Serialize, FromRow)]
-pub struct PacchettoTrattamentoIncluso {
-    pub id: String,
-    pub pacchetto_id: String,
-    pub trattamento_id: String,
-    pub ordine: i64,
-    pub note: Option<String>,
-}
-
-#[derive(Debug, Serialize, FromRow)]
 pub struct TrattamentoIncluso {
     pub id: String,
     pub trattamento_id: String,
@@ -789,7 +780,7 @@ pub async fn registra_seduta(
     let pool = &state.db.pool;
 
     // Verifica che il pacchetto cliente esista e sia attivo
-    let pc: PacchettoTrattamento = sqlx::query_as::<_, PacchettoTrattamento>(
+    let _: PacchettoTrattamento = sqlx::query_as::<_, PacchettoTrattamento>(
         "SELECT pt.* FROM pacchetti_cliente pc JOIN pacchetti_trattamenti pt ON pt.id = pc.pacchetto_id WHERE pc.id = ?"
     )
     .bind(&input.pacchetto_cliente_id)
@@ -1410,4 +1401,52 @@ pub async fn get_dashboard_pacchetti(
         ricavo_pacchetti,
         ricavo_incassato,
     })
+}
+
+/// Seduta di un pacchetto prevista in un giorno e non ancora prenotata (per la ricerca "domani")
+#[derive(Debug, Serialize, FromRow)]
+pub struct SedutaPrevista {
+    pub seduta_id: String,
+    pub numero_seduta: i64,
+    pub sedute_totali: i64,
+    pub pacchetto_nome: String,
+    pub cliente_id: String,
+    pub cliente_nome: String,
+    pub cliente_cognome: String,
+    pub data_prevista: String,
+}
+
+/// Sedute previste tra due giorni (YYYY-MM-DD, il primo incluso e il secondo escluso),
+/// solo dei pacchetti in corso e solo quelle senza appuntamento: sono le clienti da chiamare
+#[tauri::command]
+pub async fn get_sedute_previste(
+    db: tauri::State<'_, Arc<Mutex<crate::AppState>>>,
+    data_inizio: String,
+    data_fine: String,
+) -> AppResult<Vec<SedutaPrevista>> {
+    let state = db.lock().await;
+    let sedute = sqlx::query_as::<_, SedutaPrevista>(
+        r#"
+        SELECT ps.id AS seduta_id, ps.numero_seduta, pc.sedute_totali,
+               pt.nome AS pacchetto_nome, pc.cliente_id,
+               COALESCE(c.nome, '') AS cliente_nome, COALESCE(c.cognome, '') AS cliente_cognome,
+               ps.data_prevista
+        FROM pacchetto_sedute ps
+        JOIN pacchetti_cliente pc ON pc.id = ps.pacchetto_cliente_id
+        JOIN pacchetti_trattamenti pt ON pt.id = pc.pacchetto_id
+        LEFT JOIN clienti c ON c.id = pc.cliente_id
+        WHERE ps.appuntamento_id IS NULL
+          AND ps.stato = 'pianificata'
+          AND pc.stato = 'attivo'
+          AND ps.data_prevista IS NOT NULL
+          AND date(ps.data_prevista) >= date(?1)
+          AND date(ps.data_prevista) < date(?2)
+        ORDER BY ps.data_prevista, c.cognome
+        "#,
+    )
+    .bind(&data_inizio)
+    .bind(&data_fine)
+    .fetch_all(&state.db.pool)
+    .await?;
+    Ok(sedute)
 }

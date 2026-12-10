@@ -11,8 +11,6 @@ pub struct Azienda {
     pub telefono: Option<String>,
     pub email: Option<String>,
     pub piva: Option<String>,
-    #[serde(skip_serializing)]
-    pub logo: Option<Vec<u8>>,
     pub orario_apertura: String,
     pub orario_chiusura: String,
     pub slot_durata_minuti: i64,

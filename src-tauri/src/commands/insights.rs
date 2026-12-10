@@ -1,7 +1,7 @@
 // Tauri commands for business insights and intelligence
 
 use crate::error::AppResult;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use sqlx::FromRow;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -279,7 +279,7 @@ pub async fn get_insights_data(
     .await?;
 
     // 7. Build insight messages
-    let messaggi = build_insight_messages(pool, &segmentazione, &occupazione, &margini_trattamenti, &giorni_esaurimento_scorte, &confronto_mesi).await?;
+    let messaggi = build_insight_messages(&segmentazione, &occupazione, &margini_trattamenti, &giorni_esaurimento_scorte, &confronto_mesi);
 
     Ok(InsightsData {
         messaggi,
@@ -429,14 +429,13 @@ async fn build_segmentazione(pool: &sqlx::SqlitePool) -> AppResult<Segmentazione
     })
 }
 
-async fn build_insight_messages(
-    pool: &sqlx::SqlitePool,
+fn build_insight_messages(
     segmentazione: &SegmentazioneClienti,
     occupazione: &[OccupazioneSlot],
     margini: &[MargineTrattamento],
     scorte: &[ScortaPrevisione],
     confronto: &[ConfrontoPeriodo],
-) -> AppResult<Vec<InsightMessage>> {
+) -> Vec<InsightMessage> {
     let mut messaggi = Vec::new();
 
     // --- CLIENTI A RISCHIO ---
@@ -586,26 +585,6 @@ async fn build_insight_messages(
     // --- NUOVI CLIENTI ---
     let n_nuovi = segmentazione.nuovi.len();
     if n_nuovi > 0 {
-        // Check how many of recent new clients have returned
-        let nuovi_tornati: usize = sqlx::query_scalar::<_, i64>(
-            r#"
-            SELECT COUNT(DISTINCT cliente_id)
-            FROM appuntamenti
-            WHERE cliente_id IN (
-                SELECT cliente_id FROM appuntamenti
-                WHERE data_ora_inizio >= datetime('now', '-60 days')
-                  AND stato IN ('completato', 'in_corso')
-                GROUP BY cliente_id
-                HAVING COUNT(*) = 1
-            )
-            AND data_ora_inizio >= datetime('now', '-60 days')
-            AND stato IN ('completato', 'in_corso')
-            "#
-        )
-        .fetch_one(pool)
-        .await
-        .unwrap_or(0) as usize;
-
         // This is informational, not critical
         messaggi.push(InsightMessage {
             tipo: "clienti".to_string(),
@@ -627,5 +606,5 @@ async fn build_insight_messages(
         priority(&a.priorita).cmp(&priority(&b.priorita))
     });
 
-    Ok(messaggi)
+    messaggi
 }

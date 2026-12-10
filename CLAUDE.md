@@ -109,13 +109,13 @@ export const fooService = {
 };
 ```
 
-**Tauri invoke parameter names**: Frontend uses camelCase but Rust expects snake_case. Tauri auto-converts `backupPath` → `backup_path`. For non-standard names, explicitly map: `{ restore_mode: restoreMode }`.
+**Tauri invoke parameter names**: Rust parameters are snake_case, the JS keys must be their camelCase form: `restore_mode` → `{ restoreMode }`. Tauri 2 looks up only the camelCase key, so passing `{ restore_mode: … }` fails with "missing required key restoreMode". Fields *inside* a struct argument (e.g. `input: { pacchetto_cliente_id }`) follow serde and stay snake_case.
 
 ### Theming (Liquid Glass)
 
 - **Two layers.** Glass (`.glass`, `.glass-thick` for sheets, `.glass-bar` for edge bars) only on floating controls: sidebar, header, modals, dropdowns, toasts, popovers. Content (cards, lists, tables, agenda) sits on opaque surfaces (`.surface`, `var(--card-bg)`). Never glass on glass, never blur as decoration.
 - **Tokens live in `src/index.css`** (`:root` and `.dark`): neutrals, text, `--fill-1/2`, status colors, radii, shadows, easing. Keep using the historical names (`--card-bg`, `--glass-border`, `--color-text-muted`…): every page relies on them.
-- **One accent per center.** `src/config/colorPalettes.ts` holds only id, name and the accent for light/dark (AA-checked). `themeStore` sets `--color-primary`, the dark class and `--glass-clarity` (Settings › Aspetto slider; 0 = opaque, also forced by `prefers-reduced-transparency`).
+- **One mood per center.** `src/config/colorPalettes.ts` holds id, name, the accent for light/dark (AA-checked) and `aura`, a bright companion hue. `themeStore` sets `--color-primary`, `--color-aura`, the dark class and `--glass-clarity` (Settings › Aspetto slider; 0 = opaque, also forced by `prefers-reduced-transparency`). The accent colors actions, selection and state; the aura only paints the window backdrop (`--aura-1/2/3` glows on `.app-shell`, visible around panels and through glass), never text or controls. Greys (`--bg-*`, `--fill-*`, secondary/muted text) carry a few % of the accent, like macOS wallpaper tinting; `--card-bg` stays neutral. Muted text is checked ≥ 4.5:1 on base, secondary and card for all 12 palettes: re-check if you add one. Both colors are registered with `@property`, so switching palette cross-fades.
 - **Components:** `Button` (capsule `.btn-*`), `Input/Select/Textarea` (`.field`), `Segmented` for tabs/segments, `Modal`/`ConfirmDialog` (glass sheets with focus handling), `toast.fromError(title, err)` for backend errors.
 - **Rules:** no `transition-all` (use `.transition-ui`), no text under 12px, no gradients on single colors, no hover-lift, no uppercase tracking labels, hover/focus in CSS not `onMouseEnter`, `aria-label` on icon-only buttons.
 
@@ -152,8 +152,15 @@ All UI strings, database fields, table names, and error messages are in **Italia
 - Format: `.bmbackup` ZIP (beauty_manager.db + metadata.json)
 - **Smart restore** (default): restores only data tables, preserves auth/config/license
 - **Full restore**: restores everything including credentials (used for first setup or disaster recovery)
-- Implementation: `ATTACH DATABASE` + table-by-table `DELETE + INSERT` with column intersection for cross-version compatibility
-- `ensure_backup_compatibility()` in `src-tauri/src/db/connection.rs` patches old backups before migration (adds missing columns)
+- Creation: `VACUUM INTO` a temp file through the pool (consistent snapshot while the app writes), then zip. Never read the live `.db` file by hand.
+- Folder: `BackupConfig.cartella` (Settings › Backup) or `<app_data>/backups`; automatic backups fall back to the app folder if the chosen one is unreachable.
+- Restore: the extracted DB must contain `_sqlx_migrations`, `clienti`, `appuntamenti`; then `ensure_backup_compatibility()` + the same migrations as startup (checksums aligned first: Windows builds have CRLF checksums), so an old backup becomes a current-schema DB. Then `ATTACH DATABASE` + table-by-table `DELETE + INSERT` with column intersection, all in one transaction rolled back on any copy error or FK violation. A backup from a newer version is refused.
+- Startup: before migrations the DB is copied once per version to `beauty_manager.db.prima-della-<version>`; if it cannot be opened, a dialog shows the error and the app exits.
+- **Never edit an already released `.sql` migration, and never change how CI checks files out (line endings, `.gitattributes`)**: sqlx compares checksums of the exact bytes, so every existing install (Windows: CRLF) would refuse to start.
+
+### Releasing
+
+Bump the version in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then push a `v*` tag. The workflow creates a **draft** release: customers keep getting the published one until you press Publish on GitHub, after testing the update from the previous version on a real Windows PC.
 
 ## CSP Configuration (Critical)
 

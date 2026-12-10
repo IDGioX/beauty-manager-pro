@@ -251,21 +251,6 @@ pub struct Inventario {
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow, Clone)]
-pub struct RigaInventario {
-    pub id: String,
-    pub inventario_id: String,
-    pub prodotto_id: String,
-    pub giacenza_teorica: f64,
-    pub quantita_contata: f64,
-    pub differenza: f64,
-    pub lotto: Option<String>,
-    pub data_scadenza: Option<String>,
-    pub note: Option<String>,
-    pub created_at: NaiveDateTime,
-    pub updated_at: NaiveDateTime,
-}
-
-#[derive(Debug, Serialize, Deserialize, FromRow, Clone)]
 pub struct RigaInventarioWithProdotto {
     pub id: String,
     pub inventario_id: String,

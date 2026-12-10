@@ -195,12 +195,12 @@ const PanoramicaTab: React.FC = () => {
     return (
       <div className="space-y-6">
         <div className="surface p-6 shimmer">
-          <div className="h-6 w-48 rounded mb-4" style={{ background: 'rgba(255,255,255,0.1)' }} />
+          <div className="h-6 w-48 rounded mb-4" style={{ background: 'var(--fill-2)' }} />
           <div className="grid grid-cols-3 gap-6">
             {[1, 2, 3].map(i => (
               <div key={i}>
-                <div className="h-4 w-20 rounded mb-2" style={{ background: 'rgba(255,255,255,0.1)' }} />
-                <div className="h-10 w-24 rounded" style={{ background: 'rgba(255,255,255,0.1)' }} />
+                <div className="h-4 w-20 rounded mb-2" style={{ background: 'var(--fill-2)' }} />
+                <div className="h-10 w-24 rounded" style={{ background: 'var(--fill-2)' }} />
               </div>
             ))}
           </div>
@@ -552,12 +552,11 @@ const InterrogazioneTab: React.FC = () => {
   };
   const statoColor = (stato: string) => {
     switch (stato) {
-      case 'completato': return '#10b981';
-      case 'in_corso': return '#3b82f6';
-      case 'annullato': return '#ef4444';
-      case 'no_show': return '#f59e0b';
-      case 'confermato': return '#8E8E93';
-      case 'prenotato': return '#6b7280';
+      // Colori di stato dell'app: hanno il valore giusto sia col tema chiaro sia con lo scuro
+      case 'completato': return 'var(--color-success)';
+      case 'in_corso': return 'var(--color-info)';
+      case 'annullato': return 'var(--color-danger)';
+      case 'no_show': return 'var(--color-warning)';
       default: return 'var(--color-text-muted)';
     }
   };
@@ -879,22 +878,23 @@ const InterrogazioneTab: React.FC = () => {
             <SectionHeader icon={BarChart3} title="Riepilogo Generale" />
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
               {[
-                { label: 'Fatturato', value: formatCurrency(result.kpi.ricavo_totale), icon: Euro, color: '#10b981' },
-                { label: 'Ticket Medio', value: formatCurrency(result.kpi.ricavo_medio), icon: Euro, color: '#3b82f6' },
+                // Icone nel colore del centro; colore di stato solo per i numeri che chiedono attenzione
+                { label: 'Fatturato', value: formatCurrency(result.kpi.ricavo_totale), icon: Euro, color: 'var(--color-primary)' },
+                { label: 'Ticket Medio', value: formatCurrency(result.kpi.ricavo_medio), icon: Euro, color: 'var(--color-primary)' },
                 { label: 'Appuntamenti', value: String(result.kpi.totale_appuntamenti), icon: Calendar, color: 'var(--color-primary)' },
-                { label: 'Completati', value: String(result.kpi.appuntamenti_completati), icon: CheckCircle, color: '#10b981' },
-                { label: 'Annullati', value: String(result.kpi.appuntamenti_annullati), icon: XCircle, color: '#ef4444' },
-                { label: 'No Show', value: String(result.kpi.appuntamenti_no_show), icon: AlertTriangle, color: '#f59e0b' },
-                { label: 'Clienti Unici', value: String(result.kpi.clienti_unici), icon: Users, color: '#3b82f6' },
-                { label: 'Nuovi Clienti', value: String(result.kpi.nuovi_clienti), icon: UserCheck, color: '#06b6d4' },
-                { label: 'Tasso Complet.', value: `${result.kpi.tasso_completamento.toFixed(1)}%`, icon: TrendingUp, color: result.kpi.tasso_completamento >= 80 ? '#10b981' : '#f59e0b' },
+                { label: 'Completati', value: String(result.kpi.appuntamenti_completati), icon: CheckCircle, color: 'var(--color-success)' },
+                { label: 'Annullati', value: String(result.kpi.appuntamenti_annullati), icon: XCircle, color: result.kpi.appuntamenti_annullati > 0 ? 'var(--color-danger)' : 'var(--color-text-muted)' },
+                { label: 'No Show', value: String(result.kpi.appuntamenti_no_show), icon: AlertTriangle, color: result.kpi.appuntamenti_no_show > 0 ? 'var(--color-warning)' : 'var(--color-text-muted)' },
+                { label: 'Clienti Unici', value: String(result.kpi.clienti_unici), icon: Users, color: 'var(--color-primary)' },
+                { label: 'Nuovi Clienti', value: String(result.kpi.nuovi_clienti), icon: UserCheck, color: 'var(--color-primary)' },
+                { label: 'Tasso Complet.', value: `${result.kpi.tasso_completamento.toFixed(1)}%`, icon: TrendingUp, color: result.kpi.tasso_completamento >= 80 ? 'var(--color-success)' : 'var(--color-warning)' },
                 { label: 'Media App/Cli.', value: result.kpi.media_appuntamenti_per_cliente.toFixed(1), icon: Users, color: 'var(--color-primary)' },
-                { label: 'Durata Media', value: `${result.kpi.durata_media_minuti.toFixed(0)} min`, icon: Clock, color: '#6b7280' },
-                { label: 'Tasso No Show', value: result.kpi.totale_appuntamenti > 0 ? `${((result.kpi.appuntamenti_no_show / result.kpi.totale_appuntamenti) * 100).toFixed(1)}%` : '0%', icon: AlertTriangle, color: result.kpi.appuntamenti_no_show > 0 ? '#f59e0b' : '#10b981' },
+                { label: 'Durata Media', value: `${result.kpi.durata_media_minuti.toFixed(0)} min`, icon: Clock, color: 'var(--color-primary)' },
+                { label: 'Tasso No Show', value: result.kpi.totale_appuntamenti > 0 ? `${((result.kpi.appuntamenti_no_show / result.kpi.totale_appuntamenti) * 100).toFixed(1)}%` : '0%', icon: AlertTriangle, color: result.kpi.appuntamenti_no_show > 0 ? 'var(--color-warning)' : 'var(--color-success)' },
               ].map(kpi => {
                 const KIcon = kpi.icon;
                 return (
-                  <div key={kpi.label} className="p-3 rounded-xl" style={{ background: `${kpi.color}08`, border: `1px solid ${kpi.color}15` }}>
+                  <div key={kpi.label} className="p-3 rounded-xl" style={{ background: 'var(--bg-base)' }}>
                     <div className="flex items-center gap-1.5 mb-1">
                       <KIcon size={12} style={{ color: kpi.color }} />
                       <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</span>
@@ -1080,13 +1080,13 @@ const InterrogazioneTab: React.FC = () => {
                         <td className="px-3 py-2.5" style={{ color: 'var(--color-text-secondary)' }}>{row.trattamento_nome}</td>
                         <td className="px-3 py-2.5">
                           {row.categoria_trattamento ? (
-                            <span className="px-1.5 py-0.5 rounded text-xs font-medium" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}>{row.categoria_trattamento}</span>
+                            <span className="px-1.5 py-0.5 rounded text-xs font-medium" style={{ background: 'var(--fill-2)', color: 'var(--color-text-secondary)' }}>{row.categoria_trattamento}</span>
                           ) : <span style={{ color: 'var(--color-text-muted)' }}>—</span>}
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'var(--color-text-secondary)' }}>{row.operatrice_cognome} {row.operatrice_nome}</td>
                         <td className="px-3 py-2.5 tabular-nums text-xs" style={{ color: 'var(--color-text-muted)' }}>{row.durata_minuti > 0 ? `${row.durata_minuti} min` : '—'}</td>
                         <td className="px-3 py-2.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: `${statoColor(row.stato)}15`, color: statoColor(row.stato) }}>{statoLabel(row.stato)}</span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: `color-mix(in srgb, ${statoColor(row.stato)} 12%, transparent)`, color: statoColor(row.stato) }}>{statoLabel(row.stato)}</span>
                         </td>
                         <td className="px-3 py-2.5 tabular-nums font-medium text-right" style={{ color: 'var(--color-text-primary)' }}>{formatCurrency(row.prezzo)}</td>
                       </tr>

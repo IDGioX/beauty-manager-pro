@@ -9,11 +9,25 @@
    I nomi delle variabili sono quelli storici, usati da tutte le pagine.
    ═══════════════════════════════════════════════════════════ */
 
+/* Registrati come colori: cambiando atmosfera l'app sfuma da un tema all'altro invece di scattare */
+@property --color-primary { syntax: '<color>'; inherits: true; initial-value: #AF5F4B; }
+@property --color-aura { syntax: '<color>'; inherits: true; initial-value: #F2A65A; }
+@media (prefers-reduced-motion: no-preference) {
+  :root { transition: --color-primary 0.7s var(--ease-out), --color-aura 0.7s var(--ease-out); }
+}
+
 :root {
   color-scheme: light;
 
   /* Accento del centro (scritto da themeStore) e derivati */
   --color-primary: #AF5F4B;
+  /* Compagno luminoso dell'accento: colora solo il fondo della finestra, mai testo o comandi */
+  --color-aura: #F2A65A;
+  /* I tre bagliori del fondo: accento in alto a sinistra (schiarito: quello pieno su chiaro fa fango),
+     aura in alto a destra e in basso a sinistra */
+  --aura-1: color-mix(in oklab, var(--color-primary-light) 62%, transparent);
+  --aura-2: color-mix(in oklab, var(--color-aura) 62%, transparent);
+  --aura-3: color-mix(in oklab, var(--color-aura) 48%, transparent);
   --color-primary-light: color-mix(in srgb, var(--color-primary) 55%, white);
   --color-primary-dark: color-mix(in srgb, var(--color-primary) 82%, black);
   --color-on-primary: #FFFFFF;
@@ -25,21 +39,23 @@
   --color-accent-light: var(--color-primary-light);
   --color-accent-dark: var(--color-primary-dark);
 
-  /* Superfici */
-  --bg-base: #F2F2F7;          /* finestra */
+  /* Superfici. I grigi prendono una punta dell'accento, come la tinta dello sfondo nelle finestre di macOS;
+     le card restano bianche: i contenuti non cambiano colore col tema */
+  --bg-base: color-mix(in oklab, var(--color-primary) 4.5%, #F2F2F7);   /* finestra */
   --canvas-rgb: 242 242 247;
-  --bg-secondary: #E9E9EE;     /* incavo, intestazioni di tabella */
-  --bg-tertiary: #E1E1E6;
+  --bg-secondary: color-mix(in oklab, var(--color-primary) 5%, #E9E9EE); /* incavo, intestazioni di tabella */
+  --bg-tertiary: color-mix(in oklab, var(--color-primary) 5%, #E1E1E6);
   --card-bg: #FFFFFF;          /* contenuti: sempre opachi */
-  --card-hover: #F7F7FA;
+  --card-hover: color-mix(in oklab, var(--color-primary) 3%, #F7F7FA);
   --input-bg: #FFFFFF;
-  --fill-1: rgb(120 120 128 / 0.16);
-  --fill-2: rgb(120 120 128 / 0.09);
+  /* Grigio traslucido con un quarto di accento (miscela premoltiplicata: alfa ≈ 0,16 e 0,09 come prima) */
+  --fill-1: color-mix(in srgb, var(--color-primary) 4%, rgb(120 120 128 / 0.13));
+  --fill-2: color-mix(in srgb, var(--color-primary) 2.5%, rgb(120 120 128 / 0.07));
 
-  /* Testo */
+  /* Testo: secondari tinti dall'accento. Muted ≥ 4,5:1 su fondo, incavo e card con tutte le 12 atmosfere */
   --color-text-primary: #1D1D1F;
-  --color-text-secondary: #48484D;
-  --color-text-muted: #6E6E73;   /* 4,5:1 su #F2F2F7 */
+  --color-text-secondary: color-mix(in oklab, var(--color-primary) 8%, #46464B);
+  --color-text-muted: color-mix(in oklab, var(--color-primary) 12%, #636368);
 
   /* Filetto e riempimento quaternario (storico: usato per entrambi) */
   --glass-border: rgb(60 60 67 / 0.13);
@@ -102,19 +118,24 @@
   --color-secondary-dark: #C7C7CC;
   --color-primary-light: color-mix(in srgb, var(--color-primary) 60%, white);
 
-  --bg-base: #111113;
+  /* Al buio l'aura si accende di più: è la luce colorata dietro il vetro */
+  --aura-1: color-mix(in oklab, var(--color-primary) 58%, transparent);
+  --aura-2: color-mix(in oklab, var(--color-aura) 40%, transparent);
+  --aura-3: color-mix(in oklab, var(--color-aura) 32%, transparent);
+
+  --bg-base: color-mix(in oklab, var(--color-primary) 6%, #111113);
   --canvas-rgb: 17 17 19;
-  --bg-secondary: #232326;
-  --bg-tertiary: #2C2C2E;
+  --bg-secondary: color-mix(in oklab, var(--color-primary) 6%, #232326);
+  --bg-tertiary: color-mix(in oklab, var(--color-primary) 6%, #2C2C2E);
   --card-bg: #1C1C1E;
-  --card-hover: #232326;
+  --card-hover: color-mix(in oklab, var(--color-primary) 4%, #232326);
   --input-bg: #232326;
-  --fill-1: rgb(120 120 128 / 0.32);
-  --fill-2: rgb(120 120 128 / 0.2);
+  --fill-1: color-mix(in srgb, var(--color-primary) 8%, rgb(120 120 128 / 0.26));
+  --fill-2: color-mix(in srgb, var(--color-primary) 5%, rgb(120 120 128 / 0.16));
 
   --color-text-primary: #F5F5F7;
-  --color-text-secondary: #C7C7CC;
-  --color-text-muted: #98989F;
+  --color-text-secondary: color-mix(in oklab, var(--color-primary) 8%, #C7C7CC);
+  --color-text-muted: color-mix(in oklab, var(--color-primary) 10%, #A0A0A7);
 
   --glass-border: rgb(235 235 245 / 0.12);
   --glass-shadow: rgb(0 0 0 / 0.4);
@@ -292,9 +313,10 @@ html, body {
 
   /* ═══ Vetro vero su macOS: dietro la finestra c'è la scrivania sfocata dal sistema ═══ */
   .vibrancy, .vibrancy body, .vibrancy #root { background: transparent; }
-  .vibrancy .app-shell {
-    /* Il fondo resta velato: lo sfondo traspare in modo uniforme, i contenuti stanno su superfici opache */
-    background: rgb(var(--canvas-rgb) / calc(1 - var(--glass-clarity) * 0.55));
+  /* Col vetro opaco vale la regola normale di .app-shell: aura sul fondo pieno */
+  .vibrancy:not([data-glass="off"]) .app-shell {
+    /* Il fondo resta velato: la scrivania traspare sotto l'aura del tema, i contenuti stanno su superfici opache */
+    background: var(--aura), rgb(var(--canvas-rgb) / calc(1 - var(--glass-clarity) * 0.55));
   }
   /* Il menu è più trasparente del fondo: si legge come una lastra di vetro */
   .vibrancy .sidebar {
@@ -302,15 +324,24 @@ html, body {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .vibrancy[data-glass="off"] .app-shell { background: var(--bg-base); }
+  /* Vetro opaco: menu, barra in alto e sue capsule stanno sopra il fondo fermo, quindi si dipinge l'aura
+     allineata alla finestra con un velo sopra: lo stesso aspetto del vetro smerigliato, senza trasparenza né sfocatura */
+  [data-glass="off"] :is(.sidebar, .app-header-glass, .app-header .back-capsule, .app-header .search-capsule) {
+    background-color: var(--bg-base);
+    background-image: linear-gradient(rgb(var(--glass-fill) / 0.74), rgb(var(--glass-fill) / 0.74)), var(--aura);
+    background-attachment: fixed;
+  }
 
   /* ═══ Guscio ═══ */
-  /* Un solo fondo statico, appena tinto dal colore del centro: dà al vetro qualcosa da mostrare */
+  /* Aura: il fondo statico della finestra, dipinto dai due colori del tema come uno sfondo Apple.
+     Si vede attorno ai pannelli e attraverso il menu di vetro; ferma, così il vetro non ricalcola la sfocatura */
   .app-shell {
-    background:
-      radial-gradient(1100px 720px at -8% -12%, color-mix(in srgb, var(--color-primary) 13%, transparent), transparent 62%),
-      radial-gradient(900px 640px at 108% 112%, color-mix(in srgb, var(--color-primary) 6%, transparent), transparent 60%),
-      var(--bg-base);
+    /* I bagliori stanno dove la cornice si vede: barra in alto e colonna del menu */
+    --aura:
+      radial-gradient(60% 75% at 0% 0%, var(--aura-1), transparent),
+      radial-gradient(60% 70% at 100% 0%, var(--aura-2), transparent),
+      radial-gradient(45% 75% at 0% 100%, var(--aura-3), transparent);
+    background: var(--aura), var(--bg-base);
   }
   .sidebar {
     border-radius: 22px;
@@ -325,19 +356,188 @@ html, body {
 
 
   .sidebar-item {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.625rem;
     width: 100%;
-    height: 34px;
-    padding: 0 0.75rem;
-    border-radius: 10px;
+    height: 38px;
+    padding: 0 5px; /* il cerchio dell'icona resta concentrico alla capsula */
+    border-radius: 999px;
     font-size: 14px;
     text-align: left;
     color: var(--color-text-primary);
   }
   .sidebar-item:hover { background: var(--fill-2); }
   .sidebar-item.is-active { background: var(--fill-1); font-weight: 600; }
+  /* Voci del menu: lo sfondo lo danno le pillole che scivolano (Sidebar.tsx) */
+  .sidebar-nav .sidebar-item:is(:hover, .is-active) { background: none; }
+  .sidebar-nav .sidebar-item.is-active { color: var(--bg-base); }
+  .sidebar-item > :not(.sidebar-pill) { position: relative; z-index: 1; }
+  .sidebar-pill { position: absolute; inset: 0; border-radius: inherit; background: var(--fill-2); }
+  .sidebar-pill.is-active { background: var(--color-text-primary); box-shadow: var(--shadow-float); }
+  .sidebar-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: var(--color-primary);
+    background: var(--card-bg);
+    box-shadow: 0 0 0 0.5px var(--glass-border);
+    transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+  }
+  .sidebar.is-compact .sidebar-icon { width: 32px; height: 32px; }
+  .sidebar-item.is-active .sidebar-icon { background: var(--color-primary); color: var(--color-on-primary); box-shadow: none; }
+  /* In cima al menu: nome del centro e, sotto, chi sta usando il programma */
+  .sidebar-brand-nome {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sidebar-brand-sotto { margin-top: 3px; font-size: 13px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sidebar-meta { margin-left: auto; padding-right: 8px; font-size: 12px; font-weight: 400; white-space: nowrap; color: var(--color-text-muted); }
+  .sidebar-item.is-active .sidebar-meta { color: color-mix(in srgb, var(--bg-base) 62%, transparent); }
+
+  /* ═══ Scheda di un elemento: si legge e si modifica nello stesso posto, come Contatti del Mac ═══ */
+  .scheda-testata { display: flex; align-items: center; gap: 14px; padding: 18px 24px 14px; flex-shrink: 0; }
+  .scheda-immagine {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 600;
+    background: var(--fill-1);
+    color: var(--color-text-secondary);
+  }
+  .scheda-titolo { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scheda-sotto { margin-top: 2px; font-size: 14px; color: var(--color-text-secondary); }
+  .scheda-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 24px 14px; flex-shrink: 0; }
+  .scheda-corpo { display: flex; flex-direction: column; gap: 24px; max-width: 720px; padding: 4px 24px 32px; }
+  .scheda-sezione-titolo { padding: 0 2px 6px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .scheda-sezione-aiuto { padding: 6px 2px 0; font-size: 13px; color: var(--color-text-muted); }
+  .scheda-gruppo { border-radius: var(--radius-md); background: var(--bg-base); box-shadow: 0 0 0 0.5px var(--glass-border); }
+  .scheda-riga {
+    display: grid;
+    grid-template-columns: minmax(110px, 30%) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 16px;
+    min-height: 44px;
+    padding: 11px 14px;
+  }
+  .scheda-riga:has(.field) { padding-block: 7px; }
+  /* Le aree di testo non hanno una linea di base utile: l'etichetta si allinea alla prima riga */
+  .scheda-riga:has(textarea) { align-items: start; }
+  .scheda-riga:has(textarea) > .scheda-etichetta { padding-top: 8px; }
+  .scheda-riga + .scheda-riga { border-top: 0.5px solid var(--glass-border); }
+  .scheda-riga-si { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .scheda-etichetta { font-size: 14px; color: var(--color-text-secondary); }
+  .scheda-valore { min-width: 0; font-size: 15px; color: var(--color-text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .scheda-avviso {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    background: color-mix(in srgb, var(--color-danger) 10%, var(--card-bg));
+    color: var(--color-danger);
+  }
+  .elenco-immagine {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--fill-1);
+    color: var(--color-text-secondary);
+  }
+  .interruttore { position: relative; flex-shrink: 0; width: 38px; height: 22px; border-radius: 999px; background: var(--fill-1); }
+  .interruttore[aria-checked="true"] { background: var(--color-success); }
+  .interruttore::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    transition: translate var(--dur) var(--ease-spring);
+  }
+  .interruttore[aria-checked="true"]::after { translate: 16px 0; }
+
+  /* ═══ Scheda scura: sempre scura, anche col tema chiaro, come un display ═══ */
+  .scheda-scura {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    /* Un bagliore del tema nell'angolo, come una carta di Wallet */
+    background:
+      radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-primary) 34%, transparent), transparent),
+      radial-gradient(70% 90% at 100% 100%, color-mix(in oklab, var(--color-aura) 18%, transparent), transparent),
+      #141416;
+    color: #F5F5F7;
+    box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.08), var(--shadow-float);
+  }
+  /* Al buio il fondo è quasi uguale alla scheda: più nera e con un filo di luce sul bordo, come il vetro di un display */
+  .dark .scheda-scura {
+    background-color: #0A0A0C;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 0.5px rgb(255 255 255 / 0.16), var(--shadow-float);
+  }
+  .scheda-scura-icona { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 999px; background: rgb(255 255 255 / 0.08); color: var(--color-primary); }
+  .scheda-scura-chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: rgb(255 255 255 / 0.08); color: rgb(255 255 255 / 0.72); }
+  .scheda-scura-grafico { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 96px; }
+  .scheda-scura-media { position: absolute; inset-inline: 0; border-top: 1px dashed rgb(255 255 255 / 0.22); }
+  .scheda-scura-colonna { position: relative; }
+  .scheda-scura-barra {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    border-radius: 7px;
+    background: rgb(255 255 255 / 0.14);
+    transform-origin: bottom;
+    animation: barra-in 0.6s var(--ease-out) both;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .scheda-scura-colonna:hover .scheda-scura-barra { background: rgb(255 255 255 / 0.32); }
+  /* Oggi a righe, come un valore ancora in corso */
+  .scheda-scura-barra.is-oggi,
+  .scheda-scura-colonna:hover .scheda-scura-barra.is-oggi {
+    background: repeating-linear-gradient(135deg, var(--color-primary) 0 3px, color-mix(in srgb, var(--color-primary) 30%, transparent) 3px 6px);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+  }
+  .scheda-scura-valore {
+    position: absolute;
+    left: 50%;
+    z-index: 1;
+    translate: -50% 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #fff;
+    color: #141416;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out);
+  }
+  .scheda-scura-colonna:hover .scheda-scura-valore { opacity: 1; translate: -50% 0; }
+
+  /* All'apertura le scritte entrano dopo il pannello, una sezione dopo l'altra */
+  .sidebar:not(.is-compact) .sidebar-label { animation: sidebar-label-in 0.32s var(--ease-out) both; animation-delay: calc(60ms + var(--i, 0) * 25ms); }
 
   .icon-button {
     display: inline-grid;
@@ -829,6 +1029,8 @@ html, body {
 }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sidebar-label-in { from { opacity: 0; translate: -6px 0; } }
+@keyframes barra-in { from { scale: 1 0; } }
 
 @keyframes fade-in-up {
   from { opacity: 0; transform: translateY(6px); }

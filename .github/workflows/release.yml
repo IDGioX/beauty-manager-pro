@@ -7,7 +7,27 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Una sola bozza creata prima delle build: GitHub permette più bozze con lo stesso tag,
+  # e tre build che la cercano/creano in parallelo ne farebbero due con i file divisi
+  create-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.r.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(jq -r .version src-tauri/tauri.conf.json)
+          ID=$(gh api "repos/${{ github.repository }}/releases" -f tag_name="v$V" -f target_commitish="$GITHUB_SHA" \
+            -f name="Beauty Manager Pro v$V" -f body="Aggiornamento Beauty Manager Pro" -F draft=true --jq .id)
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
   release:
+    needs: create-release
     permissions:
       contents: write
     strategy:
@@ -48,11 +68,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: v__VERSION__
-          releaseName: 'Beauty Manager Pro v__VERSION__'
-          releaseBody: 'Aggiornamento Beauty Manager Pro'
-          releaseDraft: false
-          prerelease: false
+          # Bozza (creata da create-release): i clienti restano sulla versione pubblicata
+          # (latest.json di "latest") finché non si preme Publish, dopo la prova su un PC vero
+          releaseId: ${{ needs.create-release.outputs.id }}
           args: ${{ matrix.args }}
 
       # DOPO tauri-action: raccoglie nsis.zip e sig generati

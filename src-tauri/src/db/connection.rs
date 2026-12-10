@@ -1,7 +1,6 @@
 use sqlx::{SqlitePool, sqlite::{SqliteConnectOptions, SqlitePoolOptions}};
 use std::str::FromStr;
-use std::path::PathBuf;
-use crate::error::{AppError, AppResult};
+use crate::error::AppResult;
 
 pub struct Database {
     pub pool: SqlitePool,
@@ -19,28 +18,15 @@ impl Database {
             .await?;
 
         // Verifica colonne necessarie prima delle migration (sicurezza per backup da versioni precedenti)
-        Self::ensure_compat(&pool).await;
+        ensure_backup_compatibility(&pool).await;
 
-        // Esegui le migrations
-        sqlx::migrate!("./migrations")
-            .run(&pool)
-            .await?;
+        // Una migrazione che questo programma non conosce l'ha applicata una versione più nuova:
+        // chi torna a una versione precedente deve poter aprire lo stesso i suoi dati
+        let mut migrator = sqlx::migrate!("./migrations");
+        migrator.set_ignore_missing(true);
+        migrator.run(&pool).await?;
 
         Ok(Database { pool })
-    }
-
-    pub fn get_database_path() -> PathBuf {
-        // In produzione, usa la directory dati dell'app
-        // Per ora, usiamo una directory locale
-        let mut path = std::env::current_dir()
-            .unwrap_or_else(|_| PathBuf::from("."));
-
-        path.push("beauty_manager.db");
-        path
-    }
-
-    async fn ensure_compat(pool: &SqlitePool) {
-        ensure_backup_compatibility(pool).await;
     }
 }
 

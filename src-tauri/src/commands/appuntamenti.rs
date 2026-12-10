@@ -1,5 +1,5 @@
 // Commands per la gestione degli appuntamenti
-use crate::error::{AppResult, AppError};
+use crate::error::AppResult;
 use crate::models::{Appuntamento, AppuntamentoWithDetails, CreateAppuntamentoInput, UpdateAppuntamentoInput};
 use std::sync::Arc;
 use tokio::sync::Mutex;

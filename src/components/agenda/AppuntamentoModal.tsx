@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { SearchableSelect } from '../ui/SearchableSelect';
+import { elenco } from '../ui/Scheda';
 import { Textarea } from '../ui/Textarea';
 import { useAgendaStore } from '../../stores/agendaStore';
 import { ProdottiUsatiSection, ProdottoUsato } from './ProdottiUsatiSection';
@@ -681,22 +682,27 @@ export const AppuntamentoModal: React.FC = () => {
     }, 150);
   };
 
+  // Cosa manca per salvare: il pulsante resta spento e sopra dice cosa compilare (come nelle schede)
+  const fineNonValida = !!dataOraInizio && !!dataOraFine && new Date(dataOraFine) <= new Date(dataOraInizio);
+  const mancano = [
+    !clienteId && 'il cliente',
+    !operatriceId && "l'operatore",
+    trattamentoIds.length === 0 && (collegaPacchetto ? 'un trattamento del pacchetto' : 'un trattamento'),
+    !dataOraInizio && "l'ora di inizio",
+    !dataOraFine && "l'ora di fine",
+    fineNonValida && "una fine dopo l'inizio",
+  ].filter(Boolean) as string[];
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
 
     try {
-      if (!clienteId || !operatriceId || trattamentoIds.length === 0 || !dataOraInizio || !dataOraFine) {
-        throw new Error('Compilare tutti i campi obbligatori');
-      }
+      if (mancano.length > 0) throw new Error(`Manca ${elenco(mancano)}.`);
 
       const startDate = new Date(dataOraInizio);
       const endDate = new Date(dataOraFine);
-
-      if (endDate <= startDate) {
-        throw new Error('La data di fine deve essere successiva alla data di inizio');
-      }
 
       // Cattura dati pacchetto PRIMA della creazione (il modal si chiude dopo createAppuntamento)
       const shouldLinkPkg = collegaPacchetto && !!selectedPacchettoClienteId && selectedNumeroSeduta > 0;
@@ -1447,8 +1453,8 @@ export const AppuntamentoModal: React.FC = () => {
                 disabled={isLoading}
               />
             </div>
-            {/* Trattamenti: nascosto quando collegato a pacchetto */}
-            {!collegaPacchetto && (
+            {/* Trattamenti: nascosto quando collegato a un pacchetto che ha i suoi; se non ne ha, si scelgono qui */}
+            {(!collegaPacchetto || trattamentiPacchetto.length === 0) && (
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <label className="field-label !mb-0">
@@ -1488,6 +1494,7 @@ export const AppuntamentoModal: React.FC = () => {
               onChange={(e) => { fineFissataRef.current = true; setDataOraFine(e.target.value); }}
               required
               disabled={isLoading}
+              error={fineNonValida ? "Deve essere dopo l'inizio" : undefined}
             />
           </div>
           {orarioWarning && (
@@ -1597,7 +1604,13 @@ export const AppuntamentoModal: React.FC = () => {
         {/* Azioni sempre a vista in fondo al pannello: Salva a tutta larghezza, sotto le azioni secondarie.
             Niente "Annulla": il pannello si chiude con la X o con Esc. */}
         <div className="sticky bottom-0 z-10 -mx-5 -mb-5 px-5 pt-4 pb-5 mt-2 flex flex-col gap-2" style={{ borderTop: '1px solid var(--glass-border)', background: 'var(--card-bg)' }}>
-          <Button type="submit" size="lg" loading={isLoading} className="w-full">
+          {mancano.length > 0 && (
+            <p role="status" className="flex items-center justify-center gap-1.5 text-[13px] font-medium text-center" style={{ color: 'var(--color-text-secondary)' }}>
+              <AlertTriangle size={14} aria-hidden className="shrink-0" style={{ color: 'var(--color-warning)' }} />
+              Per {modalMode === 'create' ? 'prenotare' : 'salvare'} manca{mancano.length > 1 ? 'no' : ''} {elenco(mancano)}
+            </p>
+          )}
+          <Button type="submit" size="lg" loading={isLoading} disabled={mancano.length > 0} className="w-full">
             {!isLoading && <Save size={16} aria-hidden />}
             {modalMode === 'create' ? 'Prenota' : 'Salva le modifiche'}
           </Button>

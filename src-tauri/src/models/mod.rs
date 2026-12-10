@@ -11,7 +11,7 @@ pub mod analytics;
 pub mod license;
 pub mod comunicazione;
 
-pub use cliente::{Cliente, CreateClienteInput, UpdateClienteInput};
+pub use cliente::{Cliente, CreateClienteInput};
 pub use operatrice::{Operatrice, CreateOperatriceInput, UpdateOperatriceInput};
 pub use trattamento::{
     Trattamento, TrattamentoWithCategoria, CategoriaTrattamento,
@@ -30,21 +30,20 @@ pub use magazzino::{
     CreateCaricoInput, CreateScaricoInput, CreateInventarioInput, CreateResoInput,
     FiltriMovimenti, AlertProdotto, AlertCount, ReportConsumiResult, ValoreMagazzino,
     // Inventario
-    Inventario, RigaInventario, RigaInventarioWithProdotto,
+    Inventario, RigaInventarioWithProdotto,
     CreateSessioneInventarioInput, CreateRigaInventarioInput, UpdateRigaInventarioInput,
     InventarioRiepilogo
 };
-pub use azienda::{Azienda, UpdateAziendaInput};
+pub use azienda::Azienda;
 pub use user::{
     User, UserSettings, UserSession,
     LoginInput, AuthResponse, CreateUserInput, UpdateUserInput, UpdateUserSettingsInput
 };
 pub use export::{ExportAgendaInput, ExportResult};
-pub use analytics::*;
-pub use license::{License, LicenseInfo, ValidationLog, GeneratedKey};
+pub use license::{License, LicenseInfo, GeneratedKey};
 pub use comunicazione::{
     TemplateMesaggio, CreateTemplateInput, UpdateTemplateInput,
-    Comunicazione, ComunicazioneWithCliente,
+    ComunicazioneWithCliente,
     ConfigSmtp, SaveSmtpConfigInput,
     ConfigScheduler, SaveSchedulerConfigInput,
     CampagnaMarketing, CreateCampagnaInput, CampagnaDestinatario,

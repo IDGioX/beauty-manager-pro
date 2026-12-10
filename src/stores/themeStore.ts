@@ -50,6 +50,7 @@ function applyToDocument(config: ThemeConfig, palette: ColorPalette): 'light' | 
 
   root.classList.toggle('dark', mode === 'dark');
   root.style.setProperty('--color-primary', mode === 'dark' ? palette.dark : palette.light);
+  root.style.setProperty('--color-aura', palette.aura);
   root.style.setProperty('--font-size-base', FONT_SIZE_MAP[config.fontSize] ?? FONT_SIZE_MAP.base);
 
   const clarity = Math.min(1, Math.max(0, config.glassClarity ?? DEFAULT_CONFIG.glassClarity));

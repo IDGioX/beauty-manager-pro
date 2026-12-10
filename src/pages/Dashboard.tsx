@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  TrendingUp, TrendingDown, ChevronRight, Cake, UserX, PackageX, CalendarX2,
+  ChevronRight, Cake, UserX, PackageX, CalendarX2,
   RefreshCw, SlidersHorizontal, RotateCcw, GripVertical, Clock,
 } from 'lucide-react';
 import { Reorder, useDragControls } from 'framer-motion';
-import { dashboardService, DashboardCompleto } from '../services/dashboard';
+import { dashboardService, DashboardCompleto, type FatturatoGiorno } from '../services/dashboard';
 import { useAuthStore } from '../stores/authStore';
 import { useAnimatedCounter } from '../hooks/useAnimatedCounter';
 import { DashboardCharts } from '../components/dashboard/DashboardCharts';
+import { SchedaIncasso } from '../components/dashboard/SchedaIncasso';
 import { useDashboardStore, DashboardSection, DashboardSectionId } from '../stores/dashboardStore';
 import { InfoTooltip } from '../components/ui/InfoTooltip';
 
@@ -38,13 +39,6 @@ function formatEuroDecimal(value: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
-}
-
-function calcTrendPercent(oggi: number, confronto: number): { value: number; positive: boolean } | null {
-  if (confronto === 0 && oggi === 0) return null;
-  if (confronto === 0) return { value: 100, positive: true };
-  const pct = ((oggi - confronto) / confronto) * 100;
-  return { value: Math.abs(Math.round(pct)), positive: pct >= 0 };
 }
 
 function formatAttesa(minuti: number): string {
@@ -98,14 +92,6 @@ const Section: React.FC<{ title: string; action?: React.ReactNode; children: Rea
 const Muted: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <span className={className} style={{ color: 'var(--color-text-muted)' }}>{children}</span>
 );
-
-const Trend: React.FC<{ trend: { value: number; positive: boolean } | null; label: string }> = ({ trend, label }) =>
-  trend ? (
-    <span className="inline-flex items-center gap-1 tabular" style={{ color: trend.positive ? 'var(--color-success)' : 'var(--color-danger)' }}>
-      {trend.positive ? <TrendingUp size={13} aria-hidden /> : <TrendingDown size={13} aria-hidden />}
-      {trend.positive ? '+' : '−'}{trend.value}% {label}
-    </span>
-  ) : null;
 
 // Barra di avanzamento: il colore si accende solo quando segnala qualcosa
 const Meter: React.FC<{ value: number; tone?: string; label: string }> = ({ value, tone = 'var(--color-primary)', label }) => (
@@ -228,6 +214,7 @@ const CustomizePanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntamento, onOpenCliente }) => {
   const user = useAuthStore((state) => state.user);
   const [data, setData] = useState<DashboardCompleto | null>(null);
+  const [giorni, setGiorni] = useState<FatturatoGiorno[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const { sections, isCustomizing, setCustomizing } = useDashboardStore();
@@ -240,7 +227,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
     setLoading(true);
     setLoadError(false);
     try {
-      setData(await dashboardService.getDashboardCompleto());
+      const [completo, grafici] = await Promise.all([dashboardService.getDashboardCompleto(), dashboardService.getChartData()]);
+      setData(completo);
+      setGiorni(grafici.fatturato_giornaliero);
     } catch (error) {
       console.error('Errore caricamento dashboard:', error);
       setLoadError(true);
@@ -250,11 +239,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
   };
 
   const dataFormattata = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
-  const trendVsIeri = data ? calcTrendPercent(data.fatturato_oggi, data.fatturato_ieri) : null;
-  const trendVsSettimanaScorsa = data ? calcTrendPercent(data.fatturato_oggi, data.fatturato_stesso_giorno_settimana_scorsa) : null;
 
   // ============================================
-  // OGGI: il prossimo cliente guida, i numeri della giornata accanto
+  // OGGI: la scheda scura dell'incasso guida, prossimo cliente e numeri della giornata accanto
   // ============================================
 
   const renderOggi = () => {
@@ -272,13 +259,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
       : [];
 
     return (
-      <div className="surface grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {giorni ? <SchedaIncasso giorni={giorni} /> : <div className="scheda-scura min-h-[280px]" aria-busy="true" />}
+
+        <div className="flex flex-col gap-4 min-w-0">
         {/* Prossimo cliente */}
         <button
           type="button"
           disabled={!prossimo}
           onClick={() => prossimo && onOpenAppuntamento?.(prossimo.id)}
-          className="text-left p-6 flex flex-col justify-between gap-6 disabled:cursor-default enabled:hover:bg-[var(--card-hover)] transition-colors"
+          className="surface flex-1 text-left p-5 flex flex-col justify-between gap-5 disabled:cursor-default enabled:hover:bg-[var(--card-hover)] transition-colors"
         >
           <div className="flex items-center gap-2 text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>
             <Clock size={15} aria-hidden style={{ color: 'var(--color-primary)' }} />
@@ -311,58 +301,37 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
           )}
         </button>
 
-        {/* Numeri della giornata */}
-        <div className="divide-y lg:border-l" style={{ borderColor: 'var(--glass-border)' }}>
-          <button type="button" onClick={() => onNavigate?.('agenda')} className="w-full text-left px-6 py-4 hover:bg-[var(--card-hover)] transition-colors flex items-start gap-4" style={{ borderColor: 'var(--glass-border)' }}>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Appuntamenti
-                <InfoTooltip text="Appuntamenti di oggi, esclusi gli annullati, divisi per stato." />
-              </p>
-              <div className="mt-1 text-[13px] flex flex-wrap gap-x-3 gap-y-0.5">
-                {loading ? <Skeleton className="h-4 w-40" /> : statiOggi.length > 0 ? statiOggi.map((s) => (
-                  <span key={s.label} className="inline-flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.color }} aria-hidden />
-                    <span className="tabular">{s.n}</span> {s.label}
-                  </span>
-                )) : <Muted>Nessuno oggi</Muted>}
-              </div>
-            </div>
-            <span className="text-[28px] font-bold tabular leading-none mt-1">
+        {/* Numeri della giornata, in due tessere */}
+        <div className="grid grid-cols-2 gap-4">
+          <button type="button" onClick={() => onNavigate?.('agenda')} className="surface min-w-0 text-left p-4 hover:bg-[var(--card-hover)] transition-colors">
+            <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+              Appuntamenti
+              <InfoTooltip text="Appuntamenti di oggi, esclusi gli annullati, divisi per stato." />
+            </p>
+            <p className="text-[34px] font-semibold tabular leading-none mt-2" style={{ letterSpacing: '-0.03em' }}>
               {loading ? '–' : <AnimatedNumber value={app?.totale ?? 0} />}
-            </span>
+            </p>
+            <div className="mt-2.5 text-[13px] flex flex-wrap gap-x-3 gap-y-0.5">
+              {loading ? <Skeleton className="h-4 w-32" /> : statiOggi.length > 0 ? statiOggi.map((s) => (
+                <span key={s.label} className="inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.color }} aria-hidden />
+                  <span className="tabular">{s.n}</span> {s.label}
+                </span>
+              )) : <Muted>Nessuno oggi</Muted>}
+            </div>
           </button>
 
-          <div className="px-6 py-4 flex items-start gap-4" style={{ borderColor: 'var(--glass-border)' }}>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Incasso
-                <InfoTooltip text="Appuntamenti conclusi e in corso di oggi, più i pagamenti dei pacchetti incassati oggi. Gli omaggi non contano. Il confronto è con ieri e con lo stesso giorno della settimana scorsa." />
-              </p>
-              <div className="mt-1 text-[13px] flex flex-wrap gap-x-3 gap-y-0.5">
-                {loading ? <Skeleton className="h-4 w-40" /> : (trendVsIeri || trendVsSettimanaScorsa) ? (
-                  <>
-                    <Trend trend={trendVsIeri} label="su ieri" />
-                    <Trend trend={trendVsSettimanaScorsa} label="sulla settimana scorsa" />
-                  </>
-                ) : <Muted>Ancora nessun incasso</Muted>}
-              </div>
-            </div>
-            <span className="text-[28px] font-bold tabular leading-none mt-1">
-              {loading ? '–' : <AnimatedEuro value={data?.fatturato_oggi ?? 0} />}
-            </span>
-          </div>
-
-          <button type="button" onClick={() => onNavigate?.('agenda')} className="w-full text-left px-6 py-4 hover:bg-[var(--card-hover)] transition-colors" style={{ borderColor: 'var(--glass-border)' }}>
-            <div className="flex items-start gap-4">
-              <p className="flex-1 text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
-                Agenda occupata
-                <InfoTooltip text="Quanto è piena l'agenda di oggi rispetto agli orari del centro e alle operatrici attive." />
-              </p>
-              <div className="text-[28px] font-bold tabular leading-none">{loading ? '–' : `${Math.round(sat)}%`}</div>
-            </div>
-            <div className="mt-3"><Meter value={sat} label="Agenda occupata oggi" /></div>
+          <button type="button" onClick={() => onNavigate?.('agenda')} className="surface min-w-0 text-left p-4 hover:bg-[var(--card-hover)] transition-colors">
+            <p className="text-sm flex items-center gap-1" style={{ color: 'var(--color-text-secondary)' }}>
+              Agenda occupata
+              <InfoTooltip text="Quanto è piena l'agenda di oggi rispetto agli orari del centro e alle operatrici attive." />
+            </p>
+            <p className="text-[34px] font-semibold tabular leading-none mt-2" style={{ letterSpacing: '-0.03em' }}>
+              {loading ? '–' : `${Math.round(sat)}%`}
+            </p>
+            <div className="mt-3.5"><Meter value={sat} label="Agenda occupata oggi" /></div>
           </button>
+        </div>
         </div>
       </div>
     );
@@ -432,7 +401,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
               style={{ borderColor: 'var(--glass-border)' }}
             >
               <span
-                className="w-8 h-8 rounded-[9px] grid place-items-center shrink-0"
+                className="w-8 h-8 rounded-full grid place-items-center shrink-0"
                 style={{
                   background: attiva ? r.tone : 'var(--fill-2)',
                   color: attiva ? '#fff' : 'var(--color-text-muted)',
@@ -559,12 +528,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
       {loading ? (
         <div className="p-4 space-y-3"><Skeleton className="h-11" /><Skeleton className="h-11" /><Skeleton className="h-11" /></div>
       ) : data && data.prossimi_appuntamenti.length > 0 ? (
-        <ul className="divide-y" style={{ borderColor: 'var(--glass-border)' }}>
-          {data.prossimi_appuntamenti.map((app) => {
+        <ul className="py-1.5">
+          {data.prossimi_appuntamenti.map((app, i, tutti) => {
             const inizio = new Date(app.data_ora_inizio);
             const isOggi = inizio.toDateString() === new Date().toDateString();
             return (
-              <li key={app.id} style={{ borderColor: 'var(--glass-border)' }}>
+              <li key={app.id}>
                 <button
                   type="button"
                   onClick={() => onOpenAppuntamento?.(app.id)}
@@ -578,7 +547,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onOpenAppuntam
                       {isOggi ? 'oggi' : inizio.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}
                     </span>
                   </span>
-                  <span className="w-1 self-stretch rounded-full shrink-0" style={{ background: app.operatrice_colore || 'var(--color-primary)' }} aria-hidden />
+                  {/* Linea del tempo: un pallino per appuntamento, col colore dell'operatrice */}
+                  <span className="relative self-stretch w-3 shrink-0 -my-3 flex justify-center" aria-hidden>
+                    <span
+                      className="absolute w-px"
+                      style={{ background: 'var(--glass-border)', top: i === 0 ? '50%' : 0, bottom: i === tutti.length - 1 ? '50%' : 0 }}
+                    />
+                    <span
+                      className="relative self-center w-3 h-3 rounded-full"
+                      style={{ background: app.operatrice_colore || 'var(--color-primary)', boxShadow: '0 0 0 3px var(--card-bg)' }}
+                    />
+                  </span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-[15px] font-medium truncate">{app.cliente_nome} {app.cliente_cognome}</span>
                     <span className="block text-[13px] truncate" style={{ color: 'var(--color-text-secondary)' }}>

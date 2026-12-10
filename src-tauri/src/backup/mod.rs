@@ -3,7 +3,7 @@ use crate::db::connection::ensure_backup_compatibility;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
-use sqlx::{Row, SqlitePool};
+use sqlx::SqlitePool;
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 
@@ -41,19 +41,11 @@ pub struct BackupInfo {
 }
 
 /// Crea un backup del database in formato ZIP
-pub fn create_backup(
-    db_path: &Path,
+pub async fn create_backup(
+    pool: &SqlitePool,
     backup_dir: &Path,
     description: Option<String>,
 ) -> AppResult<PathBuf> {
-    // Verifica che il database esista
-    if !db_path.exists() {
-        return Err(AppError::NotFound(format!(
-            "Database non trovato: {}",
-            db_path.display()
-        )));
-    }
-
     // Crea la directory di backup se non esiste
     if !backup_dir.exists() {
         fs::create_dir_all(backup_dir)?;
@@ -67,15 +59,23 @@ pub fn create_backup(
     );
     let backup_path = backup_dir.join(&backup_filename);
 
-    // Ottieni dimensione database
-    let db_size = fs::metadata(db_path)?.len();
+    // Copia fatta da SQLite, coerente anche mentre l'app scrive: leggere il file a mano
+    // nel momento di una scrittura dava un backup rovinato
+    let copia = std::env::temp_dir().join(format!("bmp_backup_{}.db", uuid::Uuid::new_v4()));
+    sqlx::query("VACUUM INTO ?1")
+        .bind(copia.to_string_lossy().to_string())
+        .execute(pool)
+        .await?;
+    let buffer = fs::read(&copia);
+    let _ = fs::remove_file(&copia);
+    let buffer = buffer?;
 
     // Crea metadata
     let metadata = BackupMetadata {
         version: "1.0".to_string(),
         created_at: timestamp,
         app_version: env!("CARGO_PKG_VERSION").to_string(),
-        database_size: db_size,
+        database_size: buffer.len() as u64,
         description,
     };
 
@@ -90,9 +90,6 @@ pub fn create_backup(
 
     // Aggiungi database al ZIP
     zip.start_file("beauty_manager.db", options)?;
-    let mut db_file = File::open(db_path)?;
-    let mut buffer = Vec::new();
-    db_file.read_to_end(&mut buffer)?;
     zip.write_all(&buffer)?;
 
     // Aggiungi metadata al ZIP
@@ -104,51 +101,6 @@ pub fn create_backup(
     zip.finish()?;
 
     Ok(backup_path)
-}
-
-/// Ripristina un backup dal file ZIP
-pub fn restore_backup(backup_path: &Path, target_db_path: &Path) -> AppResult<BackupMetadata> {
-    // Verifica che il file di backup esista
-    if !backup_path.exists() {
-        return Err(AppError::NotFound(format!(
-            "File di backup non trovato: {}",
-            backup_path.display()
-        )));
-    }
-
-    // Apri ZIP
-    let file = File::open(backup_path)?;
-    let mut archive = ZipArchive::new(file)?;
-
-    // Estrai e valida metadata
-    let metadata = {
-        let mut metadata_file = archive
-            .by_name("metadata.json")
-            .map_err(|_| AppError::InvalidInput("Backup corrotto: metadata.json mancante".to_string()))?;
-
-        let mut metadata_content = String::new();
-        metadata_file.read_to_string(&mut metadata_content)?;
-        serde_json::from_str::<BackupMetadata>(&metadata_content)?
-    };
-
-    // Estrai database
-    let mut db_file = archive
-        .by_name("beauty_manager.db")
-        .map_err(|_| AppError::InvalidInput("Backup corrotto: beauty_manager.db mancante".to_string()))?;
-
-    // Crea backup del database corrente se esiste
-    if target_db_path.exists() {
-        let backup_current = target_db_path.with_extension("db.backup");
-        fs::copy(target_db_path, backup_current)?;
-    }
-
-    // Scrivi database estratto
-    let mut target_file = File::create(target_db_path)?;
-    let mut buffer = Vec::new();
-    db_file.read_to_end(&mut buffer)?;
-    target_file.write_all(&buffer)?;
-
-    Ok(metadata)
 }
 
 /// Lista tutti i backup disponibili in una directory
@@ -256,12 +208,6 @@ const GENERATED_COLUMNS: &[(&str, &str)] = &[
     ("righe_inventario", "differenza"),
 ];
 
-/// Tabelle da NON toccare mai
-const SYSTEM_TABLES: &[&str] = &[
-    "_sqlx_migrations", "_migration_check",
-    "license", "license_validation_log",
-];
-
 /// Cleanup guard per temp DB
 struct TempDbCleanup { path: PathBuf }
 impl Drop for TempDbCleanup {
@@ -289,18 +235,15 @@ pub async fn restore_backup_selective(
         return Err(AppError::NotFound(format!("Backup non trovato: {}", backup_path.display())));
     }
 
-    // Pre-restore safety backup del DB main corrente
-    let main_db_path = app_data_dir.join("beauty_manager.db");
+    // Pre-restore safety backup del DB main corrente, fatto da SQLite come i backup (coerente)
     let safety_path = app_data_dir.join(format!(
         "beauty_manager.db.pre_restore_{}",
         Utc::now().format("%Y%m%d_%H%M%S")
     ));
-    if main_db_path.exists() {
-        if let Err(e) = fs::copy(&main_db_path, &safety_path) {
-            log_restore(app_data_dir, &format!("WARN: copia safety fallita: {}", e));
-        } else {
-            log_restore(app_data_dir, &format!("Safety backup creato: {}", safety_path.display()));
-        }
+    if let Err(e) = sqlx::query("VACUUM INTO ?1").bind(safety_path.to_string_lossy().to_string()).execute(pool).await {
+        log_restore(app_data_dir, &format!("WARN: copia safety fallita: {}", e));
+    } else {
+        log_restore(app_data_dir, &format!("Safety backup creato: {}", safety_path.display()));
     }
 
     // Estrai il DB dal ZIP in un file temporaneo (cleanup automatico)
@@ -324,10 +267,44 @@ pub async fn restore_backup_selective(
             .await
             .map_err(|e| AppError::Internal(format!("Errore apertura temp DB: {}", e)))?;
 
+        // Le migrazioni trasformerebbero un database qualsiasi in uno vuoto "valido",
+        // e il ripristino cancellerebbe tutti i dati: si accettano solo backup di questo programma
+        let nostro: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('_sqlx_migrations', 'clienti', 'appuntamenti')"
+        ).fetch_one(&temp_pool).await.unwrap_or(0);
+        if nostro < 3 {
+            temp_pool.close().await;
+            log_restore(app_data_dir, "ERRORE: il file non contiene un database di Beauty Manager Pro");
+            return Err(AppError::InvalidInput("Questo file non è un backup di Beauty Manager Pro.".to_string()));
+        }
+
         ensure_backup_compatibility(&temp_pool).await;
+
+        // Il backup diventa uguale a un database aggiornato, tabelle nuove comprese: senza,
+        // un backup di prima della 0.7 lasciava collegamenti orfani e il ripristino falliva
+        let migrator = sqlx::migrate!("./migrations");
+        // Su Windows i codici di controllo delle migrazioni sono calcolati con fine riga CRLF:
+        // sulla copia temporanea li allineo a questo programma
+        for m in migrator.iter() {
+            let _ = sqlx::query("UPDATE _sqlx_migrations SET checksum = ?1 WHERE version = ?2")
+                .bind(&*m.checksum)
+                .bind(m.version)
+                .execute(&temp_pool)
+                .await;
+        }
+        let migrato = migrator.run(&temp_pool).await;
         temp_pool.close().await;
+        if let Err(e) = migrato {
+            log_restore(app_data_dir, &format!("ERRORE migrazioni sul backup: {}", e));
+            return Err(match e {
+                sqlx::migrate::MigrateError::VersionMissing(_) => AppError::InvalidInput(
+                    "Questo backup è stato fatto con una versione più nuova di Beauty Manager Pro: aggiorna il programma e riprova.".to_string(),
+                ),
+                e => AppError::Internal(format!("Il backup non si può portare a questa versione: {}", e)),
+            });
+        }
     }
-    log_restore(app_data_dir, "ensure_backup_compatibility OK");
+    log_restore(app_data_dir, "Backup portato alla versione attuale");
 
     // Determina quali tabelle ripristinare
     let mut tables_to_restore: Vec<&str> = DATA_TABLES.to_vec();
@@ -352,7 +329,8 @@ pub async fn restore_backup_selective(
 
     let backup_tables: Vec<(String,)> = sqlx::query_as(
         "SELECT name FROM backup_db.sqlite_master WHERE type='table'"
-    ).fetch_all(&mut *conn).await.unwrap_or_default();
+    ).fetch_all(&mut *conn).await
+        .map_err(|e| AppError::Internal(format!("Errore lettura backup: {}", e)))?;
     let backup_table_names: Vec<String> = backup_tables.into_iter().map(|t| t.0).collect();
 
     let mut restored: Vec<String> = Vec::new();
@@ -383,8 +361,8 @@ pub async fn restore_backup_selective(
             continue;
         }
 
-        let main_cols = get_main_columns(&mut conn, table).await;
-        let backup_cols = get_attached_columns(&mut conn, table).await;
+        let main_cols = colonne(&mut conn, "main", table).await;
+        let backup_cols = colonne(&mut conn, "backup_db", table).await;
 
         if main_cols.is_empty() || backup_cols.is_empty() {
             skipped.push(table.to_string());
@@ -437,6 +415,16 @@ pub async fn restore_backup_selective(
         }
     }
 
+    // Una tabella svuotata e non ricopiata vuol dire dati persi: meglio non cambiare niente
+    if !insert_errors.is_empty() {
+        annulla(&mut conn).await;
+        let tabelle: Vec<&str> = insert_errors.iter().map(|(t, _)| t.as_str()).collect();
+        return Err(AppError::Internal(format!(
+            "Ripristino annullato, i dati attuali non sono stati toccati: non si è potuto copiare {}. Dettagli in restore.log",
+            tabelle.join(", ")
+        )));
+    }
+
     // Check FK PRIMA del COMMIT: se ci sono violazioni, ROLLBACK.
     // foreign_key_check ritorna righe per ogni violazione: (table, rowid, parent, fkid)
     let fk_violations: Vec<(String, Option<i64>, String, i64)> = sqlx::query_as(
@@ -458,10 +446,7 @@ pub async fn restore_backup_selective(
             log_restore(app_data_dir, &format!("  SUMMARY {} -> {}: {} righe orfane", t, p, n));
         }
 
-        // ROLLBACK + cleanup
-        let _ = sqlx::query("ROLLBACK").execute(&mut *conn).await;
-        let _ = sqlx::query("DETACH DATABASE backup_db").execute(&mut *conn).await;
-        let _ = sqlx::query("PRAGMA foreign_keys = ON").execute(&mut *conn).await;
+        annulla(&mut conn).await;
 
         let summary: Vec<String> = agg.iter().take(5).map(|((t, p), n)| format!("{}→{} ({})", t, p, n)).collect();
         return Err(AppError::Internal(format!(
@@ -474,9 +459,7 @@ pub async fn restore_backup_selective(
     // COMMIT
     if let Err(e) = sqlx::query("COMMIT").execute(&mut *conn).await {
         log_restore(app_data_dir, &format!("ERR COMMIT: {}", e));
-        let _ = sqlx::query("ROLLBACK").execute(&mut *conn).await;
-        let _ = sqlx::query("DETACH DATABASE backup_db").execute(&mut *conn).await;
-        let _ = sqlx::query("PRAGMA foreign_keys = ON").execute(&mut *conn).await;
+        annulla(&mut conn).await;
         return Err(AppError::Internal(format!("Errore COMMIT restore: {}", e)));
     }
     log_restore(app_data_dir, &format!(
@@ -523,9 +506,9 @@ fn extract_db_from_zip(backup_path: &Path, temp_path: &Path) -> AppResult<Backup
     Ok(metadata)
 }
 
-/// Colonne di una tabella nel main DB (usa PRAGMA table_info)
-async fn get_main_columns(conn: &mut sqlx::pool::PoolConnection<sqlx::Sqlite>, table: &str) -> Vec<String> {
-    let sql = format!("PRAGMA table_info(\"{}\")", table);
+/// Colonne di una tabella in uno dei due database ("main" o "backup_db")
+async fn colonne(conn: &mut sqlx::pool::PoolConnection<sqlx::Sqlite>, schema: &str, table: &str) -> Vec<String> {
+    let sql = format!("PRAGMA {}.table_info(\"{}\")", schema, table);
     let rows: Vec<(i64, String, String, i64, Option<String>, i64)> = sqlx::query_as(&sql)
         .fetch_all(&mut **conn)
         .await
@@ -533,85 +516,9 @@ async fn get_main_columns(conn: &mut sqlx::pool::PoolConnection<sqlx::Sqlite>, t
     rows.into_iter().map(|r| r.1).collect()
 }
 
-/// Colonne di una tabella nel backup_db attached (usa SELECT * LIMIT 0 per leggere i nomi colonne)
-async fn get_attached_columns(conn: &mut sqlx::pool::PoolConnection<sqlx::Sqlite>, table: &str) -> Vec<String> {
-    // Verifica che la tabella esista nel backup_db
-    let check = format!("SELECT name FROM backup_db.sqlite_master WHERE type='table' AND name=?1");
-    let exists: Option<(String,)> = sqlx::query_as(&check)
-        .bind(table)
-        .fetch_optional(&mut **conn)
-        .await
-        .unwrap_or(None);
-    if exists.is_none() {
-        return Vec::new();
-    }
-
-    // Usa PRAGMA su backup_db — la sintassi PRAGMA schema.table_info(table) è supportata in SQLite >= 3.16
-    let sql = format!("PRAGMA backup_db.table_info(\"{}\")", table);
-    let rows: Vec<(i64, String, String, i64, Option<String>, i64)> = sqlx::query_as(&sql)
-        .fetch_all(&mut **conn)
-        .await
-        .ok()
-        .unwrap_or_default();
-
-    if !rows.is_empty() {
-        return rows.into_iter().map(|r| r.1).collect();
-    }
-
-    // Fallback: parsa CREATE TABLE da sqlite_master
-    let create_sql = format!("SELECT sql FROM backup_db.sqlite_master WHERE type='table' AND name=?1");
-    let create_row: Option<(String,)> = sqlx::query_as(&create_sql)
-        .bind(table)
-        .fetch_optional(&mut **conn)
-        .await
-        .unwrap_or(None);
-
-    if let Some((sql,)) = create_row {
-        parse_columns_from_create_table(&sql)
-    } else {
-        Vec::new()
-    }
-}
-
-/// Parsa i nomi colonne da un CREATE TABLE statement
-fn parse_columns_from_create_table(sql: &str) -> Vec<String> {
-    let mut cols = Vec::new();
-    let start = match sql.find('(') { Some(i) => i + 1, None => return cols };
-    let end = match sql.rfind(')') { Some(i) => i, None => return cols };
-    let body = &sql[start..end];
-
-    let mut depth = 0;
-    let mut current = String::new();
-    let mut parts: Vec<String> = Vec::new();
-
-    for ch in body.chars() {
-        match ch {
-            '(' => { depth += 1; current.push(ch); }
-            ')' => { depth -= 1; current.push(ch); }
-            ',' if depth == 0 => { parts.push(current.trim().to_string()); current.clear(); }
-            _ => { current.push(ch); }
-        }
-    }
-    if !current.trim().is_empty() {
-        parts.push(current.trim().to_string());
-    }
-
-    for part in &parts {
-        let trimmed = part.trim();
-        // Skip constraints
-        let upper = trimmed.to_uppercase();
-        if upper.starts_with("PRIMARY KEY") || upper.starts_with("FOREIGN KEY")
-            || upper.starts_with("UNIQUE") || upper.starts_with("CHECK")
-            || upper.starts_with("CONSTRAINT") {
-            continue;
-        }
-        // Prima parola è il nome colonna
-        if let Some(name) = trimmed.split_whitespace().next() {
-            let clean = name.trim_matches('"').trim_matches('`').trim_matches('[').trim_matches(']');
-            if !clean.is_empty() {
-                cols.push(clean.to_string());
-            }
-        }
-    }
-    cols
+/// Annulla il ripristino in corso e rimette la connessione com'era
+async fn annulla(conn: &mut sqlx::pool::PoolConnection<sqlx::Sqlite>) {
+    let _ = sqlx::query("ROLLBACK").execute(&mut **conn).await;
+    let _ = sqlx::query("DETACH DATABASE backup_db").execute(&mut **conn).await;
+    let _ = sqlx::query("PRAGMA foreign_keys = ON").execute(&mut **conn).await;
 }

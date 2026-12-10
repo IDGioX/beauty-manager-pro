@@ -12,21 +12,14 @@ mod licensing;
 mod tests;
 
 use db::Database;
-use error::AppResult;
 use std::sync::Arc;
 use tauri::Manager;
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use tokio::sync::Mutex;
 
 // Stato globale dell'applicazione
 pub struct AppState {
     pub db: Database,
-}
-
-// Comando per verificare la connessione al database
-#[tauri::command]
-async fn check_database(state: tauri::State<'_, Arc<Mutex<AppState>>>) -> AppResult<String> {
-    let _state = state.lock().await;
-    Ok("Database connesso con successo!".to_string())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -41,43 +34,49 @@ pub fn run() {
             let handle = app.handle().clone();
 
             // Inizializza il database in modo sincrono
-            let app_state = tauri::async_runtime::block_on(async move {
-                // Ottieni il percorso della directory dei dati dell'app
-                let app_data_dir = handle
-                    .path()
-                    .app_data_dir()
-                    .expect("Impossibile ottenere la directory dei dati dell'app");
+            let apertura = tauri::async_runtime::block_on(async move {
+                let app_data_dir = handle.path().app_data_dir().map_err(|e| e.to_string())?;
+                std::fs::create_dir_all(&app_data_dir).map_err(|e| e.to_string())?;
+                let db_file = app_data_dir.join("beauty_manager.db");
 
-                // Crea la directory se non esiste
-                if !app_data_dir.exists() {
-                    std::fs::create_dir_all(&app_data_dir)
-                        .expect("Impossibile creare la directory dei dati");
+                // Una copia per versione, prima che le migrazioni tocchino i dati: nella 0.7
+                // il backup automatico non partiva mai, quindi spesso è l'unica copia che c'è
+                let copia = app_data_dir.join(format!("beauty_manager.db.prima-della-{}", env!("CARGO_PKG_VERSION")));
+                if db_file.exists() && !copia.exists() {
+                    if let Err(e) = std::fs::copy(&db_file, &copia) {
+                        eprintln!("Copia prima dell'aggiornamento non riuscita: {}", e);
+                    }
                 }
 
-                // Percorso del database
-                let db_file = app_data_dir.join("beauty_manager.db");
-                let db_path = format!("sqlite://{}", db_file.display());
-
-                println!("Database path: {}", db_path);
-
-                // Inizializza il database
-                let db = Database::new(&db_path)
+                Database::new(&format!("sqlite://{}", db_file.display()))
                     .await
-                    .expect("Impossibile connettersi al database");
-
-                println!("Database initialized successfully!");
-
-                Arc::new(Mutex::new(AppState { db }))
+                    .map_err(|e| format!("{}\n\nFile dei dati: {}", e, db_file.display()))
             });
 
-            app.manage(app_state);
-
-            // Backup automatico: esisteva ma non veniva mai avviato
-            scheduler::BackupScheduler::new(app.handle().clone()).start();
+            match apertura {
+                Ok(db) => {
+                    app.manage(Arc::new(Mutex::new(AppState { db })));
+                    // Backup automatico: esisteva ma non veniva mai avviato
+                    scheduler::BackupScheduler::new(app.handle().clone()).start();
+                }
+                Err(errore) => {
+                    // Prima l'app si chiudeva e basta: senza un messaggio non si capisce cosa è successo
+                    if let Some(finestra) = app.get_webview_window("main") {
+                        let _ = finestra.hide();
+                    }
+                    app.dialog()
+                        .message(format!(
+                            "Beauty Manager Pro non riesce ad aprire i dati e deve chiudersi.\n\n{}\n\nNon cancellare quel file: manda questo messaggio all'assistenza.",
+                            errore
+                        ))
+                        .title("Beauty Manager Pro")
+                        .kind(MessageDialogKind::Error)
+                        .show(|_| std::process::exit(1));
+                }
+            }
             Ok(())
         })
             .invoke_handler(tauri::generate_handler![
-                check_database,
                 commands::auth::login,
                 commands::auth::logout,
                 commands::auth::verify_session,
@@ -139,13 +138,10 @@ pub fn run() {
                 commands::analytics::get_cliente_complete_profile,
                 commands::analytics::get_report_filtrato,
                 commands::backup::create_backup,
-                commands::backup::restore_backup,
                 commands::backup::list_backups,
                 commands::backup::delete_backup,
-                commands::backup::export_backup_to_folder,
                 commands::backup::restore_backup_smart,
                 commands::backup::restore_backup_first_setup,
-                commands::backup::import_backup_from_file,
                 commands::backup::open_backup_folder,
                 commands::backup::read_restore_log,
                 commands::config::get_backup_config,
@@ -242,6 +238,7 @@ pub fn run() {
                 commands::pacchetti::registra_seduta,
                 commands::pacchetti::get_dashboard_pacchetti,
                 commands::pacchetti::get_sedute_pacchetto,
+                commands::pacchetti::get_sedute_previste,
                 commands::pacchetti::annulla_pacchetto_cliente,
                 commands::pacchetti::update_pacchetto_cliente,
                 commands::pacchetti::get_seduta_by_appuntamento,

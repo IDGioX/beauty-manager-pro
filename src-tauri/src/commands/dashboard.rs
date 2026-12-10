@@ -429,13 +429,7 @@ pub async fn get_dashboard_completo(
         if durata_slot > 0 { minuti_liberi / durata_slot } else { 0 }
     };
 
-    // Slot totali giornata (per saturazione)
     let minuti_giornata = chiusura_min - apertura_min;
-    let slot_totali = if operatrici_attive > 0 && durata_slot > 0 {
-        (minuti_giornata / durata_slot) * operatrici_attive
-    } else {
-        0
-    };
 
     // Minuti occupati oggi (tutti, per saturazione)
     let minuti_occupati_oggi = sqlx::query_scalar::<_, f64>(
@@ -871,23 +865,35 @@ pub async fn get_dashboard_chart_data(
 ) -> AppResult<DashboardChartData> {
     let state = db.lock().await;
 
-    // Fatturato ultimi 7 giorni
+    // Giorno locale, come l'incasso di oggi: DATE('now') sarebbe in UTC
+    let today = Local::now().date_naive();
+    let inizio = (today - chrono::Duration::days(6)).format("%Y-%m-%d").to_string();
+
+    // Fatturato ultimi 7 giorni: stesse regole dell'incasso di oggi (pacchetti inclusi, omaggi esclusi)
     let fatturato_rows: Vec<(String, f64)> = sqlx::query_as(
         r#"
-        SELECT DATE(data_ora_inizio) as data,
-               COALESCE(SUM(prezzo_applicato), 0.0) as importo
-        FROM appuntamenti
-        WHERE DATE(data_ora_inizio) >= DATE('now', '-6 days')
-          AND stato IN ('completato', 'in_corso')
-        GROUP BY DATE(data_ora_inizio)
+        SELECT data, COALESCE(SUM(importo), 0.0) FROM (
+            SELECT DATE(data_ora_inizio) AS data, prezzo_applicato AS importo
+            FROM appuntamenti
+            WHERE DATE(data_ora_inizio) >= ?1
+              AND stato IN ('completato', 'in_corso')
+              AND prezzo_applicato IS NOT NULL
+              AND (omaggio IS NULL OR omaggio = 0)
+            UNION ALL
+            SELECT DATE(pp.created_at), pp.importo
+            FROM pacchetto_pagamenti pp
+            JOIN pacchetti_cliente pc ON pc.id = pp.pacchetto_cliente_id
+            WHERE pc.stato != 'annullato' AND DATE(pp.created_at) >= ?1
+        )
+        GROUP BY data
         ORDER BY data
         "#,
     )
+    .bind(&inizio)
     .fetch_all(&state.db.pool)
     .await?;
 
     // Riempi i giorni mancanti con 0
-    let today = Local::now().date_naive();
     let mut fatturato_giornaliero = Vec::new();
     for i in (0..7).rev() {
         let date = today - chrono::Duration::days(i);
@@ -912,12 +918,13 @@ pub async fn get_dashboard_chart_data(
                SUM(CASE WHEN stato = 'completato' THEN 1 ELSE 0 END) as completati,
                SUM(CASE WHEN stato = 'no_show' THEN 1 ELSE 0 END) as no_show
         FROM appuntamenti
-        WHERE DATE(data_ora_inizio) >= DATE('now', '-6 days')
+        WHERE DATE(data_ora_inizio) >= ?1
           AND stato != 'annullato'
         GROUP BY DATE(data_ora_inizio)
         ORDER BY data
         "#,
     )
+    .bind(&inizio)
     .fetch_all(&state.db.pool)
     .await?;
 

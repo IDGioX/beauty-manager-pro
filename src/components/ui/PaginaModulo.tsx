@@ -61,12 +61,3 @@ export const RigaRiepilogo: React.FC<{ label: string; children: React.ReactNode;
     <span className={`text-right tabular ${forte ? 'text-[17px] font-semibold' : 'font-medium'}`}>{children}</span>
   </div>
 );
-
-// Conferma a tutta pagina dopo un inserimento: cosa è successo e il passo successivo
-export const PaginaFatto: React.FC<{ titolo: string; children?: React.ReactNode; azioni: React.ReactNode }> = ({ titolo, children, azioni }) => (
-  <div role="status" className="w-full max-w-[560px] mx-auto pt-10 flex flex-col gap-4">
-    <h1 className="text-[28px] font-bold" style={{ letterSpacing: '-0.022em' }}>{titolo}</h1>
-    {children && <div className="text-[15px]" style={{ color: 'var(--color-text-secondary)' }}>{children}</div>}
-    <div className="flex flex-wrap gap-2 mt-2">{azioni}</div>
-  </div>
-);

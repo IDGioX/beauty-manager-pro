@@ -25,16 +25,6 @@ pub struct LicenseInfo {
     pub is_trial: bool,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct ValidationLog {
-    pub id: String,
-    pub license_id: Option<String>,
-    pub success: bool,
-    pub error_message: Option<String>,
-    pub validated_at: String,
-    pub app_version: Option<String>,
-}
-
 /// Risultato della generazione chiave
 #[derive(Debug, Serialize)]
 pub struct GeneratedKey {

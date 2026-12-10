@@ -1,7 +1,7 @@
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -28,6 +28,9 @@ pub struct BackupConfig {
     pub frequency: BackupFrequency,
     pub max_backups: usize,
     pub last_backup: Option<chrono::DateTime<chrono::Utc>>,
+    /// Cartella scelta per i backup (cloud, chiavetta); i config delle versioni precedenti non ce l'hanno
+    #[serde(default)]
+    pub cartella: Option<String>,
 }
 
 impl Default for BackupConfig {
@@ -38,6 +41,7 @@ impl Default for BackupConfig {
             frequency: BackupFrequency::Daily,
             max_backups: 10,
             last_backup: None,
+            cartella: None,
         }
     }
 }

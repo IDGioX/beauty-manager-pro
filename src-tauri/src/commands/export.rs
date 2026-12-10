@@ -39,12 +39,7 @@ pub async fn export_agenda_excel(
 
     // Genera Excel
     let file_path = Path::new(&input.file_path);
-    export::generate_excel_agenda(
-        appuntamenti,
-        &input.data_inizio,
-        &input.data_fine,
-        file_path,
-    )?;
+    export::generate_excel_agenda(appuntamenti, file_path)?;
 
     // Ottieni dimensione file
     let file_size = std::fs::metadata(file_path)

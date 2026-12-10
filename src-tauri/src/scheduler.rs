@@ -1,11 +1,11 @@
 use crate::backup;
+use crate::commands::backup::{get_backup_dir, get_default_backup_dir};
 use crate::config::{load_config, save_config};
 use crate::error::AppResult;
-use chrono::{Timelike, Utc};
-use serde::Serialize;
-use std::path::PathBuf;
+use chrono::Utc;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 use tokio::sync::Mutex;
 use tokio::time::{interval, Duration};
 
@@ -76,42 +76,36 @@ impl BackupScheduler {
 
         println!("Executing scheduled backup...");
 
-        // Ottieni i percorsi
-        let db_path = Self::get_db_path(app)?;
-        let backup_dir = Self::get_backup_dir(app)?;
-
-        // Crea il backup
+        let pool = { app.state::<Arc<Mutex<crate::AppState>>>().lock().await.db.pool.clone() };
         let description = Some(format!(
             "Backup automatico - {}",
             now.format("%d/%m/%Y %H:%M")
         ));
 
-        match backup::create_backup(&db_path, &backup_dir, description) {
-            Ok(_) => {
-                println!("Scheduled backup completed successfully");
-
-                // Aggiorna la data dell'ultimo backup
-                config.backup.last_backup = Some(now);
-                save_config(app, &config)?;
-
-                // Elimina i backup vecchi se superano il limite
-                Self::cleanup_old_backups(app, &backup_dir, config.backup.max_backups)?;
-            }
-            Err(e) => {
+        let mut backup_dir = get_backup_dir(app)?;
+        if let Err(e) = backup::create_backup(&pool, &backup_dir, description.clone()).await {
+            // Chiavetta staccata o cloud non raggiungibile: meglio un backup sul PC che nessuno
+            let predefinita = get_default_backup_dir(app)?;
+            if predefinita == backup_dir {
                 eprintln!("Failed to create scheduled backup: {}", e);
                 return Err(e);
             }
+            eprintln!("Backup in {} non riuscito ({}), lo salvo nella cartella dell'app", backup_dir.display(), e);
+            backup::create_backup(&pool, &predefinita, description).await?;
+            backup_dir = predefinita;
         }
+        println!("Scheduled backup completed successfully");
 
-        Ok(())
+        // Aggiorna la data dell'ultimo backup
+        config.backup.last_backup = Some(now);
+        save_config(app, &config)?;
+
+        // Elimina i backup vecchi se superano il limite
+        Self::cleanup_old_backups(&backup_dir, config.backup.max_backups)
     }
 
     /// Elimina i backup più vecchi se superano il limite configurato
-    fn cleanup_old_backups(
-        app: &AppHandle,
-        backup_dir: &PathBuf,
-        max_backups: usize,
-    ) -> AppResult<()> {
+    fn cleanup_old_backups(backup_dir: &Path, max_backups: usize) -> AppResult<()> {
         // Solo i backup automatici: quelli fatti a mano non si cancellano mai da soli
         let mut backups: Vec<_> = backup::list_backups(backup_dir)?
             .into_iter()
@@ -136,169 +130,6 @@ impl BackupScheduler {
                 println!("Deleted old backup: {}", backup.file_name);
             }
         }
-
-        Ok(())
-    }
-
-    fn get_db_path(app: &AppHandle) -> AppResult<PathBuf> {
-        let app_dir = app
-            .path()
-            .app_data_dir()
-            .map_err(|e| crate::error::AppError::Internal(format!("Unable to resolve app data dir: {}", e)))?;
-        Ok(app_dir.join("beauty_manager.db"))
-    }
-
-    fn get_backup_dir(app: &AppHandle) -> AppResult<PathBuf> {
-        let app_dir = app
-            .path()
-            .app_data_dir()
-            .map_err(|e| crate::error::AppError::Internal(format!("Unable to resolve app data dir: {}", e)))?;
-        Ok(app_dir.join("backups"))
-    }
-}
-
-// ============================================================================
-// COMMUNICATION SCHEDULER
-// ============================================================================
-
-#[derive(Debug, Clone, Serialize)]
-pub struct ReminderDueEvent {
-    pub appuntamento_id: String,
-    pub cliente_nome: String,
-    pub cliente_cognome: String,
-    pub data_ora: String,
-    pub trattamento: String,
-}
-
-#[derive(Debug, Clone, Serialize)]
-pub struct BirthdayEvent {
-    pub cliente_id: String,
-    pub cliente_nome: String,
-    pub cliente_cognome: String,
-}
-
-/// Scheduler per gestire reminder appuntamenti e auguri compleanno
-pub struct CommunicationScheduler {
-    app: AppHandle,
-    state: Arc<Mutex<crate::AppState>>,
-    is_running: Arc<Mutex<bool>>,
-}
-
-impl CommunicationScheduler {
-    pub fn new(app: AppHandle, state: Arc<Mutex<crate::AppState>>) -> Self {
-        Self {
-            app,
-            state,
-            is_running: Arc::new(Mutex::new(false)),
-        }
-    }
-
-    /// Avvia lo scheduler in background
-    pub fn start(&self) {
-        let app = self.app.clone();
-        let state = self.state.clone();
-        let is_running = self.is_running.clone();
-
-        tauri::async_runtime::spawn(async move {
-            let mut running = is_running.lock().await;
-            if *running {
-                println!("Communication scheduler already running");
-                return;
-            }
-            *running = true;
-            drop(running);
-
-            println!("Communication scheduler started");
-
-            // Check ogni 15 minuti
-            let mut check_interval = interval(Duration::from_secs(900)); // 15 minuti
-
-            loop {
-                check_interval.tick().await;
-
-                // Check reminder
-                if let Err(e) = Self::check_reminders(&app, &state).await {
-                    eprintln!("Error checking reminders: {}", e);
-                }
-
-                // Check compleanni (solo se è mattina, es. 9:00-9:15)
-                let now = chrono::Local::now();
-                if now.hour() == 9 && now.minute() < 15 {
-                    if let Err(e) = Self::check_birthdays(&app, &state).await {
-                        eprintln!("Error checking birthdays: {}", e);
-                    }
-                }
-            }
-        });
-    }
-
-    /// Controlla se ci sono appuntamenti che necessitano reminder
-    async fn check_reminders(
-        _app: &AppHandle,
-        state: &Arc<Mutex<crate::AppState>>,
-    ) -> AppResult<()> {
-        let state = state.lock().await;
-
-        // Carica config scheduler
-        let config: Option<(bool, i32)> = sqlx::query_as(
-            "SELECT reminder_enabled, reminder_hours_before FROM config_scheduler WHERE id = 'default'"
-        )
-        .fetch_optional(&state.db.pool)
-        .await?;
-
-        let (enabled, hours_before) = config.unwrap_or((false, 24));
-        if !enabled {
-            return Ok(());
-        }
-
-        // Trova appuntamenti nelle prossime X ore senza reminder inviato
-        let _pending: Vec<(String, String, String, String, String)> = sqlx::query_as(
-            r#"SELECT
-                a.id,
-                c.nome,
-                c.cognome,
-                datetime(a.data_ora_inizio) as data_ora,
-                t.nome as trattamento
-            FROM appuntamenti a
-            JOIN clienti c ON a.cliente_id = c.id
-            JOIN trattamenti t ON a.trattamento_id = t.id
-            WHERE a.stato = 'confermato'
-            AND a.reminder_inviato = 0
-            AND datetime(a.data_ora_inizio) > datetime('now')
-            AND datetime(a.data_ora_inizio) <= datetime('now', '+' || ?1 || ' hours')
-            LIMIT 10"#
-        )
-        .bind(hours_before)
-        .fetch_all(&state.db.pool)
-        .await?;
-
-        // Per ora non emettiamo eventi automatici - l'utente può controllare
-        // nella pagina Comunicazioni gli appuntamenti con reminder pending
-
-        Ok(())
-    }
-
-    /// Controlla se ci sono clienti con compleanno oggi
-    async fn check_birthdays(
-        _app: &AppHandle,
-        state: &Arc<Mutex<crate::AppState>>,
-    ) -> AppResult<()> {
-        let state = state.lock().await;
-
-        // Carica config scheduler
-        let config: Option<(bool,)> = sqlx::query_as(
-            "SELECT birthday_enabled FROM config_scheduler WHERE id = 'default'"
-        )
-        .fetch_optional(&state.db.pool)
-        .await?;
-
-        let enabled = config.map(|c| c.0).unwrap_or(false);
-        if !enabled {
-            return Ok(());
-        }
-
-        // I compleanni vengono già mostrati nella dashboard Comunicazioni
-        // Non emettiamo eventi automatici per ora
 
         Ok(())
     }

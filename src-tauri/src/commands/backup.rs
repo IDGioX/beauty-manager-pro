@@ -1,21 +1,12 @@
-use crate::backup::{self, BackupInfo, BackupMetadata, RestoreMode, RestoreResult};
+use crate::backup::{self, BackupInfo, RestoreMode, RestoreResult};
 use crate::error::AppResult;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 use tokio::sync::Mutex;
 
-/// Ottiene il percorso del database
-pub(crate) fn get_db_path(app: &AppHandle) -> AppResult<PathBuf> {
-    let app_dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|e| crate::error::AppError::Internal(format!("Unable to resolve app data dir: {}", e)))?;
-    Ok(app_dir.join("beauty_manager.db"))
-}
-
-/// Ottiene il percorso della directory backup
-pub(crate) fn get_backup_dir(app: &AppHandle) -> AppResult<PathBuf> {
+/// Cartella dei backup dentro i dati dell'app (sullo stesso disco del database)
+pub(crate) fn get_default_backup_dir(app: &AppHandle) -> AppResult<PathBuf> {
     let app_dir = app
         .path()
         .app_data_dir()
@@ -23,27 +14,24 @@ pub(crate) fn get_backup_dir(app: &AppHandle) -> AppResult<PathBuf> {
     Ok(app_dir.join("backups"))
 }
 
-#[tauri::command]
-pub async fn create_backup(
-    app: AppHandle,
-    description: Option<String>,
-) -> AppResult<String> {
-    let db_path = get_db_path(&app)?;
-    let backup_dir = get_backup_dir(&app)?;
-
-    let backup_path = backup::create_backup(&db_path, &backup_dir, description)?;
-
-    Ok(backup_path.to_string_lossy().to_string())
+/// Cartella dei backup: quella scelta nelle Impostazioni (cloud, chiavetta), altrimenti quella dell'app
+pub(crate) fn get_backup_dir(app: &AppHandle) -> AppResult<PathBuf> {
+    match crate::config::load_config(app).ok().and_then(|c| c.backup.cartella).filter(|c| !c.trim().is_empty()) {
+        Some(cartella) => Ok(PathBuf::from(cartella)),
+        None => get_default_backup_dir(app),
+    }
 }
 
 #[tauri::command]
-pub async fn restore_backup(app: AppHandle, backup_path: String) -> AppResult<BackupMetadata> {
-    let db_path = get_db_path(&app)?;
-    let backup_file_path = PathBuf::from(backup_path);
+pub async fn create_backup(
+    app: AppHandle,
+    db: tauri::State<'_, Arc<Mutex<crate::AppState>>>,
+    description: Option<String>,
+) -> AppResult<String> {
+    let pool = { db.lock().await.db.pool.clone() };
+    let backup_path = backup::create_backup(&pool, &get_backup_dir(&app)?, description).await?;
 
-    let metadata = backup::restore_backup(&backup_file_path, &db_path)?;
-
-    Ok(metadata)
+    Ok(backup_path.to_string_lossy().to_string())
 }
 
 #[tauri::command]
@@ -56,30 +44,6 @@ pub async fn list_backups(app: AppHandle) -> AppResult<Vec<BackupInfo>> {
 pub async fn delete_backup(backup_path: String) -> AppResult<()> {
     let path = PathBuf::from(backup_path);
     backup::delete_backup(&path)
-}
-
-#[tauri::command]
-pub async fn export_backup_to_folder(
-    app: AppHandle,
-    destination_path: String,
-    description: Option<String>,
-) -> AppResult<String> {
-    let db_path = get_db_path(&app)?;
-    let dest_dir = PathBuf::from(destination_path);
-
-    let backup_path = backup::create_backup(&db_path, &dest_dir, description)?;
-
-    Ok(backup_path.to_string_lossy().to_string())
-}
-
-#[tauri::command]
-pub async fn import_backup_from_file(app: AppHandle, source_path: String) -> AppResult<BackupMetadata> {
-    let db_path = get_db_path(&app)?;
-    let source_file = PathBuf::from(source_path);
-
-    let metadata = backup::restore_backup(&source_file, &db_path)?;
-
-    Ok(metadata)
 }
 
 /// Ripristino smart (preserva auth/config) o completo

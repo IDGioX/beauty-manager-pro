@@ -90,6 +90,20 @@ export function Settings() {
     try { setBackupConfig(await backupService.updateBackupConfig(next)); }
     catch { showToast('Impostazione del backup automatico non salvata', 'error'); setBackupConfig(backupConfig); }
   };
+  // Backup fuori dal PC (cloud, chiavetta): se il computer si rompe restano
+  const cambiaCartellaBackup = async (cartella: string | null) => {
+    await saveBackupConfig({ cartella });
+    loadBackups();
+  };
+  const scegliCartellaBackup = async () => {
+    try {
+      const { open } = await import('@tauri-apps/plugin-dialog');
+      const scelta = await open({ directory: true, title: 'Cartella per i backup' });
+      if (typeof scelta === 'string') await cambiaCartellaBackup(scelta);
+    } catch {
+      showToast('Impossibile scegliere la cartella', 'error');
+    }
+  };
 
   // Updates state
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>('idle');
@@ -275,7 +289,8 @@ export function Settings() {
       const { open } = await import('@tauri-apps/plugin-dialog');
       const selected = await open({
         title: 'Seleziona file di backup',
-        filters: [{ name: 'Backup Beauty Manager', extensions: ['bmbackup', 'db', 'sqlite', 'sqlite3', 'bak'] }],
+        // Il ripristino legge solo lo zip .bmbackup: gli altri tipi fallivano sempre
+        filters: [{ name: 'Backup Beauty Manager', extensions: ['bmbackup'] }],
         multiple: false,
       });
       if (!selected) return;
@@ -682,6 +697,7 @@ export function Settings() {
                   <div role="radiogroup" aria-label="Colore del centro" className="flex flex-wrap gap-3">
                     {palettes.map((palette) => {
                       const isSelected = themeConfig.paletteId === palette.id;
+                      const accent = appliedMode === 'dark' ? palette.dark : palette.light;
                       return (
                         <button
                           type="button"
@@ -691,11 +707,12 @@ export function Settings() {
                           title={palette.name}
                           key={palette.id}
                           onClick={() => handlePaletteChange(palette.id)}
-                          className="w-9 h-9 rounded-full grid place-items-center"
+                          className="w-10 h-10 rounded-full grid place-items-center"
                           style={{
-                            background: appliedMode === 'dark' ? palette.dark : palette.light,
+                            // L'atmosfera intera: l'aura sorge dall'angolo, la spunta resta sull'accento
+                            background: `radial-gradient(circle at 78% 82%, ${palette.aura}, transparent 62%), ${accent}`,
                             boxShadow: isSelected
-                              ? `0 0 0 2px var(--card-bg), 0 0 0 4px ${appliedMode === 'dark' ? palette.dark : palette.light}`
+                              ? `0 0 0 2px var(--card-bg), 0 0 0 4px ${accent}`
                               : 'inset 0 0 0 0.5px rgb(0 0 0 / 0.15)',
                           }}
                         >
@@ -705,7 +722,7 @@ export function Settings() {
                     })}
                   </div>
                   <p className="text-sm mt-4" style={{ color: 'var(--color-text-muted)' }}>
-                    Colora i pulsanti principali, la voce di menu attiva e ciò che è in corso.
+                    Dà il tono a tutta l'app: il fondo della finestra e il vetro del menu, i pulsanti principali e ciò che è in corso.
                   </p>
                 </div>
               </section>
@@ -1273,6 +1290,21 @@ export function Settings() {
                         </div>
                       </>
                     )}
+                    <div className="flex items-center justify-between gap-4 px-5 py-3.5" style={{ borderColor: 'var(--glass-border)' }}>
+                      <span className="min-w-0">
+                        <span className="block text-sm">Dove salvarli</span>
+                        <span className="block text-xs mt-0.5" style={{ color: 'var(--color-text-muted)', overflowWrap: 'anywhere' }}>
+                          {backupConfig.cartella
+                            ?? 'Su questo computer. Meglio una cartella di OneDrive, Google Drive o una chiavetta: se il PC si rompe, i backup restano.'}
+                        </span>
+                      </span>
+                      <span className="flex gap-2 shrink-0">
+                        {backupConfig.cartella && (
+                          <Button variant="secondary" size="sm" onClick={() => cambiaCartellaBackup(null)}>Usa questo PC</Button>
+                        )}
+                        <Button variant="secondary" size="sm" onClick={scegliCartellaBackup}>Scegli cartella</Button>
+                      </span>
+                    </div>
                   </div>
                 </section>
               )}

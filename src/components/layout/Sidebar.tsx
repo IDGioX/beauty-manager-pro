@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -14,9 +15,12 @@ import {
   LogOut,
   PanelLeft,
 } from 'lucide-react';
+import { motion, MotionConfig } from 'framer-motion';
 import { useThemeStore } from '../../stores/themeStore';
 import { useAuthStore } from '../../stores/authStore';
 import { aziendaService } from '../../services/azienda';
+import { dashboardService, type DashboardCompleto, type FatturatoGiorno } from '../../services/dashboard';
+import { SchedaIncasso } from '../dashboard/SchedaIncasso';
 
 interface SidebarProps {
   currentPage: string;
@@ -67,51 +71,82 @@ const menuSections: MenuSection[] = [
 ];
 
 const ROLE_LABEL: Record<string, string> = { admin: 'Amministratore', operatrice: 'Operatrice', reception: 'Reception' };
+const SCIVOLA = { type: 'spring', bounce: 0.18, duration: 0.38 } as const;
+
 
 export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHide, compact }) => {
   const { config } = useThemeStore();
   const { user, logout } = useAuthStore();
   const [nomeCentro, setNomeCentro] = useState('');
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
+  // La pillola di passaggio scivola da una voce all'altra: il solo :hover non sa da dove arriva
+  const [sopra, setSopra] = useState<string | null>(null);
+  const [numeri, setNumeri] = useState<DashboardCompleto | null>(null);
+  const [scheda, setScheda] = useState<{ top: number; left: number; giorni: FatturatoGiorno[] } | null>(null);
+  const chiusura = useRef<number>(undefined);
 
   useEffect(() => {
     aziendaService.getAzienda().then(a => setNomeCentro(a.nome_centro || '')).catch(() => {});
   }, []);
 
+  // I numeri accanto alle voci si aggiornano a ogni cambio di pagina; se mancano, il menu resta com'è
   useEffect(() => {
-    if (!showUserMenu) return;
-    const close = (e: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) setShowUserMenu(false);
-    };
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setShowUserMenu(false);
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', esc);
-    };
-  }, [showUserMenu]);
+    dashboardService.getDashboardCompleto().then(setNumeri).catch(() => {});
+  }, [currentPage]);
 
-  const navItem = (item: MenuItem) => {
+  const meta: Record<string, string | undefined> = numeri ? {
+    agenda: numeri.appuntamenti_oggi.totale > 0 ? `${numeri.appuntamenti_oggi.totale} oggi` : undefined,
+    clienti: numeri.clienti_churn_count > 0 ? `${numeri.clienti_churn_count} da sentire` : undefined,
+    magazzino: numeri.alert_prodotti_sotto_scorta + numeri.alert_prodotti_in_scadenza > 0
+      ? `${numeri.alert_prodotti_sotto_scorta + numeri.alert_prodotti_in_scadenza} avvisi` : undefined,
+  } : {};
+
+  // Scheda dell'incasso accanto a Report; resta aperta mentre il puntatore ci passa sopra
+  const voluta = useRef(false); // i dati arrivano dopo: se il puntatore è già andato via, non aprire
+  const apriScheda = (el: HTMLElement) => {
+    voluta.current = true;
+    window.clearTimeout(chiusura.current);
+    const r = el.getBoundingClientRect();
+    dashboardService.getChartData()
+      .then(d => voluta.current && setScheda({ top: Math.min(r.top + r.height / 2, window.innerHeight - 150), left: r.right + 14, giorni: d.fatturato_giornaliero }))
+      .catch(() => {});
+  };
+  const chiudiScheda = () => {
+    chiusura.current = window.setTimeout(() => { voluta.current = false; setScheda(null); }, 160);
+  };
+  useEffect(() => () => window.clearTimeout(chiusura.current), []);
+
+
+  const navItem = (item: MenuItem, azione?: () => void) => {
     const Icon = item.icon;
     const isActive = currentPage === item.id;
+    const conScheda = item.id === 'report';
     return (
       <button
         key={item.id}
-        onClick={() => onNavigate(item.id)}
+        onClick={() => (azione ? azione() : onNavigate(item.id))}
+        onPointerEnter={(e) => { setSopra(item.id); if (conScheda) apriScheda(e.currentTarget); }}
+        {...(conScheda ? { onPointerLeave: chiudiScheda, onFocus: (e: React.FocusEvent<HTMLButtonElement>) => apriScheda(e.currentTarget), onBlur: chiudiScheda } : {})}
         aria-current={isActive ? 'page' : undefined}
         aria-label={compact ? item.label : undefined}
         title={compact ? item.label : undefined}
         className={`sidebar-item ${isActive ? 'is-active' : ''} ${compact ? 'justify-center !px-0 !h-10' : ''}`}
       >
-        <Icon size={compact ? 20 : 18} strokeWidth={isActive ? 2.25 : 1.9} className="shrink-0" style={{ color: 'var(--color-primary)' }} />
-        {!compact && <span className="truncate">{item.label}</span>}
+        {/* Stesso layoutId su tutte le voci: la pillola passa da una all'altra invece di riapparire */}
+        {isActive && <motion.span layoutId="menu-attivo" className="sidebar-pill is-active" transition={SCIVOLA} />}
+        {sopra === item.id && !isActive && (
+          <motion.span layoutId="menu-sopra" className="sidebar-pill" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={SCIVOLA} />
+        )}
+        <span className="sidebar-icon">
+          <Icon size={compact ? 18 : 16} strokeWidth={isActive ? 2.25 : 1.9} />
+        </span>
+        {!compact && <span className="sidebar-label truncate">{item.label}</span>}
+        {!compact && meta[item.id] && <span className="sidebar-label sidebar-meta tabular">{meta[item.id]}</span>}
       </button>
     );
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <nav
       aria-label="Menu principale"
       className={`glass sidebar relative z-30 flex flex-col h-full shrink-0 ${compact ? 'is-compact w-[60px]' : 'w-[236px]'}`}
@@ -128,96 +163,51 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPage, onNavigate, onHid
         </button>
       </div>
 
-      {/* Marchio del centro */}
-      <div className={compact ? 'hidden' : 'px-5 pt-1 pb-4'}>
-          {config.customLogo ? (
-            <img src={config.customLogo} alt={nomeCentro || 'Logo del centro'} className="h-10 w-auto max-w-full object-contain" style={{ outline: 'none' }} />
-          ) : (
-            <div className="min-w-0">
-              <p className="text-[17px] font-semibold leading-tight truncate" style={{ letterSpacing: '-0.015em' }}>
-                {nomeCentro || 'Il tuo centro'}
-              </p>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Beauty Manager Pro</p>
-            </div>
-          )}
-      </div>
+      {/* In cima chi sei, come l'account in Impostazioni del Mac: il centro e chi sta usando il programma */}
+      {!compact && (
+        <div className="sidebar-label px-5 pt-1 pb-5">
+          {config.customLogo
+            ? <img src={config.customLogo} alt={nomeCentro || 'Logo del centro'} className="h-10 w-auto max-w-full object-contain mb-1.5" style={{ outline: 'none' }} />
+            : <p className="sidebar-brand-nome">{nomeCentro || 'Il tuo centro'}</p>}
+          {user && <p className="sidebar-brand-sotto">{user.nome} · {ROLE_LABEL[user.role] ?? user.role}</p>}
+        </div>
+      )}
 
-      <div className={`flex-1 overflow-y-auto pb-3 ${compact ? 'px-2' : 'px-3'}`}>
+      <div className={`sidebar-nav flex-1 overflow-y-auto pb-3 ${compact ? 'px-2' : 'px-3'}`} onPointerLeave={() => setSopra(null)}>
         {menuSections.map((section, sIdx) => (
-          <div key={section.section} className={sIdx > 0 ? (compact ? 'mt-2.5 pt-2.5' : 'mt-4') : ''} style={compact && sIdx > 0 ? { boxShadow: 'inset 0 0.5px 0 var(--glass-border)' } : undefined}>
+          <div
+            key={section.section}
+            className={sIdx > 0 ? (compact ? 'mt-2.5 pt-2.5' : 'mt-4') : ''}
+            style={{ '--i': sIdx, ...(compact && sIdx > 0 ? { boxShadow: 'inset 0 0.5px 0 var(--glass-border)' } : {}) } as React.CSSProperties}
+          >
             {!compact && (
-              <p className="px-3 mb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="sidebar-label px-3 mb-1 text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>
                 {section.section}
               </p>
             )}
-            <div className="space-y-0.5">{section.items.map(navItem)}</div>
+            <div className="space-y-0.5">{section.items.map((it) => navItem(it))}</div>
           </div>
         ))}
       </div>
 
-      <div className={`pb-3 pt-2 space-y-0.5 ${compact ? 'px-2' : 'px-3'}`} style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)' }}>
-        {user && (
-          <div className="relative" ref={userMenuRef}>
-            <button
-              onClick={() => setShowUserMenu(v => !v)}
-              aria-haspopup="menu"
-              aria-expanded={showUserMenu}
-              aria-label={compact ? `${user.nome} ${user.cognome}` : undefined}
-              title={compact ? `${user.nome} ${user.cognome}` : undefined}
-              className={`sidebar-item h-auto py-1.5 ${currentPage === 'settings' ? 'is-active' : ''} ${compact ? 'justify-center !px-0' : ''}`}
-            >
-              <span
-                className="w-7 h-7 rounded-full grid place-items-center text-xs font-semibold shrink-0 overflow-hidden"
-                style={{ background: 'var(--fill-1)', color: 'var(--color-text-secondary)' }}
-              >
-                {user.avatar_url ? (
-                  <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  user.nome?.charAt(0).toUpperCase()
-                )}
-              </span>
-              {!compact && (
-                <span className="flex-1 min-w-0 text-left">
-                  <span className="block text-sm font-medium truncate">{user.nome} {user.cognome}</span>
-                  <span className="block text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
-                    {ROLE_LABEL[user.role] ?? user.role}
-                  </span>
-                </span>
-              )}
-            </button>
-
-            {showUserMenu && (
-              <div
-                role="menu"
-                className={`glass absolute bottom-full mb-2 left-0 rounded-xl p-1 animate-glass-in ${compact ? 'w-56' : 'right-0'}`}
-                style={{ transformOrigin: 'bottom left' }}
-              >
-                <button
-                  role="menuitem"
-                  onClick={() => { setShowUserMenu(false); onNavigate('settings'); }}
-                  className="menu-item"
-                >
-                  <Settings size={16} />
-                  <span className="flex-1">Impostazioni</span>
-                  <kbd className="text-xs" style={{ color: 'var(--color-text-muted)', fontFamily: 'inherit' }}>
-                    {navigator.userAgent.includes('Mac') ? '⌘,' : 'Ctrl+,'}
-                  </kbd>
-                </button>
-                <div className="my-1 mx-2 h-px" style={{ background: 'var(--glass-border)' }} />
-                <button
-                  role="menuitem"
-                  onClick={() => { setShowUserMenu(false); logout(); }}
-                  className="menu-item"
-                  style={{ color: 'var(--color-danger)' }}
-                >
-                  <LogOut size={16} />
-                  Esci
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+      <div className={`sidebar-nav pb-3 pt-2 space-y-0.5 ${compact ? 'px-2' : 'px-3'}`} style={{ boxShadow: 'inset 0 0.5px 0 var(--glass-border)' }} onPointerLeave={() => setSopra(null)}>
+        {navItem({ id: 'settings', label: 'Impostazioni', icon: Settings })}
+        {navItem({ id: 'esci', label: 'Esci', icon: LogOut }, logout)}
       </div>
+
+      {/* Fuori dal menu: il vetro e lo scorrimento la taglierebbero */}
+      {scheda && createPortal(
+        <div
+          className="fixed z-50"
+          style={{ top: scheda.top, left: scheda.left, translate: '0 -50%' }}
+          onPointerEnter={() => window.clearTimeout(chiusura.current)}
+          onPointerLeave={chiudiScheda}
+        >
+          <SchedaIncasso giorni={scheda.giorni} className="w-[300px] animate-glass-in" />
+        </div>,
+        document.body,
+      )}
     </nav>
+    </MotionConfig>
   );
 };

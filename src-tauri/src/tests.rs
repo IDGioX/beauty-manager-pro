@@ -7,9 +7,11 @@ use sqlx::SqlitePool;
 use std::str::FromStr;
 
 async fn db() -> SqlitePool {
-    let options = SqliteConnectOptions::from_str("sqlite::memory:")
-        .unwrap()
-        .foreign_keys(true);
+    db_da(SqliteConnectOptions::from_str("sqlite::memory:").unwrap()).await
+}
+
+async fn db_da(options: SqliteConnectOptions) -> SqlitePool {
+    let options = options.foreign_keys(true);
     // Una sola connessione: ogni connessione a ":memory:" sarebbe un database diverso
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
@@ -185,4 +187,64 @@ async fn la_password_si_recupera_con_la_parola_di_recupero() {
     assert!(bcrypt::verify("nuova1", &nuovo).unwrap());
     let sessioni: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM user_sessions").fetch_one(&pool).await.unwrap();
     assert_eq!(sessioni, 0);
+}
+
+#[tokio::test]
+async fn un_backup_di_prima_della_0_7_fatto_su_windows_si_ripristina() {
+    let cartella = std::env::temp_dir().join(format!("bmp_test_{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&cartella).unwrap();
+
+    // Il database di una 0.6: migrazioni fino alla 015, quindi niente trattamenti per appuntamento
+    let vecchio = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::from_str(&format!("sqlite://{}", cartella.join("vecchio.db").display()))
+                .unwrap()
+                .create_if_missing(true),
+        )
+        .await
+        .unwrap();
+    let mut fino_alla_06 = sqlx::migrate!("./migrations");
+    fino_alla_06.migrations = fino_alla_06.migrations.iter().filter(|m| m.version < 20250207).cloned().collect::<Vec<_>>().into();
+    fino_alla_06.run(&vecchio).await.unwrap();
+    sqlx::raw_sql(
+        r#"
+        INSERT INTO clienti (id, nome, cognome, cellulare) VALUES ('c1', 'Anna', 'Rossi', '3331234567');
+        INSERT INTO operatrici (id, codice, nome, cognome) VALUES ('o1', 'OP1', 'Sara', 'Bianchi');
+        INSERT INTO trattamenti (id, codice, nome) VALUES ('t1', 'TR1', 'Pulizia viso');
+        INSERT INTO appuntamenti (id, cliente_id, operatrice_id, trattamento_id, data_ora_inizio, data_ora_fine)
+            VALUES ('a-vecchio', 'c1', 'o1', 't1', '2025-06-02T09:00:00+00:00', '2025-06-02T10:00:00+00:00');
+        -- Su Windows i codici di controllo delle migrazioni vengono diversi (fine riga CRLF)
+        UPDATE _sqlx_migrations SET checksum = X'00';
+        "#,
+    )
+    .execute(&vecchio)
+    .await
+    .unwrap();
+    let file = crate::backup::create_backup(&vecchio, &cartella, None).await.unwrap();
+
+    // Oggi c'è un appuntamento nato dopo quel backup, con il suo trattamento collegato.
+    // Su file come nell'app: un database in memoria aprirebbe in memoria (vuoto) anche il backup allegato
+    let pool = db_da(
+        SqliteConnectOptions::from_str(&format!("sqlite://{}", cartella.join("oggi.db").display()))
+            .unwrap()
+            .create_if_missing(true),
+    )
+    .await;
+    sqlx::query("INSERT INTO appuntamento_trattamenti (id, appuntamento_id, trattamento_id) VALUES ('at1', 'a1', 't1')")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    crate::backup::restore_backup_selective(&file, &pool, crate::backup::RestoreMode::Smart, &cartella)
+        .await
+        .unwrap();
+
+    // Restano solo gli appuntamenti del backup, ognuno col suo trattamento
+    let collegati: Vec<(String, String)> = sqlx::query_as("SELECT appuntamento_id, trattamento_id FROM appuntamento_trattamenti")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(collegati, vec![("a-vecchio".to_string(), "t1".to_string())]);
+    std::fs::remove_dir_all(&cartella).ok();
 }

@@ -32,7 +32,6 @@ pub async fn generate_changelog_pdf(
 
     let mut y_pos = 275.0;
     let left_margin = 20.0;
-    let text_width_max = 170.0; // mm disponibili per il testo
 
     // Titolo principale
     current_layer.use_text(
